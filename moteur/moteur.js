@@ -634,7 +634,7 @@ const Conceptor = (() => {
       class: D.resultats[i] ? 'juste' : 'faux', 'data-bulle': D.resultats[i] ? 'Réussi' : 'À revoir',
       html: iconeHTML(D.resultats[i] ? 'coche' : 'fermer') + '<span class="visuellement-cache">Défi ' + (i + 1) + ': ' + (D.resultats[i] ? 'réussi' : 'à revoir') + '</span>'
     }))));
-    poserIcone($('#defi-suivant'), 'cible', 'Recommencer');
+    poserIcone($('#defi-suivant'), 'rejouer', 'Recommencer');
     try {
       const cle = 'conceptor:' + etat.concept.slug + ':defis';
       const avant = JSON.parse(localStorage.getItem(cle) || 'null');
@@ -793,7 +793,7 @@ const Conceptor = (() => {
     })));
   }
   function rendrePiece(p) {
-    const icones = { code: 'code', journal: 'presse', message: 'enveloppe', tableau: 'menu', texte: 'livre' };
+    const icones = { code: 'code', journal: 'presse', message: 'enveloppe', tableau: 'tableau', texte: 'livre' };
     const type = p.type || 'texte';
     const titre = h('p', { class: 'piece-titre', html: iconeHTML(icones[type] || 'livre') + echapper(p.titre || '') });
     if (type === 'code' || type === 'journal') return h('div', { class: 'piece piece-' + type }, titre, h('pre', {}, h('code', { texte: [].concat(p.contenu).join('\n') })));
@@ -1079,7 +1079,7 @@ const Conceptor = (() => {
     }
     for (const e of document.querySelectorAll('[data-icone]')) e.insertAdjacentHTML('afterbegin', iconeHTML(e.dataset.icone));
     $('#aide-anneaux').replaceChildren(
-      h('li', { class: 'aide-centre', html: '<span class="aide-ic">' + iconeHTML(C.centre.icone || 'cible') + '</span>Au centre: le mécanisme, animé' }),
+      h('li', { class: 'aide-centre', html: '<span class="aide-ic">' + iconeHTML(C.centre.icone || 'centre') + '</span>Au centre: le mécanisme, animé' }),
       ...C.anneaux.map((a, i) => h('li', { class: `anneau-${i + 1}`, html: '<span class="aide-ic">' + iconeHTML(a.icone || 'anneaux') + '</span>' + echapper(a.nom) + (a.aide ? ': ' + echapper(a.aide) : '') })));
     if (!listeDefis().length) $('#btn-defis').hidden = true;
     if (!listeAteliers().length) $('#btn-ateliers').hidden = true;

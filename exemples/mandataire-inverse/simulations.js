@@ -298,7 +298,7 @@
         m.g.style.cursor = 'pointer';
         m.g.setAttribute('tabindex', '0');
         m.g.setAttribute('role', 'button');
-        api.el('rect', { x: XS + 70, y: y - 7, width: 100, height: 14, rx: 7, fill: '#eee9df' }, coucheServeurs);
+        api.el('rect', { x: XS + 70, y: y - 7, width: 100, height: 14, rx: 7, fill: '#e6ebe8' }, coucheServeurs);
         const barre = api.el('rect', { x: XS + 70, y: y - 7, width: 0, height: 14, rx: 7, fill: 'var(--accent)' }, coucheServeurs);
         const info = api.el('text', { x: XS + 70, y: y + 24, class: 'paquet-etiquette', texte: '' }, coucheServeurs);
         const s = { i, y, lent, file: [], enCours: null, reste: 0, enRoute: 0, panne: false, ecarte: false, traitees: 0, m, barre, info };

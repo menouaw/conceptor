@@ -18,7 +18,10 @@ const ICONES = {
   plongee: '<circle cx="12" cy="12" r="9"/><path d="M12 7v9M8 12l4 4 4-4"/>',
   lien: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   horloge: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  anneaux: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  anneaux: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/><circle cx="20.7" cy="7" r="1.7"/>',
+  carte: '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  tableau: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M9 9.5V20M15 9.5V20"/>',
+  centre: '<rect x="7" y="8" width="10" height="8" rx="2"/><path d="M12 3v5M12 16v5M3 12h4M17 12h4"/>',
   boussole: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   couches: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
@@ -81,14 +84,7 @@ const THEMES = [
   { cle: 'systemes', nom: 'Systèmes et architecture', motifs: ['système', 'systeme', 'architecture', 'matériel', 'ordinateur'], couleur: '#b03a2e', fonce: '#842b22', clair: '#f6dcd7', icone: 'puce' },
   { cle: 'securite', nom: 'Sécurité', motifs: ['sécurité', 'securite', 'crypto'], couleur: '#a3324f', fonce: '#7a253b', clair: '#f5dbe3', icone: 'bouclier' },
   { cle: 'logiciel', nom: 'Génie logiciel', motifs: ['logiciel', 'programmation', 'développement', 'code'], couleur: '#3f51a8', fonce: '#2e3c7e', clair: '#e0e4f6', icone: 'code' },
-  { cle: 'autre', nom: 'Autres sujets', motifs: [], couleur: '#586072', fonce: '#3d4350', clair: '#e8e6e0', icone: 'livre' }
-];
-
-/* Niveaux de difficulté: icône en barres de signal */
-const NIVEAUX = [
-  { cle: 'découverte', nom: 'Découverte', icone: 'niveau-1', classe: 'niv-decouverte' },
-  { cle: 'notions', nom: 'Notions', icone: 'niveau-2', classe: 'niv-notions' },
-  { cle: 'pratique', nom: 'Pratique', icone: 'niveau-3', classe: 'niv-pratique' }
+  { cle: 'autre', nom: 'Autres sujets', motifs: [], couleur: '#586072', fonce: '#3d4350', clair: '#e6ebe8', icone: 'livre' }
 ];
 
 function themePour(meta) {

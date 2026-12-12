@@ -25,19 +25,23 @@
       </g>
     </svg>
 
-    <nav id="barre" aria-label="Commandes de la carte">
-      <a id="lien-menu" class="icone" href="../index.html" data-icone="menu" aria-label="Menu des cartes" data-bulle="Menu"></a>
-      <span class="separateur" aria-hidden="true"></span>
-      <button type="button" id="btn-visite" class="icone principal" data-icone="boussole" aria-label="Visite guidée" data-bulle="Visite guidée"></button>
-      <button type="button" id="btn-defis" class="icone principal" data-icone="cible" aria-label="Défis sur la carte" data-bulle="Défis"></button>
-      <button type="button" id="btn-ateliers" class="icone principal" data-icone="atelier" aria-label="Ateliers: cas concrets" data-bulle="Ateliers"></button>
-      <button type="button" id="btn-aide" class="icone" data-icone="livre" aria-label="Lire la carte" data-bulle="Lire la carte" aria-expanded="false" aria-controls="aide"></button>
-      <span class="separateur" aria-hidden="true"></span>
-      <button type="button" id="btn-ensemble" class="icone" data-icone="anneaux" aria-label="Vue d'ensemble" data-bulle="Vue d'ensemble"></button>
-      <button type="button" id="btn-zoom-moins" class="icone" data-icone="moins" aria-label="Dézoomer" data-bulle="Dézoomer"></button>
-      <button type="button" id="btn-zoom-plus" class="icone" data-icone="plus" aria-label="Zoomer" data-bulle="Zoomer"></button>
-      <button type="button" id="btn-pause" class="icone" aria-label="Pause" data-bulle="Pause"></button>
-      <span id="progression" data-bulle="Éléments explorés"><span data-icone="coche" aria-hidden="true"></span><span id="progression-texte" aria-live="polite"></span></span>
+    <nav id="barre" class="rangee-barre" aria-label="Commandes de la carte">
+      <div class="groupe">
+        <a id="lien-menu" class="icone" href="../index.html" data-icone="carte" aria-label="Toutes les cartes" data-bulle="Toutes les cartes"></a>
+      </div>
+      <div class="groupe" role="group" aria-label="Apprendre">
+        <button type="button" id="btn-visite" class="icone" data-icone="boussole" aria-label="Visite guidée" data-bulle="Visite guidée"></button>
+        <button type="button" id="btn-defis" class="icone" data-icone="cible" aria-label="Défis sur la carte" data-bulle="Défis"></button>
+        <button type="button" id="btn-ateliers" class="icone" data-icone="atelier" aria-label="Ateliers: cas concrets" data-bulle="Ateliers"></button>
+        <button type="button" id="btn-aide" class="icone" data-icone="livre" aria-label="Lire la carte" data-bulle="Lire la carte" aria-expanded="false" aria-controls="aide"></button>
+      </div>
+      <div class="groupe" role="group" aria-label="Vue">
+        <button type="button" id="btn-ensemble" class="icone" data-icone="anneaux" aria-label="Vue d'ensemble" data-bulle="Vue d'ensemble"></button>
+        <button type="button" id="btn-zoom-moins" class="icone" data-icone="moins" aria-label="Dézoomer" data-bulle="Dézoomer"></button>
+        <button type="button" id="btn-zoom-plus" class="icone" data-icone="plus" aria-label="Zoomer" data-bulle="Zoomer"></button>
+        <button type="button" id="btn-pause" class="icone" aria-label="Pause" data-bulle="Pause"></button>
+      </div>
+      <span id="progression" class="compteur" data-bulle="Éléments explorés"><span data-icone="coche" aria-hidden="true"></span><span id="progression-texte" aria-live="polite"></span></span>
     </nav>
 
     <section id="aide" hidden aria-labelledby="aide-titre">
@@ -68,8 +72,8 @@
           </ul>
           <ul class="aide-liste aide-outils">
             <li><span class="aide-ic" data-icone="boussole"></span>Visite guidée</li>
-            <li><span class="aide-ic" data-icone="cible"></span>Défis: réponds en cliquant sur la carte</li>
-            <li><span class="aide-ic" data-icone="atelier"></span>Ateliers: 3 cas concrets, réponses rédigées</li>
+            <li><span class="aide-ic u-defis" data-icone="cible"></span>Défis: réponds en cliquant sur la carte</li>
+            <li><span class="aide-ic u-ateliers" data-icone="atelier"></span>Ateliers: 3 cas concrets, réponses rédigées</li>
             <li><span class="aide-ic" data-icone="anneaux"></span>Vue d'ensemble</li>
             <li><span class="aide-ic" data-icone="oeil"></span><span class="aide-ic" data-icone="presse"></span><span class="aide-ic" data-icone="alerte"></span><span class="aide-ic" data-icone="question"></span>Comprendre, exemple, pièges, question</li>
           </ul>
@@ -79,24 +83,24 @@
 
     <section id="plongee" hidden aria-labelledby="plongee-titre">
       <header>
-        <button type="button" id="plongee-retour" class="icone" data-icone="retour" aria-label="Retour à la carte" data-bulle="Retour"></button>
+        <div class="groupe nu"><button type="button" id="plongee-retour" class="icone" data-icone="retour" aria-label="Retour à la carte" data-bulle="Retour"></button></div>
         <span class="pastille-entete" data-icone="plongee" aria-hidden="true"></span>
         <div class="plongee-entete">
           <h2 id="plongee-titre"></h2>
           <p id="plongee-consigne"></p>
         </div>
-        <button type="button" id="plongee-pause" class="icone" aria-label="Pause" data-bulle="Pause"></button>
+        <div class="groupe nu"><button type="button" id="plongee-pause" class="icone" aria-label="Pause" data-bulle="Pause"></button></div>
       </header>
       <div id="plongee-hote"></div>
     </section>
 
     <section id="ateliers" hidden aria-labelledby="ateliers-titre">
       <header>
-        <button type="button" id="ateliers-retour" class="icone" data-icone="retour" aria-label="Retour à la carte" data-bulle="Retour"></button>
+        <div class="groupe nu"><button type="button" id="ateliers-retour" class="icone" data-icone="retour" aria-label="Retour à la carte" data-bulle="Retour"></button></div>
         <span class="pastille-entete pastille-atelier" data-icone="atelier" aria-hidden="true"></span>
         <h2 id="ateliers-titre">Ateliers</h2>
-        <span id="ateliers-avancement" data-bulle="Demandes rédigées"></span>
-        <button type="button" id="ateliers-indices" class="icone" data-icone="ampoule" aria-pressed="true" aria-label="Afficher les indices" data-bulle="Indices"></button>
+        <span id="ateliers-avancement" class="compteur nu" data-bulle="Demandes rédigées"></span>
+        <div class="groupe nu"><button type="button" id="ateliers-indices" class="icone" data-icone="ampoule" aria-pressed="true" aria-label="Afficher les indices" data-bulle="Indices"></button></div>
       </header>
       <div id="ateliers-corps"></div>
     </section>
@@ -104,7 +108,7 @@
     <div id="visite" class="bandeau" hidden role="region" aria-label="Visite guidée">
       <p class="bandeau-tete"><span data-icone="boussole" aria-hidden="true"></span><span id="visite-compteur"></span></p>
       <p id="visite-texte" class="bandeau-texte" aria-live="polite"></p>
-      <div class="bandeau-actions">
+      <div class="bandeau-actions groupe nu">
         <button type="button" id="visite-prec" class="icone" data-icone="precedent" aria-label="Étape précédente" data-bulle="Précédent"></button>
         <button type="button" id="visite-suiv" class="icone principal" aria-label="Étape suivante" data-bulle="Suivant"></button>
         <button type="button" id="visite-quitter" class="icone" data-icone="fermer" aria-label="Quitter la visite" data-bulle="Quitter"></button>
@@ -117,7 +121,7 @@
       <ol id="defi-suite" hidden aria-label="Ta suite"></ol>
       <ol id="defi-indices" class="defi-indices"></ol>
       <div id="defi-retour" aria-live="polite"></div>
-      <div class="bandeau-actions">
+      <div class="bandeau-actions groupe nu">
         <button type="button" id="defi-indice" class="icone" data-icone="ampoule" aria-label="Indice" data-bulle="Indice"></button>
         <button type="button" id="defi-valider" class="icone principal" data-icone="coche" aria-label="Valider ma sélection" data-bulle="Valider"></button>
         <button type="button" id="defi-passer" class="icone" data-icone="oeil" aria-label="Voir la réponse" data-bulle="Voir la réponse"></button>

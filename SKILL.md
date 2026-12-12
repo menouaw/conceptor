@@ -22,10 +22,13 @@ Annonce chaque étape par une ligne courte («Étape 2/6: cadrage») et tiens la
 - Mise en pratique: **3 ateliers** (facile: appliquer; intermédiaire: diagnostiquer; difficile: répondre à un besoin réel), tout dans la page, réponses en **texte libre**, indices facultatifs, **correction proposée à la fin** avec points clefs à cocher.
 - Vocabulaire: chaque terme technique est **défini au survol**, dans le contexte du concept (glossaire).
 - Interface **sobre**: barre d'icônes sans texte (nom en bulle au survol), pas de légende permanente mais une icône **livre** qui explique ce qu'on voit et ce qu'on peut faire; titres et noms d'anneaux brefs; les explications, elles, peuvent être détaillées.
-- Icônes et couleurs: chaque élément et chaque anneau a une **icône dédiée**; la couleur suit le **thème du domaine** (1er anneau) et une couleur par anneau.
+- Icônes et couleurs: chaque élément et chaque anneau a une **icône dédiée**, et une icône ne porte qu'un seul sens dans toute l'interface; la couleur suit le **thème du domaine** (1er anneau) et une couleur par anneau.
+- Contrôles alignés: toutes les barres (menu, carte, bandeaux, en-têtes) suivent une **seule grammaire**, définie dans `moteur/socle.css` (case-icône `--ctl`, groupe de hauteur `--ctl-h`, compteur et champ à la même hauteur): dans une barre, tout a la même hauteur et le même centre. Libellés en casse de phrase (jamais de capitales espacées).
+- Menu: chaque tuile montre la **miniature de sa carte** (anneaux et éléments à leur place, pleins une fois explorés); le **niveau n'est pas affiché**, ni sur les tuiles ni en filtre.
+- Cible d'affichage: **écran d'ordinateur**; pas de travail ni de contrôle propre aux téléphones.
 - Sortie: `<projet>/cartes/<slug>.html`, indexée dans `<projet>/index.html`, régénéré à chaque assemblage.
 - Langue: **français sans anglicisme**. Un terme anglais utile apparaît **une seule fois**, entre parenthèses et en italique: «répartition de charge (*load balancing*)». Noms propres et sigles (HTTP, DNS, Nginx) autorisés.
-- Typographie: **jamais d'espace avant une ponctuation** (`:` `;` `!` `?` `»`) ni après `«`: «Étape 2/6: cadrage», «Que fais-tu?», «permet». Orthographe: **clef** (pas «clé»), **évènement** (pas «événement»). Cela vaut pour tout ce que tu écris: contenu, interface, messages et réponses à l'utilisateur.
+- Typographie: **jamais d'espace avant une ponctuation** (`:` `;` `!` `?` `»`) ni après `«`: «Étape 2/6: cadrage», «Que fais-tu?», «permet». Orthographe: **clef** (pas `clé`), **évènement** (pas `événement`). Cela vaut pour tout ce que tu écris: contenu, interface, messages et réponses à l'utilisateur.
 
 ## Étape 1/6: recevoir le concept
 
@@ -91,7 +94,8 @@ Si un **navigateur intégré** est disponible (volet du navigateur dans Claude C
 6. Défis: pour chacun, une mauvaise réponse puis la bonne (clics sur `[data-id]`, `#defi-valider` pour les hypothèses); le bilan s'affiche.
 7. Ateliers (`#btn-ateliers`): ouvre chacun, remplis une demande (`textarea` + évènement `input`), affiche un indice, puis «Correction»: chaque demande montre sa proposition, les points clefs repérés sont pré-cochés, le bilan s'affiche; aucun débordement horizontal dans un volet étroit.
 8. Définitions: un `pointerover` sur un `dfn.terme` visible affiche `#definition` avec le bon texte.
-9. `index.html`: la carte y figure, avec la bonne icône et la bonne couleur; le lien l'ouvre.
+9. Alignement des barres, mesuré par script (pas à l'œil), à 1280 et 768 de large: dans `#barre`, les bandeaux (`.bandeau-actions`), les en-têtes d'atelier et de plongée et la barre d'outils du menu, les éléments visibles ont la même hauteur (`getBoundingClientRect().height`) et le même centre vertical à 1px près; `#barre` tient sur une rangée.
+10. `index.html`: la carte y figure avec sa miniature (éléments à leur place) et sa couleur; le lien l'ouvre.
 
 Normal dans un volet intégré: le stockage local peut y être refusé; la page continue sans erreur, mais la conservation de la progression n'est vérifiable que dans un vrai navigateur.
 
@@ -105,7 +109,7 @@ Les corrections du **moteur** (`<compétence>/moteur/`) profitent à toutes les 
 
 ## Fichiers de la compétence
 
-- `moteur/` — moteur commun: `gabarit.html`, `moteur.css`, `moteur.js` (caméra, anneaux, panneau, plongées, visite, défis, ateliers, définitions au survol, progression) et `commun.js` (icônes `ICONES`, thèmes `THEMES`, niveaux `NIVEAUX`, partagés avec le menu). Ne le modifie que pour un besoin général.
+- `moteur/` — moteur commun: `socle.css` (jetons de couleur et de typographie, grammaire des contrôles, partagés avec le menu), `gabarit.html`, `moteur.css`, `moteur.js` (caméra, anneaux, panneau, plongées, visite, défis, ateliers, définitions au survol, progression) et `commun.js` (icônes `ICONES`, thèmes `THEMES`, partagés avec le menu). Ne le modifie que pour un besoin général.
 - `menu/` — gabarit, styles et script de la page menu.
 - `outils/verifier.mjs`, `outils/assembler.mjs`, `outils/indexer.mjs` — contrôle, assemblage d'une carte, page menu (Node 18 ou plus, aucune dépendance).
 - `reference/modele.md` — modèle de contenu, règles pédagogiques, défis, glossaire, ateliers, API des simulations.

@@ -28,7 +28,7 @@ export function indexer(racine) {
   }
   const proteger = s => s.replace(/<\/script/gi, '<\\/script');
   const morceaux = {
-    CSS: lire(join(menu, 'menu.css')),
+    CSS: lire(join(moteur, 'socle.css')) + '\n' + lire(join(menu, 'menu.css')),
     COMMUN: proteger(lire(join(moteur, 'commun.js'))),
     DONNEES: proteger(JSON.stringify(fiches)),
     MENU: proteger(lire(join(menu, 'menu.js')))

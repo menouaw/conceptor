@@ -39,7 +39,7 @@
 ```
 Champs obligatoires (l'assembleur refuse sinon): `slug`, `titre`, `domaine`, `niveau`, `date`, `resume`.
 
-- `niveau`: `découverte`, `notions` ou `pratique` (pastille de couleur dans le menu).
+- `niveau`: `découverte`, `notions` ou `pratique`; il oriente la rédaction (cadrage) mais **n'est affiché nulle part**.
 - `domaine`: texte libre; le **thème de couleur** est déduit de mots du domaine (réseau, web, intelligence, donnée, math, système, sécurité, logiciel…). Pour forcer un thème: `"theme": "reseau" | "ia" | "donnees" | "maths" | "systemes" | "securite" | "logiciel" | "autre"`. Un domaine nouveau et récurrent mérite son propre thème dans `THEMES` (`moteur/commun.js`).
 - `icone`: icône de la fiche dans le menu (par défaut celle du centre).
 - Les statistiques (éléments, plongées, défis, ateliers, étapes) sont calculées par l'assembleur: ne les écris pas.
@@ -95,7 +95,7 @@ const CONCEPT = {
 Chaque élément reçoit une icône **qui évoque son rôle** (pas une décoration): `aiguillage` pour le routage, `balance` pour la répartition, `cadenas` pour le chiffrement… Liste à jour: clefs de `ICONES` dans `moteur/commun.js` (l'assembleur avertit si une clef n'existe pas).
 Si aucune ne convient, **ajoute-la** dans `ICONES`: pictogramme au trait, grille 24 × 24, uniquement des `path`, `circle`, `rect`, `ellipse` sans remplissage (le trait suit `currentColor`). Réassemble alors toutes les cartes.
 Évite qu'une même icône serve à deux éléments d'une même carte (sauf `alerte` pour les limites).
-Réservées à l'interface (ne pas les donner à un élément): `livre` (aide), `boussole` (visite), `cible` (défis), `atelier` (ateliers), `anneaux` (vue d'ensemble), `oeil`, `presse`, `question` (onglets).
+Réservées à l'interface (ne pas les donner à un élément): `livre` (aide), `boussole` (visite), `cible` (défis), `atelier` (ateliers), `anneaux` (vue d'ensemble), `carte` (toutes les cartes), `centre` (figure centrale), `tableau` (pièce d'atelier), `rejouer`, `oeil`, `presse`, `question` (onglets). Une icône garde **un seul sens** dans toute l'interface: n'en réutilise pas une pour autre chose.
 
 ### Placement (éviter les chevauchements)
 
@@ -233,6 +233,7 @@ Modèles de plongée présents dans l'exemple, à réutiliser selon le concept:
 ### Pièges du moteur
 
 - Les textes SVG ne sont mesurables (`getBBox`) qu'une fois insérés dans la page: `cadre()` insère le SVG avant le dessin.
+- Couleurs des scènes: utilise les variables (`var(--surface)`, `var(--trait)`, `var(--accent)`…) plutôt que des valeurs en dur, pour suivre la palette de `socle.css`; dans le SVG, les étiquettes de zone sont en casse de phrase.
 - Ne nomme pas une classe d'élément `anneau-1/2/3` ni `defi-…` dans tes scènes: ces classes portent le style des anneaux et des défis.
 - Quand on dézoome, le moteur agrandit les éléments pour garder leurs titres lisibles: garde de la marge entre éléments voisins (règles de placement).
 - `api.boucle` dans une plongée est arrêtée au retour; un `setTimeout` ne l'est pas: préfère un temps simulé (`horloge += dt`).

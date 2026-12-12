@@ -52,12 +52,15 @@ meta.stats = {
 };
 meta.icone = meta.icone || C.centre.icone || 'livre';
 meta.ateliers = (C.ateliers || []).map(a => a.id);
+// Miniature de la carte pour le menu: chaque élément à sa place réelle (anneau, angle)
+const rangAnneau = id => (C.anneaux || []).findIndex(a => a.id === id) + 1;
+meta.orbite = elements.filter(e => rangAnneau(e.anneau) && Number.isFinite(e.angle)).map(e => [e.id, rangAnneau(e.anneau), Math.round(e.angle)]);
 
 const proteger = s => s.replace(/<\/script/gi, '<\\/script');
 const morceaux = {
   TITRE: meta.titre.replace(/[<&]/g, c => (c === '<' ? '&lt;' : '&amp;')),
   META: proteger(JSON.stringify(meta)),
-  CSS: lire(join(moteur, 'moteur.css')),
+  CSS: lire(join(moteur, 'socle.css')) + '\n' + lire(join(moteur, 'moteur.css')),
   COMMUN: proteger(lire(join(moteur, 'commun.js'))),
   MOTEUR: proteger(lire(join(moteur, 'moteur.js'))),
   CONTENU: proteger(contenu),

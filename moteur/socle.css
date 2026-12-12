@@ -1,0 +1,105 @@
+/* ===== Socle Conceptor: jetons et contrôles partagés par le menu et les cartes =====
+   Une seule grammaire pour toutes les barres: une case-icône mesure --ctl, un groupe l'entoure
+   d'une marge --ctl-pad et d'un filet de 1px. Tout élément posé dans une barre (groupe, compteur,
+   champ de recherche) a donc la même hauteur --ctl-h et le même centre vertical. */
+:root {
+  /* Papier de calque, encre de carte, une couleur par anneau */
+  --fond: #f0f3f1;
+  --surface: #fbfcfb;
+  --creux: #e6ebe8;
+  --encre: #17202e;
+  --encre-douce: #5a6473;
+  --trait: #d4dbd7;
+  --accent: #0d6b82;
+  --accent-fonce: #094c5c;
+  --accent-clair: #dcecef;
+  --indigo: #4553a8;
+  --indigo-clair: #e2e5f6;
+  --prune: #9a4a7a;
+  --prune-clair: #f3e1ec;
+  --ambre: #b8720c;
+  --ambre-clair: #f6e7cc;
+  --brique: #b03a2e;
+  --brique-clair: #f6dcd7;
+  --vert: #2e7a4d;
+  --vert-clair: #dcefe2;
+
+  /* Typographie: lettrage de carte (DIN) pour titres, étiquettes et nombres; police système pour lire */
+  --f-titre: Bahnschrift, "DIN Alternate", "DIN Next", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-texte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --f-code: "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+
+  /* Contrôles */
+  --ctl: 40px;
+  --ctl-ic: 21px;
+  --ctl-pad: 3px;
+  --ctl-h: calc(var(--ctl) + 2 * var(--ctl-pad) + 2px);
+  --gap-case: 2px;
+  --gap-groupe: 8px;
+  --marge-barre: 14px;
+  --ombre-barre: 0 1px 2px rgb(23 32 46 / .06), 0 4px 14px rgb(23 32 46 / .06);
+  --rayon: 14px;
+  --rayon-petit: 10px;
+
+  color-scheme: light;
+  font-family: var(--f-texte);
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (max-width: 520px) { :root { --ctl: 36px; --ctl-ic: 20px; --gap-groupe: 6px; --marge-barre: 10px; } }
+@media (max-width: 400px) { :root { --ctl: 34px; --ctl-ic: 19px; } }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+code, pre { font-family: var(--f-code); font-size: .88em; }
+h1, h2, h3 { font-family: var(--f-titre); font-weight: 600; }
+.ic { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; flex: none; }
+.visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible:not(.noeud) { outline: 3px solid var(--ambre); outline-offset: 2px; }
+
+/* Bulle au survol (le nom accessible reste porté par aria-label ou un texte masqué) */
+[data-bulle] { position: relative; }
+[data-bulle]::after { content: attr(data-bulle); content: attr(data-bulle) / ""; position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; z-index: 10;
+  background: var(--encre); color: #fff; font-family: var(--f-texte); font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; padding: 4px 8px; border-radius: 6px;
+  opacity: 0; pointer-events: none; transition: opacity .12s; }
+[data-bulle]:hover::after, [data-bulle]:focus-visible::after { opacity: 1; transition-delay: .25s; }
+
+/* Rangée de barre: des groupes alignés, qui passent à la ligne d'un bloc */
+.rangee-barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-groupe); }
+
+/* Groupe de cases-icônes */
+.groupe { display: inline-flex; align-items: center; gap: var(--gap-case); flex: none; height: var(--ctl-h); padding: var(--ctl-pad);
+  background: var(--surface); border: 1px solid var(--trait); border-radius: 999px; box-shadow: var(--ombre-barre); }
+.groupe:empty { display: none; }
+.groupe.nu { background: transparent; border-color: transparent; box-shadow: none; }
+.groupe .separateur { flex: none; width: 1px; height: calc(var(--ctl) / 2); margin: 0 4px; background: var(--trait); }
+
+/* Case-icône */
+.icone { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--ctl); height: var(--ctl); padding: 0;
+  border: 0; border-radius: 999px; background: transparent; color: var(--encre-douce); cursor: pointer; text-decoration: none;
+  transition: background-color .15s, color .15s; }
+.icone .ic { width: var(--ctl-ic); height: var(--ctl-ic); vertical-align: 0; }
+.icone:hover { background: var(--creux); color: var(--encre); }
+.icone[aria-pressed="true"], .icone[aria-expanded="true"] { background: var(--encre); color: #fff; }
+.icone:disabled { opacity: .35; cursor: default; background: transparent; }
+
+/* Compteur: un nombre posé dans une barre, à la hauteur d'un groupe */
+.compteur { display: inline-flex; align-items: center; gap: 6px; flex: none; height: var(--ctl-h); padding: 0 15px 0 13px;
+  background: var(--surface); border: 1px solid var(--trait); border-radius: 999px; box-shadow: var(--ombre-barre);
+  font-family: var(--f-titre); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--encre); }
+.compteur.nu { background: transparent; border-color: transparent; box-shadow: none; }
+.compteur .ic { width: 18px; height: 18px; }
+
+/* Champ de saisie posé dans une barre */
+.champ { display: flex; align-items: center; gap: 8px; height: var(--ctl-h); padding: 0 16px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--trait); box-shadow: var(--ombre-barre); color: var(--encre-douce); }
+.champ:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-clair); }
+.champ input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--encre); }
+.champ .ic { width: var(--ctl-ic); height: var(--ctl-ic); }
+
+/* Couleurs d'usage, les mêmes partout */
+.u-visite { color: var(--accent); }
+.u-defis { color: var(--vert); }
+.u-ateliers { color: var(--indigo); }
+.u-aide, .u-plongees { color: var(--ambre); }
