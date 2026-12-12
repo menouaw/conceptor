@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conceptor · cartes de concepts</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="entete-marque">
+    <span class="logo" data-icone="anneaux" aria-hidden="true"></span>
+    <div>
+      <h1>Conceptor</h1>
+      <p class="accroche">Comprendre un concept et ce qui gravite autour.</p>
+    </div>
+  </div>
+  <dl class="chiffres" id="chiffres"></dl>
+</header>
+
+<section class="outils" aria-label="Rechercher et filtrer">
+  <label class="recherche">
+    <span data-icone="recherche" aria-hidden="true"></span>
+    <span class="visuellement-cache">Rechercher un concept</span>
+    <input type="search" id="recherche" placeholder="Rechercher…" autocomplete="off">
+  </label>
+  <div class="groupe" id="filtres-domaines" role="group" aria-label="Domaine"></div>
+  <div class="groupe" id="filtres-niveaux" role="group" aria-label="Niveau"></div>
+  <div class="groupe" id="tri" role="group" aria-label="Ordre"></div>
+  <button type="button" id="btn-aide" class="icone aide-bouton" data-icone="livre" aria-label="Lire une carte" data-bulle="Lire une carte" aria-expanded="false" aria-controls="aide"></button>
+</section>
+
+<section id="aide" hidden aria-labelledby="aide-titre">
+  <h2 id="aide-titre"><span data-icone="livre" aria-hidden="true"></span>Lire une carte</h2>
+  <ul class="aide-grille">
+    <li class="a-centre"><span class="me-ic" data-icone="cible"></span><div><strong>Centre</strong> le mécanisme, animé</div></li>
+    <li class="a-1"><span class="me-ic" data-icone="engrenage"></span><div><strong>1er anneau</strong> ce que fait le concept</div></li>
+    <li class="a-2"><span class="me-ic" data-icone="couches"></span><div><strong>2e anneau</strong> prérequis, concepts voisins</div></li>
+    <li class="a-3"><span class="me-ic" data-icone="lieu"></span><div><strong>3e anneau</strong> où on le rencontre, ses limites</div></li>
+    <li class="a-plongee"><span class="me-ic" data-icone="plongee"></span><div><strong>Plongée</strong> une simulation à manipuler</div></li>
+    <li class="a-visite"><span class="me-ic" data-icone="boussole"></span><div><strong>Visite</strong> le parcours guidé</div></li>
+    <li class="a-defi"><span class="me-ic" data-icone="cible"></span><div><strong>Défis</strong> réponds en cliquant sur la carte</div></li>
+    <li class="a-livre"><span class="me-ic" data-icone="livre"></span><div><strong>Livre</strong> dans chaque carte, explique ce que tu vois</div></li>
+  </ul>
+</section>
+
+<main id="catalogue" aria-live="polite"></main>
+
+<script>
+{{COMMUN}}
+</script>
+<script>
+const FICHES = {{DONNEES}};
+</script>
+<script>
+{{MENU}}
+</script>
+</body>
+</html>

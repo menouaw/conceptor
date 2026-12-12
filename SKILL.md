@@ -1,0 +1,111 @@
+---
+name: conceptor
+description: Génère une carte interactive en 2D (fichier HTML autonome, hors ligne) pour comprendre un concept visuellement - figure centrale animée, anneaux de contexte, panneau d'explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte (désigner un élément, cliquer un enchaînement dans l'ordre, trouver ce qu'une hypothèse met en échec), trois ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, et définitions des termes techniques au survol. Pose des questions de cadrage, affiche l'analyse et fait valider le plan avant de générer ; indexe les cartes dans une page menu. Utilise cette compétence dès que l'utilisateur veut « comprendre un concept », « une carte du concept », « une page visuelle / interactive » sur une notion, réviser une notion de cours, ou tape /conceptor suivi d'un concept.
+---
+
+# Conceptor : carte interactive d'un concept
+
+Tu produis une **page HTML autonome** (un seul fichier, hors ligne, sans dépendance) qui fait comprendre **un concept** et **le contexte qui gravite autour**. Un moteur commun est déjà écrit ; ton travail porte sur le **contenu**, les **défis**, les **ateliers**, le **glossaire** et les **simulations** propres au concept.
+
+Annonce chaque étape par une ligne courte (« Étape 2/6 : cadrage ») et tiens la liste des tâches à jour : l'utilisateur veut **voir le déroulement** du processus.
+
+**Chemins.** `<compétence>` désigne le dossier qui contient ce fichier SKILL.md (là où la compétence est installée). `<projet>` désigne le dossier de travail de l'utilisateur : les cartes y sont écrites dans `cartes/`, leurs sources dans `sources/`, et la page menu `index.html` à sa racine.
+
+## Choix déjà tranchés (ne pas les redemander)
+
+- Format : **carte orbitale** — figure centrale animée, 3 anneaux de contexte, déplacement et zoom, **plongée** dans les éléments.
+- Source : le **nom du concept** suffit ; contenu rédigé à partir de tes connaissances, complété par les réponses de cadrage.
+- Animations : flux et transitions toujours ; **simulation manipulable** (curseurs, interrupteurs) quand le concept s'y prête.
+- Au clic : panneau à 4 onglets-icônes (comprendre + allégorie, exemple, pièges, question).
+- Navigation : exploration libre, **visite guidée**, éléments explorés marqués.
+- Entraînement : des **défis joués sur la carte** (on répond en cliquant les éléments), pas de questionnaire séparé.
+- Mise en pratique : **3 ateliers** (facile : appliquer ; intermédiaire : diagnostiquer ; difficile : répondre à un besoin réel), tout dans la page, réponses en **texte libre**, indices facultatifs, **correction proposée à la fin** avec points clés à cocher.
+- Vocabulaire : chaque terme technique est **défini au survol**, dans le contexte du concept (glossaire).
+- Interface **sobre** : barre d'icônes sans texte (nom en bulle au survol), pas de légende permanente mais une icône **livre** qui explique ce qu'on voit et ce qu'on peut faire ; titres et noms d'anneaux brefs ; les explications, elles, peuvent être détaillées.
+- Icônes et couleurs : chaque élément et chaque anneau a une **icône dédiée** ; la couleur suit le **thème du domaine** (1er anneau) et une couleur par anneau.
+- Sortie : `<projet>/cartes/<slug>.html`, indexée dans `<projet>/index.html`, régénéré à chaque assemblage.
+- Langue : **français sans anglicisme**. Un terme anglais utile apparaît **une seule fois**, entre parenthèses et en italique : « répartition de charge (*load balancing*) ». Noms propres et sigles (HTTP, DNS, Nginx) autorisés.
+
+## Étape 1/6 : recevoir le concept
+
+Si l'utilisateur n'a pas donné de concept, demande-le. Choisis un `slug` (minuscules, tirets, sans accents : `mandataire-inverse`).
+
+## Étape 2/6 : cadrage
+
+Pose les questions avec l'**outil de questions à choix** de ton environnement (AskUserQuestion dans Claude Code), jamais en texte libre quand cet outil existe ; à défaut, une liste numérotée avec des choix. 4 questions maximum, chacune compréhensible seule :
+
+1. **Niveau** : découverte / notions / pratique.
+2. **Contexte d'usage** (choix multiples, propres au concept) : où l'utilisateur rencontre-t-il le concept ? Il devient le 3e anneau.
+3. **Points à approfondir** (choix multiples) : 3 ou 4 aspects candidats ; ils deviennent les plongées.
+4. Si utile, une question propre au concept (confusion classique à traiter, exemple fil rouge…).
+
+## Étape 3/6 : analyse affichée et validation du plan
+
+Écris l'analyse **en clair** dans ta réponse :
+- le **concept clé** en deux phrases ;
+- la **figure centrale** : le mécanisme lui-même, animé (jamais une décoration) ;
+- les **3 anneaux** (noms brefs) et leurs éléments, 12 à 16 au total, chacun avec son icône ;
+- les **plongées** et ce qu'on peut y manipuler ;
+- l'**allégorie** principale ;
+- le **parcours de la visite guidée** ;
+- les **défis** prévus (6 à 8, des trois types) ;
+- les **3 ateliers** : titre bref, situation en une phrase, demandes prévues ;
+- les termes du **glossaire** (une liste de mots suffit) ;
+- ce que tu **écartes** et pourquoi (une ligne).
+
+Puis demande la validation (même outil) : « Valider et générer », avec un aperçu ASCII de la carte, ou « Simplifier d'abord ». Ne génère rien avant le feu vert.
+
+## Étape 4/6 : génération
+
+Crée `<projet>/sources/<slug>/` avec trois fichiers :
+- `meta.json` — fiche d'indexation pour le menu ;
+- `contenu.js` — l'objet `CONCEPT` (éléments, liens, visite, défis, glossaire, ateliers) ;
+- `simulations.js` — la scène centrale et les plongées.
+
+**Lis [reference/modele.md](reference/modele.md) avant d'écrire** : champs, règles de rédaction, défis, glossaire, ateliers, icônes, API des simulations, pièges du moteur.
+**Exemple complet et testé** : [exemples/mandataire-inverse/](exemples/mandataire-inverse/) (niveau découverte, 15 éléments, 5 plongées, 7 défis, 3 ateliers, 18 termes de glossaire). Inspire-toi de sa structure et de ses petits outils de simulation, pas de son contenu.
+
+Rédige les ateliers en dernier, une fois le glossaire posé : ils en réutilisent les termes.
+Écris `simulations.js` une plongée à la fois et vérifie la syntaxe au fur et à mesure (`node --check`).
+
+## Étape 5/6 : contrôle, assemblage et vérification
+
+```
+node --check <projet>/sources/<slug>/contenu.js
+node --check <projet>/sources/<slug>/simulations.js
+node <compétence>/outils/verifier.mjs <projet>/sources/<slug>
+node <compétence>/outils/assembler.mjs <projet>/sources/<slug> <projet>/cartes/<slug>.html
+```
+
+- `verifier.mjs` contrôle sans navigateur : identifiants, liens, réponses des défis, niveaux et corrections des ateliers, clés des termes `[[…]]`, icônes, plongées présentes dans `simulations.js`, espacement des angles, longueur des titres. **Corrige toutes les erreurs** ; traite les avertissements sauf raison précise.
+- `assembler.mjs` refait ce contrôle, écrit la carte, puis régénère `<projet>/index.html`. Menu seul : `node <compétence>/outils/indexer.mjs <projet>`.
+- Pour voir le résultat de référence : `node <compétence>/outils/assembler.mjs <compétence>/exemples/mandataire-inverse <projet>/cartes/mandataire-inverse.html`.
+
+Si un **navigateur intégré** est disponible (volet du navigateur dans Claude Code), vérifie aussi :
+1. Ouvre `file:///…/cartes/<slug>.html` ; aucune erreur dans la console.
+2. Lisibilité : vue d'ensemble (bouton ou `Conceptor.etat.cam.k`), titres lisibles, pas de chevauchement.
+3. Clique chaque élément (au besoin `dispatchEvent(new MouseEvent('click', {bubbles: true}))` sur `[data-id=…]`) : panneau rempli, aucun onglet vide.
+4. Chaque plongée (`#btn-plonger`) : actionne les commandes par script et vérifie **l'état** (journal, compteurs), pas seulement l'image.
+5. Visite guidée jusqu'au bout ; elle enchaîne sur les défis.
+6. Défis : pour chacun, une mauvaise réponse puis la bonne (clics sur `[data-id]`, `#defi-valider` pour les hypothèses) ; le bilan s'affiche.
+7. Ateliers (`#btn-ateliers`) : ouvre chacun, remplis une demande (`textarea` + événement `input`), affiche un indice, puis « Correction » : chaque demande montre sa proposition, les points clés repérés sont pré-cochés, le bilan s'affiche ; aucun débordement horizontal dans un volet étroit.
+8. Définitions : un `pointerover` sur un `dfn.terme` visible affiche `#definition` avec le bon texte.
+9. `index.html` : la carte y figure, avec la bonne icône et la bonne couleur ; le lien l'ouvre.
+
+Normal dans un volet intégré : le stockage local peut y être refusé ; la page continue sans erreur, mais la conservation de la progression n'est vérifiable que dans un vrai navigateur.
+
+Les corrections du **moteur** (`<compétence>/moteur/`) profitent à toutes les cartes : réassemble aussi les cartes existantes.
+
+## Étape 6/6 : livraison
+
+- Envoie la carte, puis la page menu (dans Claude Code : SendUserFile, `display: "render"` ; ailleurs, le moyen de partage de fichiers de l'environnement).
+- Résume en quelques lignes : contenu, plongées, défis, ateliers, comment l'ouvrir (double-clic sur le fichier).
+- Signale ce que tu n'as pas pu vérifier.
+
+## Fichiers de la compétence
+
+- `moteur/` — moteur commun : `gabarit.html`, `moteur.css`, `moteur.js` (caméra, anneaux, panneau, plongées, visite, défis, ateliers, définitions au survol, progression) et `commun.js` (icônes `ICONES`, thèmes `THEMES`, niveaux `NIVEAUX`, partagés avec le menu). Ne le modifie que pour un besoin général.
+- `menu/` — gabarit, styles et script de la page menu.
+- `outils/verifier.mjs`, `outils/assembler.mjs`, `outils/indexer.mjs` — contrôle, assemblage d'une carte, page menu (Node 18 ou plus, aucune dépendance).
+- `reference/modele.md` — modèle de contenu, règles pédagogiques, défis, glossaire, ateliers, API des simulations.
+- `exemples/` — concepts complets servant de référence.

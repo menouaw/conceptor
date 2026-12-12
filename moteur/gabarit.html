@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITRE}}</title>
+<script type="application/json" id="concept-meta">{{META}}</script>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="zone-carte">
+    <svg id="carte" aria-label="Carte du concept. Glisse pour te déplacer, utilise la molette pour zoomer, clique sur un élément pour l'explorer.">
+      <defs>
+        <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="fleche-oppose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <g id="monde">
+        <g id="couche-anneaux"></g>
+        <g id="couche-liens"></g>
+        <g id="couche-centre"></g>
+        <g id="couche-noeuds"></g>
+      </g>
+    </svg>
+
+    <nav id="barre" aria-label="Commandes de la carte">
+      <a id="lien-menu" class="icone" href="../index.html" data-icone="menu" aria-label="Menu des cartes" data-bulle="Menu"></a>
+      <span class="separateur" aria-hidden="true"></span>
+      <button type="button" id="btn-visite" class="icone principal" data-icone="boussole" aria-label="Visite guidée" data-bulle="Visite guidée"></button>
+      <button type="button" id="btn-defis" class="icone principal" data-icone="cible" aria-label="Défis sur la carte" data-bulle="Défis"></button>
+      <button type="button" id="btn-ateliers" class="icone principal" data-icone="atelier" aria-label="Ateliers : cas concrets" data-bulle="Ateliers"></button>
+      <button type="button" id="btn-aide" class="icone" data-icone="livre" aria-label="Lire la carte" data-bulle="Lire la carte" aria-expanded="false" aria-controls="aide"></button>
+      <span class="separateur" aria-hidden="true"></span>
+      <button type="button" id="btn-ensemble" class="icone" data-icone="anneaux" aria-label="Vue d'ensemble" data-bulle="Vue d'ensemble"></button>
+      <button type="button" id="btn-zoom-moins" class="icone" data-icone="moins" aria-label="Dézoomer" data-bulle="Dézoomer"></button>
+      <button type="button" id="btn-zoom-plus" class="icone" data-icone="plus" aria-label="Zoomer" data-bulle="Zoomer"></button>
+      <button type="button" id="btn-pause" class="icone" aria-label="Pause" data-bulle="Pause"></button>
+      <span id="progression" data-bulle="Éléments explorés"><span data-icone="coche" aria-hidden="true"></span><span id="progression-texte" aria-live="polite"></span></span>
+    </nav>
+
+    <section id="aide" hidden aria-labelledby="aide-titre">
+      <header>
+        <h2 id="aide-titre"><span data-icone="livre" aria-hidden="true"></span>Lire la carte</h2>
+        <button type="button" id="aide-fermer" class="icone" data-icone="fermer" aria-label="Fermer"></button>
+      </header>
+      <div class="aide-colonnes">
+        <div>
+          <h3 data-icone="oeil">Ce que tu vois</h3>
+          <ul class="aide-liste" id="aide-anneaux"></ul>
+          <ul class="aide-liste">
+            <li><i class="aide-trait trait-flux" aria-hidden="true"></i>Flux, dans le sens de la flèche</li>
+            <li><i class="aide-trait trait-oppose" aria-hidden="true"></i>Opposition, contrepartie</li>
+            <li><i class="aide-trait trait-simple" aria-hidden="true"></i>Relation simple</li>
+            <li><i class="pastille pastille-plongee" data-icone="plongee" aria-hidden="true"></i>Plongée : simulation à manipuler</li>
+            <li><i class="pastille pastille-visite" data-icone="coche" aria-hidden="true"></i>Élément déjà exploré</li>
+          </ul>
+          <p class="aide-typo"><strong>gras</strong> notion clé · <em>italique</em> exemple, terme anglais · <u>souligné</u> piège · <dfn class="terme-exemple">pointillés</dfn> définition au survol</p>
+        </div>
+        <div>
+          <h3 data-icone="doigt">Ce que tu peux faire</h3>
+          <ul class="aide-liste">
+            <li><span class="aide-ic" data-icone="deplacer"></span>Glisser : se déplacer</li>
+            <li><span class="aide-ic" data-icone="souris"></span>Molette : zoomer</li>
+            <li><span class="aide-ic" data-icone="doigt"></span>Clic sur un élément : l'explorer</li>
+            <li><span class="aide-ic" data-icone="clavier"></span>Tab, Entrée, Échap au clavier</li>
+          </ul>
+          <ul class="aide-liste aide-outils">
+            <li><span class="aide-ic" data-icone="boussole"></span>Visite guidée</li>
+            <li><span class="aide-ic" data-icone="cible"></span>Défis : réponds en cliquant sur la carte</li>
+            <li><span class="aide-ic" data-icone="atelier"></span>Ateliers : 3 cas concrets, réponses rédigées</li>
+            <li><span class="aide-ic" data-icone="anneaux"></span>Vue d'ensemble</li>
+            <li><span class="aide-ic" data-icone="oeil"></span><span class="aide-ic" data-icone="presse"></span><span class="aide-ic" data-icone="alerte"></span><span class="aide-ic" data-icone="question"></span>Comprendre, exemple, pièges, question</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="plongee" hidden aria-labelledby="plongee-titre">
+      <header>
+        <button type="button" id="plongee-retour" class="icone" data-icone="retour" aria-label="Retour à la carte" data-bulle="Retour"></button>
+        <span class="pastille-entete" data-icone="plongee" aria-hidden="true"></span>
+        <div class="plongee-entete">
+          <h2 id="plongee-titre"></h2>
+          <p id="plongee-consigne"></p>
+        </div>
+        <button type="button" id="plongee-pause" class="icone" aria-label="Pause" data-bulle="Pause"></button>
+      </header>
+      <div id="plongee-hote"></div>
+    </section>
+
+    <section id="ateliers" hidden aria-labelledby="ateliers-titre">
+      <header>
+        <button type="button" id="ateliers-retour" class="icone" data-icone="retour" aria-label="Retour à la carte" data-bulle="Retour"></button>
+        <span class="pastille-entete pastille-atelier" data-icone="atelier" aria-hidden="true"></span>
+        <h2 id="ateliers-titre">Ateliers</h2>
+        <span id="ateliers-avancement" data-bulle="Demandes rédigées"></span>
+        <button type="button" id="ateliers-indices" class="icone" data-icone="ampoule" aria-pressed="true" aria-label="Afficher les indices" data-bulle="Indices"></button>
+      </header>
+      <div id="ateliers-corps"></div>
+    </section>
+
+    <div id="visite" class="bandeau" hidden role="region" aria-label="Visite guidée">
+      <p class="bandeau-tete"><span data-icone="boussole" aria-hidden="true"></span><span id="visite-compteur"></span></p>
+      <p id="visite-texte" class="bandeau-texte" aria-live="polite"></p>
+      <div class="bandeau-actions">
+        <button type="button" id="visite-prec" class="icone" data-icone="precedent" aria-label="Étape précédente" data-bulle="Précédent"></button>
+        <button type="button" id="visite-suiv" class="icone principal" aria-label="Étape suivante" data-bulle="Suivant"></button>
+        <button type="button" id="visite-quitter" class="icone" data-icone="fermer" aria-label="Quitter la visite" data-bulle="Quitter"></button>
+      </div>
+    </div>
+
+    <div id="defi" class="bandeau" hidden role="region" aria-label="Défis">
+      <p class="bandeau-tete"><span id="defi-type"></span><span id="defi-compteur"></span><span id="defi-score" data-bulle="Réussis du premier coup"></span></p>
+      <p id="defi-consigne" class="bandeau-texte"></p>
+      <ol id="defi-suite" hidden aria-label="Ta suite"></ol>
+      <ol id="defi-indices" class="defi-indices"></ol>
+      <div id="defi-retour" aria-live="polite"></div>
+      <div class="bandeau-actions">
+        <button type="button" id="defi-indice" class="icone" data-icone="ampoule" aria-label="Indice" data-bulle="Indice"></button>
+        <button type="button" id="defi-valider" class="icone principal" data-icone="coche" aria-label="Valider ma sélection" data-bulle="Valider"></button>
+        <button type="button" id="defi-passer" class="icone" data-icone="oeil" aria-label="Voir la réponse" data-bulle="Voir la réponse"></button>
+        <button type="button" id="defi-suivant" class="icone principal" data-icone="suivant" aria-label="Défi suivant" data-bulle="Suivant"></button>
+        <button type="button" id="defi-quitter" class="icone" data-icone="fermer" aria-label="Quitter les défis" data-bulle="Quitter"></button>
+      </div>
+    </div>
+  </main>
+
+  <aside id="panneau" hidden aria-labelledby="panneau-titre">
+    <header>
+      <span id="panneau-icone" aria-hidden="true"></span>
+      <p id="panneau-surtitre"></p>
+      <h2 id="panneau-titre"></h2>
+      <p id="panneau-anglais"></p>
+      <button type="button" id="panneau-fermer" class="icone" data-icone="fermer" aria-label="Fermer le panneau"></button>
+    </header>
+    <div role="tablist" aria-label="Contenu de l'élément" id="onglets">
+      <button type="button" role="tab" id="tab-comprendre" data-onglet="comprendre" aria-controls="onglet-comprendre" data-icone="oeil" aria-label="Comprendre" data-bulle="Comprendre"></button>
+      <button type="button" role="tab" id="tab-exemple" data-onglet="exemple" aria-controls="onglet-exemple" data-icone="presse" aria-label="Exemple" data-bulle="Exemple"></button>
+      <button type="button" role="tab" id="tab-pieges" data-onglet="pieges" aria-controls="onglet-pieges" data-icone="alerte" aria-label="Pièges" data-bulle="Pièges"></button>
+      <button type="button" role="tab" id="tab-tester" data-onglet="tester" aria-controls="onglet-tester" data-icone="question" aria-label="Question" data-bulle="Question"></button>
+    </div>
+    <div class="onglets-corps">
+      <div role="tabpanel" id="onglet-comprendre" aria-labelledby="tab-comprendre" tabindex="0"></div>
+      <div role="tabpanel" id="onglet-exemple" aria-labelledby="tab-exemple" tabindex="0" hidden></div>
+      <div role="tabpanel" id="onglet-pieges" aria-labelledby="tab-pieges" tabindex="0" hidden></div>
+      <div role="tabpanel" id="onglet-tester" aria-labelledby="tab-tester" tabindex="0" hidden></div>
+    </div>
+    <footer>
+      <button type="button" id="btn-plonger" class="bouton plonger" data-icone="plongee">Plonger</button>
+    </footer>
+  </aside>
+</div>
+
+<script>
+{{COMMUN}}
+</script>
+<script>
+{{MOTEUR}}
+</script>
+<script>
+{{CONTENU}}
+</script>
+<script>
+{{SIMULATIONS}}
+</script>
+<script>
+Conceptor.demarrer(CONCEPT);
+</script>
+</body>
+</html>
