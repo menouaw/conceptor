@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* Assemble une carte autonome (un seul fichier HTML, sans dépendance), puis met à jour la page menu :
+/* Assemble une carte autonome (un seul fichier HTML, sans dépendance), puis met à jour la page menu:
    node assembler.mjs <dossier-source-du-concept> <fichier-html-de-sortie>
-   Le dossier source contient : meta.json, contenu.js (définit CONCEPT), simulations.js.
+   Le dossier source contient: meta.json, contenu.js (définit CONCEPT), simulations.js.
    La page menu (index.html) est régénérée dans le dossier parent du dossier de sortie. */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -13,31 +13,31 @@ const ici = dirname(fileURLToPath(import.meta.url));
 const moteur = join(ici, '..', 'moteur');
 const [source, sortie] = process.argv.slice(2);
 if (!source || !sortie) {
-  console.error('Usage : node assembler.mjs <dossier-source> <sortie.html>');
+  console.error('Usage: node assembler.mjs <dossier-source> <sortie.html>');
   process.exit(1);
 }
 const lire = f => readFileSync(f, 'utf8');
 const lireSource = f => {
   const p = join(source, f);
-  if (!existsSync(p)) { console.error(`Fichier manquant : ${p}`); process.exit(1); }
+  if (!existsSync(p)) { console.error(`Fichier manquant: ${p}`); process.exit(1); }
   return lire(p);
 };
 
 const meta = JSON.parse(lireSource('meta.json'));
 for (const champ of ['slug', 'titre', 'domaine', 'niveau', 'date', 'resume']) {
-  if (!meta[champ]) { console.error(`meta.json : champ « ${champ} » manquant`); process.exit(1); }
+  if (!meta[champ]) { console.error(`meta.json: champ «${champ}» manquant`); process.exit(1); }
 }
 
 // Statistiques calculées à partir du contenu (affichées par la page menu)
 const contenu = lireSource('contenu.js');
 let C;
-try { C = new Function(`${contenu}\nreturn CONCEPT;`)(); } catch (e) { console.error('contenu.js illisible :', e.message); process.exit(1); }
+try { C = new Function(`${contenu}\nreturn CONCEPT;`)(); } catch (e) { console.error('contenu.js illisible:', e.message); process.exit(1); }
 const elements = [C.centre, ...(C.noeuds || [])];
 const simulations = lireSource('simulations.js');
 const icones = chargerIcones();
 const bilan = verifier(C, { simulations, icones, meta });
 if (!rapport(bilan, source)) {
-  console.error(`Assemblage arrêté. Icônes disponibles : ${Object.keys(icones).join(', ')}`);
+  console.error(`Assemblage arrêté. Icônes disponibles: ${Object.keys(icones).join(', ')}`);
   process.exit(1);
 }
 const defis = Array.isArray(C.entrainement) ? C.entrainement : (C.entrainement?.defis || []);
@@ -66,6 +66,6 @@ const morceaux = {
 const html = lire(join(moteur, 'gabarit.html')).replace(/\{\{(\w+)\}\}/g, (m, cle) => (cle in morceaux ? morceaux[cle] : m));
 mkdirSync(dirname(resolve(sortie)), { recursive: true });
 writeFileSync(sortie, html, 'utf8');
-console.log(`Carte écrite : ${resolve(sortie)} (${(html.length / 1024).toFixed(0)} Ko)`);
+console.log(`Carte écrite: ${resolve(sortie)} (${(html.length / 1024).toFixed(0)} Ko)`);
 
 indexer(resolve(dirname(resolve(sortie)), '..'));

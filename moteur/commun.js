@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Ressources communes aux cartes et à la page menu =====
-   ICONES : pictogrammes au trait, grille 24 × 24, dessinés pour Conceptor (aucune ressource externe).
-   THEMES : une couleur et une icône par grand domaine. */
+   ICONES: pictogrammes au trait, grille 24 × 24, dessinés pour Conceptor (aucune ressource externe).
+   THEMES: une couleur et une icône par grand domaine. */
 const ICONES = {
   /* Interface */
   menu: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -84,7 +84,7 @@ const THEMES = [
   { cle: 'autre', nom: 'Autres sujets', motifs: [], couleur: '#586072', fonce: '#3d4350', clair: '#e8e6e0', icone: 'livre' }
 ];
 
-/* Niveaux de difficulté : icône en barres de signal */
+/* Niveaux de difficulté: icône en barres de signal */
 const NIVEAUX = [
   { cle: 'découverte', nom: 'Découverte', icone: 'niveau-1', classe: 'niv-decouverte' },
   { cle: 'notions', nom: 'Notions', icone: 'niveau-2', classe: 'niv-notions' },
@@ -100,7 +100,7 @@ function themePour(meta) {
   return THEMES.find(t => t.motifs.some(m => d.includes(m))) || THEMES[THEMES.length - 1];
 }
 
-/* Icône en HTML (chaîne) : <svg class="ic"> au trait, couleur = currentColor */
+/* Icône en HTML (chaîne): <svg class="ic"> au trait, couleur = currentColor */
 function iconeHTML(nom, classe = '') {
   const corps = ICONES[nom] || ICONES.livre;
   return `<svg class="ic ${classe}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${corps}</svg>`;

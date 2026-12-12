@@ -2,23 +2,24 @@
 
 ## 1. Principes (repris des consignes de cours de l'utilisateur)
 
-- **Une figure centrale unique, dominante et explicative** : le mécanisme du concept lui-même (une architecture, un flux, un échange, une transformation), animé. Elle **organise** l'information ; elle ne la décore pas. On doit comprendre une partie du concept avant même de lire.
-- **Tout ce qui est sur la carte sert à comprendre ce concept précis.** La clarté prime sur l'exhaustivité : supprime ce qui ne se rattache pas clairement à la figure centrale.
-- **Pas de titre principal, pas de bannière** : le nom du concept est une étiquette sur la figure centrale.
-- **Le contexte gravite autour** : 3 anneaux, du plus proche au plus large. Leur `nom` est **bref** (1 ou 2 mots, 20 caractères au plus) ; le détail va dans `aide`, affiché par l'icône livre.
-  1. *Rôles* (ou *Mécanismes*, *Composants*) : ce que fait le concept (3 à 5 éléments).
-  2. *Prérequis* : ce qu'il faut savoir avant, et au moins **un concept voisin souvent confondu** (relié par un lien `oppose`).
-  3. *le contexte choisi au cadrage, en 1 ou 2 mots* (« Hébergement web ») : outils, usages, et **les limites**.
-- **Interface sobre** : la page n'affiche que des icônes dans ses barres ; la seule prose est le contenu (définitions, allégories, consignes de défis). Titres d'éléments brefs (26 caractères au plus, idéalement 1 à 3 mots), sous-titre en quelques mots.
-- **Relations plutôt qu'énumération** : chaque élément a au moins un lien ; les liens portent un verbe court (« permet », « transmet », « position opposée »).
-- **Code typographique** (balisage léger, converti par le moteur) :
-  - `**gras**` = notions, définitions, méthodes clés ;
-  - `*italique*` = exemples, intuition, notions secondaires, terme anglais ;
-  - `__souligné__` = nuances, conditions, pièges, distinctions ;
-  - `` `code` `` = commandes, en-têtes, chemins ;
-  - `[[terme]]` ou `[[texte affiché|clé]]` = **terme technique défini au survol** (pointillés ; bulle au survol, au focus clavier ou au toucher). La clé renvoie au `glossaire` ou à l'identifiant d'un élément de la carte (sa première phrase de définition sert alors de bulle).
-- **Langue** : français, sans anglicisme ; terme anglais une seule fois, `(*terme*)`. Si un élément a un champ `anglais` (affiché dans l'en-tête du panneau), **ne répète pas** le terme dans sa définition. Formules en toutes lettres si elles ne sont pas indispensables.
-- **Niveau découverte** : l'allégorie avant le détail technique, des définitions de 2 ou 3 phrases, aucun prérequis implicite.
+- **Une figure centrale unique, dominante et explicative**: le mécanisme du concept lui-même (une architecture, un flux, un échange, une transformation), animé. Elle **organise** l'information; elle ne la décore pas. On doit comprendre une partie du concept avant même de lire.
+- **Tout ce qui est sur la carte sert à comprendre ce concept précis.** La clarté prime sur l'exhaustivité: supprime ce qui ne se rattache pas clairement à la figure centrale.
+- **Pas de titre principal, pas de bannière**: le nom du concept est une étiquette sur la figure centrale.
+- **Le contexte gravite autour**: 3 anneaux, du plus proche au plus large. Leur `nom` est **bref** (1 ou 2 mots, 20 caractères au plus); le détail va dans `aide`, affiché par l'icône livre.
+  1. *Rôles* (ou *Mécanismes*, *Composants*): ce que fait le concept (3 à 5 éléments).
+  2. *Prérequis*: ce qu'il faut savoir avant, et au moins **un concept voisin souvent confondu** (relié par un lien `oppose`).
+  3. *le contexte choisi au cadrage, en 1 ou 2 mots* («Hébergement web»): outils, usages, et **les limites**.
+- **Interface sobre**: la page n'affiche que des icônes dans ses barres; la seule prose est le contenu (définitions, allégories, consignes de défis). Titres d'éléments brefs (26 caractères au plus, idéalement 1 à 3 mots), sous-titre en quelques mots.
+- **Relations plutôt qu'énumération**: chaque élément a au moins un lien; les liens portent un verbe court («permet», «transmet», «position opposée»).
+- **Code typographique** (balisage léger, converti par le moteur):
+  - `**gras**` = notions, définitions, méthodes clefs;
+  - `*italique*` = exemples, intuition, notions secondaires, terme anglais;
+  - `__souligné__` = nuances, conditions, pièges, distinctions;
+  - `` `code` `` = commandes, en-têtes, chemins;
+  - `[[terme]]` ou `[[texte affiché|clef]]` = **terme technique défini au survol** (pointillés; bulle au survol, au focus clavier ou au toucher). La clef renvoie au `glossaire` ou à l'identifiant d'un élément de la carte (sa première phrase de définition sert alors de bulle).
+- **Langue**: français, sans anglicisme; terme anglais une seule fois, `(*terme*)`. Si un élément a un champ `anglais` (affiché dans l'en-tête du panneau), **ne répète pas** le terme dans sa définition. Formules en toutes lettres si elles ne sont pas indispensables.
+- **Typographie**: aucune espace avant `:` `;` `!` `?` `»`, aucune après `«` («Qui suis-je?», «la règle «/api/»»); écrire **clef** et **évènement**. `verifier.mjs` signale tout écart dans le texte (le code et les pièces de type `code` ou `journal` sont ignorés).
+- **Niveau découverte**: l'allégorie avant le détail technique, des définitions de 2 ou 3 phrases, aucun prérequis implicite.
 
 ## 2. `meta.json`
 
@@ -36,20 +37,20 @@
   "mots_cles": ["…"]
 }
 ```
-Champs obligatoires (l'assembleur refuse sinon) : `slug`, `titre`, `domaine`, `niveau`, `date`, `resume`.
+Champs obligatoires (l'assembleur refuse sinon): `slug`, `titre`, `domaine`, `niveau`, `date`, `resume`.
 
-- `niveau` : `découverte`, `notions` ou `pratique` (pastille de couleur dans le menu).
-- `domaine` : texte libre ; le **thème de couleur** est déduit de mots du domaine (réseau, web, intelligence, donnée, math, système, sécurité, logiciel…). Pour forcer un thème : `"theme": "reseau" | "ia" | "donnees" | "maths" | "systemes" | "securite" | "logiciel" | "autre"`. Un domaine nouveau et récurrent mérite son propre thème dans `THEMES` (`moteur/commun.js`).
-- `icone` : icône de la fiche dans le menu (par défaut celle du centre).
-- Les statistiques (éléments, plongées, défis, ateliers, étapes) sont calculées par l'assembleur : ne les écris pas.
+- `niveau`: `découverte`, `notions` ou `pratique` (pastille de couleur dans le menu).
+- `domaine`: texte libre; le **thème de couleur** est déduit de mots du domaine (réseau, web, intelligence, donnée, math, système, sécurité, logiciel…). Pour forcer un thème: `"theme": "reseau" | "ia" | "donnees" | "maths" | "systemes" | "securite" | "logiciel" | "autre"`. Un domaine nouveau et récurrent mérite son propre thème dans `THEMES` (`moteur/commun.js`).
+- `icone`: icône de la fiche dans le menu (par défaut celle du centre).
+- Les statistiques (éléments, plongées, défis, ateliers, étapes) sont calculées par l'assembleur: ne les écris pas.
 
-## 3. `contenu.js` : l'objet `CONCEPT`
+## 3. `contenu.js`: l'objet `CONCEPT`
 
 ```js
 const CONCEPT = {
-  slug: "…",                       // identique à meta.json (sert de clé pour la progression)
+  slug: "…",                       // identique à meta.json (sert de clef pour la progression)
   centre: {
-    id: "…", titre: "…", anglais: "…",       // anglais : facultatif, affiché entre parenthèses
+    id: "…", titre: "…", anglais: "…",       // anglais: facultatif, affiché entre parenthèses
     icone: "…",                              // icône de la bibliothèque (voir plus bas)
     largeur: 600, hauteur: 360,              // cadre de la figure centrale (coordonnées de la carte)
     scene: "nom-de-scene",                   // dessin animé, défini dans simulations.js
@@ -59,26 +60,26 @@ const CONCEPT = {
     pieges: ["…", "…"],
     qcm: { question, choix: [A, B, C], bonnes: [indices], explication }
   },
-  anneaux: [                        // rayons conseillés : 430, 660, 890
+  anneaux: [                        // rayons conseillés: 430, 660, 890
     { id: "role", nom: "Rôles", aide: "ce qu'il fait", rayon: 430, icone: "engrenage" }, …
-    // nom bref ; aide : précision montrée dans l'aide « livre » ; icônes conseillées : engrenage, couches, lieu
+    // nom bref; aide: précision montrée dans l'aide «livre»; icônes conseillées: engrenage, couches, lieu
   ],
   noeuds: [
-    { id, anneau, angle,            // angle en degrés : 0 = droite, 90 = bas, -90 = haut
-      titre, sous,                  // sous : sous-titre court en italique (facultatif)
+    { id, anneau, angle,            // angle en degrés: 0 = droite, 90 = bas, -90 = haut
+      titre, sous,                  // sous: sous-titre court en italique (facultatif)
       icone,                        // icône dédiée, conseillée pour chaque élément
       anglais, plongee, plongeeConsigne,   // facultatifs
       definition, allegorie, exemple, pieges, qcm }
   ],
   liens: [ { de, vers, type: "simple" | "flux" | "oppose", texte, courbe } ],
-  visite: [ { noeud: null | id, texte, ouvrir: "defis" /* dernière étape : enchaîne sur les défis */ } ],
-  entrainement: [                   // défis joués sur la carte (voir « Défis »)
+  visite: [ { noeud: null | id, texte, ouvrir: "defis" /* dernière étape: enchaîne sur les défis */ } ],
+  entrainement: [                   // défis joués sur la carte (voir «Défis»)
     { type: "designer" | "enchainer" | "hypothese", consigne, reponse: id | [ids], indices: [3], explication }
   ],
-  glossaire: {                      // définitions au survol des termes [[…]] (voir « Glossaire »)
+  glossaire: {                      // définitions au survol des termes [[…]] (voir «Glossaire»)
     "cle-sans-accent": { terme, definition, voir /* id d'élément, facultatif */ }
   },
-  ateliers: [                       // 3 cas concrets, niveaux 1, 2, 3 (voir « Ateliers »)
+  ateliers: [                       // 3 cas concrets, niveaux 1, 2, 3 (voir «Ateliers»)
     { id, niveau: 1 | 2 | 3, titre, icone, duree, accroche,
       situation: [paragraphes],
       pieces: [ { titre, type: "code" | "journal" | "message" | "tableau" | "texte", contenu } ],
@@ -91,102 +92,102 @@ const CONCEPT = {
 
 ### Icônes
 
-Chaque élément reçoit une icône **qui évoque son rôle** (pas une décoration) : `aiguillage` pour le routage, `balance` pour la répartition, `cadenas` pour le chiffrement… Liste à jour : clés de `ICONES` dans `moteur/commun.js` (l'assembleur avertit si une clé n'existe pas).
-Si aucune ne convient, **ajoute-la** dans `ICONES` : pictogramme au trait, grille 24 × 24, uniquement des `path`, `circle`, `rect`, `ellipse` sans remplissage (le trait suit `currentColor`). Réassemble alors toutes les cartes.
+Chaque élément reçoit une icône **qui évoque son rôle** (pas une décoration): `aiguillage` pour le routage, `balance` pour la répartition, `cadenas` pour le chiffrement… Liste à jour: clefs de `ICONES` dans `moteur/commun.js` (l'assembleur avertit si une clef n'existe pas).
+Si aucune ne convient, **ajoute-la** dans `ICONES`: pictogramme au trait, grille 24 × 24, uniquement des `path`, `circle`, `rect`, `ellipse` sans remplissage (le trait suit `currentColor`). Réassemble alors toutes les cartes.
 Évite qu'une même icône serve à deux éléments d'une même carte (sauf `alerte` pour les limites).
-Réservées à l'interface (ne pas les donner à un élément) : `livre` (aide), `boussole` (visite), `cible` (défis), `atelier` (ateliers), `anneaux` (vue d'ensemble), `oeil`, `presse`, `question` (onglets).
+Réservées à l'interface (ne pas les donner à un élément): `livre` (aide), `boussole` (visite), `cible` (défis), `atelier` (ateliers), `anneaux` (vue d'ensemble), `oeil`, `presse`, `question` (onglets).
 
 ### Placement (éviter les chevauchements)
 
-- Laisse **±25°** libres autour de -90° (le haut) : les étiquettes d'anneaux y sont posées.
+- Laisse **±25°** libres autour de -90° (le haut): les étiquettes d'anneaux y sont posées.
 - Sur un même anneau, espace les éléments d'au moins **35°** (anneau 1), **40°** (anneau 2), **30°** (anneau 3).
-- La figure centrale occupe environ ±300 × ±180 : sur l'anneau 1, évite 0° et 180° (préférer ±38°, ±142°).
+- La figure centrale occupe environ ±300 × ±180: sur l'anneau 1, évite 0° et 180° (préférer ±38°, ±142°).
 - Mets les éléments liés du même côté (le concept voisin du côté des clients, etc.).
 
 ### Rédaction de chaque élément
 
-- `definition` : 1 à 3 paragraphes courts, **notions en gras**.
-- `allegorie` : une comparaison concrète, 2 à 3 phrases, cohérente avec l'allégorie principale quand c'est possible.
-- `exemple` : un cas réel ; `code` très court (6 lignes maximum), commenté en français.
-- `pieges` : 2 ou 3 pièges ou nuances, chacun commençant par la distinction __soulignée__.
-- `qcm` : voir ci-dessous.
+- `definition`: 1 à 3 paragraphes courts, **notions en gras**.
+- `allegorie`: une comparaison concrète, 2 à 3 phrases, cohérente avec l'allégorie principale quand c'est possible.
+- `exemple`: un cas réel; `code` très court (6 lignes maximum), commenté en français.
+- `pieges`: 2 ou 3 pièges ou nuances, chacun commençant par la distinction __soulignée__.
+- `qcm`: voir ci-dessous.
 
-### Question d'un élément (onglet-icône « ? », reprend les consignes de QCM de l'utilisateur)
+### Question d'un élément (onglet-icône «?», reprend les consignes de QCM de l'utilisateur)
 
 - Exiger un **raisonnement** (implication, cas limite, comparaison, rôle d'une condition), pas une récitation.
-- Exactement **3 choix** A, B, C, courts, homogènes en style et en longueur ; mauvaises réponses plausibles.
-- 1, 2 ou 3 bonnes réponses ; **varier** le nombre et la position des bonnes réponses sur l'ensemble : au moins une question à une seule bonne réponse en A, au moins une à trois bonnes réponses, et jamais la même combinaison plus de deux fois de suite dans l'ordre de la visite. Relis la liste des `bonnes` de tous les éléments avant d'assembler.
-- `explication` : une seule phrase.
+- Exactement **3 choix** A, B, C, courts, homogènes en style et en longueur; mauvaises réponses plausibles.
+- 1, 2 ou 3 bonnes réponses; **varier** le nombre et la position des bonnes réponses sur l'ensemble: au moins une question à une seule bonne réponse en A, au moins une à trois bonnes réponses, et jamais la même combinaison plus de deux fois de suite dans l'ordre de la visite. Relis la liste des `bonnes` de tous les éléments avant d'assembler.
+- `explication`: une seule phrase.
 
 ### Défis (mode d'entraînement, joué sur la carte)
 
-L'entraînement se fait **en cliquant la carte** : un bandeau pose le défi, la carte devient la zone de réponse (le panneau ne s'ouvre pas). Chaque défi a 3 **indices** progressifs (bouton ampoule) et une **explication** d'une ou deux phrases, montrée après la réponse. Le bilan compte les défis réussis **du premier coup** (sans erreur ni indice) et garde le meilleur score pour le menu.
+L'entraînement se fait **en cliquant la carte**: un bandeau pose le défi, la carte devient la zone de réponse (le panneau ne s'ouvre pas). Chaque défi a 3 **indices** progressifs (bouton ampoule) et une **explication** d'une ou deux phrases, montrée après la réponse. Le bilan compte les défis réussis **du premier coup** (sans erreur ni indice) et garde le meilleur score pour le menu.
 
 | Type | Ce que fait l'apprenant | `reponse` | Bonne pratique |
 |---|---|---|---|
-| `designer` | lit une **description** (« Je… Qui suis-je ? ») et clique l'élément | un identifiant | décrire le **rôle** ou une conséquence, jamais le titre ni un synonyme évident |
-| `enchainer` | clique **dans l'ordre** les éléments d'un enchaînement ; une erreur est signalée sans effacer la suite | liste ordonnée (3 à 6) | un trajet, une cause → conséquence, une démarche ; varier un trajet connu (« cette fois, l'image est en cache ») |
-| `hypothese` | lit une **hypothèse** (« on supprime… », « X tombe en panne… », « on laisse … ouvert ») et **sélectionne** les éléments mis en échec, contournés ou devenus inutiles, puis valide | liste (1 à 4) | ne pas annoncer le nombre de réponses ; au moins une hypothèse à une seule réponse et une à 3 ou 4 |
+| `designer` | lit une **description** («Je… Qui suis-je?») et clique l'élément | un identifiant | décrire le **rôle** ou une conséquence, jamais le titre ni un synonyme évident |
+| `enchainer` | clique **dans l'ordre** les éléments d'un enchaînement; une erreur est signalée sans effacer la suite | liste ordonnée (3 à 6) | un trajet, une cause → conséquence, une démarche; varier un trajet connu («cette fois, l'image est en cache») |
+| `hypothese` | lit une **hypothèse** («on supprime…», «X tombe en panne…», «on laisse … ouvert») et **sélectionne** les éléments mis en échec, contournés ou devenus inutiles, puis valide | liste (1 à 4) | ne pas annoncer le nombre de réponses; au moins une hypothèse à une seule réponse et une à 3 ou 4 |
 
-- 6 à 8 défis, **les trois types**, dans un ordre qui alterne ; les premiers sont plus simples.
-- Le **centre** est cliquable : son `id` peut figurer dans une réponse (souvent dans un enchaînement).
-- Exiger un **raisonnement** : implication, cas limite, piège classique. Les défis remplacent les anciennes questions transversales et les questions à indices.
-- `consigne` : 1 ou 2 phrases, balisage léger permis ; termine par l'action attendue (« Clique dans l'ordre… », « Quels éléments… ? »).
-- `indices` : du plus vague au plus précis ; le 3e oriente vers la zone de la carte (anneau, type de lien) sans donner la réponse.
+- 6 à 8 défis, **les trois types**, dans un ordre qui alterne; les premiers sont plus simples.
+- Le **centre** est cliquable: son `id` peut figurer dans une réponse (souvent dans un enchaînement).
+- Exiger un **raisonnement**: implication, cas limite, piège classique. Les défis remplacent les anciennes questions transversales et les questions à indices.
+- `consigne`: 1 ou 2 phrases, balisage léger permis; termine par l'action attendue («Clique dans l'ordre…», «Quels éléments…?»).
+- `indices`: du plus vague au plus précis; le 3e oriente vers la zone de la carte (anneau, type de lien) sans donner la réponse.
 - `verifier.mjs` refuse une réponse qui ne correspond à aucun élément.
 
 ### Glossaire (définitions contextualisées au survol)
 
-Tout **terme technique** qu'un apprenant du niveau choisi pourrait ne pas connaître est balisé `[[…]]` là où il apparaît : définitions, exemples, ateliers surtout. Au survol, une bulle donne sa définition **dans le contexte du concept**.
+Tout **terme technique** qu'un apprenant du niveau choisi pourrait ne pas connaître est balisé `[[…]]` là où il apparaît: définitions, exemples, ateliers surtout. Au survol, une bulle donne sa définition **dans le contexte du concept**.
 
-- Clé : minuscules sans accents, mots séparés par des tirets (`[[adresses privées|adresse-privee]]`). Si le terme est déjà un élément de la carte, utilise son identifiant (`[[mandataire inverse|mandataire]]`) : pas besoin d'entrée de glossaire.
-- `definition` : 1 ou 2 phrases, **contextualisées** (« Ici, l'application écoute sur le port 3000… »), pas une définition de dictionnaire ; balisage léger permis, pas de `[[…]]` imbriqué.
-- `voir` : l'élément de la carte où creuser (affiché sous la définition).
+- Clef: minuscules sans accents, mots séparés par des tirets (`[[adresses privées|adresse-privee]]`). Si le terme est déjà un élément de la carte, utilise son identifiant (`[[mandataire inverse|mandataire]]`): pas besoin d'entrée de glossaire.
+- `definition`: 1 ou 2 phrases, **contextualisées** («Ici, l'application écoute sur le port 3000…»), pas une définition de dictionnaire; balisage léger permis, pas de `[[…]]` imbriqué.
+- `voir`: l'élément de la carte où creuser (affiché sous la définition).
 - Balise un terme à sa **première apparition** dans un bloc, pas à chaque occurrence. Ne balise pas un texte déjà en `code` ni un titre.
-- 12 à 20 entrées pour une carte : le vocabulaire des ateliers y figure presque entièrement.
-- `verifier.mjs` refuse une clé absente du glossaire et des éléments.
+- 12 à 20 entrées pour une carte: le vocabulaire des ateliers y figure presque entièrement.
+- `verifier.mjs` refuse une clef absente du glossaire et des éléments.
 
 ### Ateliers (cas concrets, réponses rédigées)
 
-Trois **cas concrets** par concept, un par niveau, joués entièrement dans la page (aucune manipulation extérieure). L'apprenant lit une **situation** et des **pièces** (configuration, journal, message client, tableau), puis rédige en **texte libre** ses réponses à 2 à 5 **demandes**. Les indices sont facultatifs (bouton ampoule par demande, interrupteur général dans l'en-tête). La **correction** s'affiche à la fin, demande par demande, avec des **points clés** que l'apprenant coche ; le moteur pré-coche ceux dont un mot-clé apparaît dans sa réponse. Les réponses sont conservées dans le navigateur.
+Trois **cas concrets** par concept, un par niveau, joués entièrement dans la page (aucune manipulation extérieure). L'apprenant lit une **situation** et des **pièces** (configuration, journal, message client, tableau), puis rédige en **texte libre** ses réponses à 2 à 5 **demandes**. Les indices sont facultatifs (bouton ampoule par demande, interrupteur général dans l'en-tête). La **correction** s'affiche à la fin, demande par demande, avec des **points clefs** que l'apprenant coche; le moteur pré-coche ceux dont un mot-clef apparaît dans sa réponse. Les réponses sont conservées dans le navigateur.
 
 | Niveau | Nature | Exemple (mandataire inverse) |
 |---|---|---|
-| 1 Facile | **appliquer** : compléter ou lire une configuration simple, expliquer une conséquence directe | placer Nginx devant une application sur le port 3000 |
-| 2 Intermédiaire | **diagnostiquer et régler** : plusieurs composants, un symptôme ou un journal à interpréter, un choix à justifier | trois serveurs, une erreur 502, quoi mettre en cache |
-| 3 Difficile | **concevoir** : un besoin client à transformer en exigences, une architecture argumentée, une réponse à un non-spécialiste | deux sites, pic de trafic, HTTPS, aucune coupure, peur de la panne |
+| 1 Facile | **appliquer**: compléter ou lire une configuration simple, expliquer une conséquence directe | placer Nginx devant une application sur le port 3000 |
+| 2 Intermédiaire | **diagnostiquer et régler**: plusieurs composants, un symptôme ou un journal à interpréter, un choix à justifier | trois serveurs, une erreur 502, quoi mettre en cache |
+| 3 Difficile | **concevoir**: un besoin client à transformer en exigences, une architecture argumentée, une réponse à un non-spécialiste | deux sites, pic de trafic, HTTPS, aucune coupure, peur de la panne |
 
-Adapte la nature au concept : pour une notion théorique (mathématiques, droit…), le niveau 1 applique une définition à un cas, le 2 analyse un cas ambigu, le 3 traite une demande réelle (un client, un élève, un juge…).
+Adapte la nature au concept: pour une notion théorique (mathématiques, droit…), le niveau 1 applique une définition à un cas, le 2 analyse un cas ambigu, le 3 traite une demande réelle (un client, un élève, un juge…).
 
-- `titre` : **bref** (24 caractères au plus, 1 à 3 mots : « Premier site », « Besoin client ») ; `accroche` : une phrase.
-- `situation` et `pieces` : **détaillées**, réalistes, chiffrées ; les pièces portent les données à exploiter (un journal d'erreurs, un tableau de machines, le message du client). Tableau : première ligne = en-têtes.
-- `demandes` : progressives au sein de l'atelier (comprendre → agir → justifier). `format: "code"` donne une zone en police à chasse fixe.
-- `indices` : 2 ou 3, du plus vague au plus précis, sans donner la réponse.
-- `correction` : une **proposition détaillée** qui explique le pourquoi ; `code` : la configuration attendue, s'il y en a une. Signale les variantes acceptables et les pièges (`__souligné__`).
-- `criteres` : 2 à 5 points clés vérifiables ; `cles` = mots ou fragments (sans souci d'accents ni de casse) qui signalent ce point dans une réponse. Prévois les synonymes ; un mot-clé trop court ou trop courant pré-coche à tort.
-- `bilan` : 1 à 3 phrases, ce qu'il faut retenir du cas.
-- Un atelier ne recopie pas un défi : il demande d'**écrire** (expliquer, configurer, argumenter), là où le défi demande de **désigner**.
+- `titre`: **bref** (24 caractères au plus, 1 à 3 mots: «Premier site», «Besoin client»); `accroche`: une phrase.
+- `situation` et `pieces`: **détaillées**, réalistes, chiffrées; les pièces portent les données à exploiter (un journal d'erreurs, un tableau de machines, le message du client). Tableau: première ligne = en-têtes.
+- `demandes`: progressives au sein de l'atelier (comprendre → agir → justifier). `format: "code"` donne une zone en police à chasse fixe.
+- `indices`: 2 ou 3, du plus vague au plus précis, sans donner la réponse.
+- `correction`: une **proposition détaillée** qui explique le pourquoi; `code`: la configuration attendue, s'il y en a une. Signale les variantes acceptables et les pièges (`__souligné__`).
+- `criteres`: 2 à 5 points clefs vérifiables; `cles` = mots ou fragments (sans souci d'accents ni de casse) qui signalent ce point dans une réponse. Prévois les synonymes; un mot-clef trop court ou trop courant pré-coche à tort.
+- `bilan`: 1 à 3 phrases, ce qu'il faut retenir du cas.
+- Un atelier ne recopie pas un défi: il demande d'**écrire** (expliquer, configurer, argumenter), là où le défi demande de **désigner**.
 
 ### Visite guidée
 
-10 à 12 étapes : vue d'ensemble (`noeud: null`, mentionne l'icône livre) → prérequis → le concept central (le problème qu'il résout) → le concept voisin confondu → les rôles → le contexte → les limites (`ouvrir: "defis"`). Une ou deux phrases par étape.
+10 à 12 étapes: vue d'ensemble (`noeud: null`, mentionne l'icône livre) → prérequis → le concept central (le problème qu'il résout) → le concept voisin confondu → les rôles → le contexte → les limites (`ouvrir: "defis"`). Une ou deux phrases par étape.
 
-## 4. `simulations.js` : scène centrale et plongées
+## 4. `simulations.js`: scène centrale et plongées
 
 ```js
 (() => {
   const { scenes, simulations } = Conceptor;
 
-  // Scène centrale : dessine dans le groupe g, centré sur (0,0), dans ±largeur/2 × ±hauteur/2
+  // Scène centrale: dessine dans le groupe g, centré sur (0,0), dans ±largeur/2 × ±hauteur/2
   scenes['ma-scene'] = (g, api) => {
     const paq = api.paquets(api.el('g', {}, g));
-    api.boucle(dt => { /* … */ paq.maj(dt); });   // boucle « ambiance » : suit le bouton pause de la barre
+    api.boucle(dt => { /* … */ paq.maj(dt); });   // boucle «ambiance»: suit le bouton pause de la barre
   };
 
-  // Plongée : remplit l'élément hote ; renvoie éventuellement { arreter() }
+  // Plongée: remplit l'élément hote; renvoie éventuellement { arreter() }
   simulations['ma-plongee'] = (hote, api) => {
-    // gabarit conseillé : svg (viewBox ~ 0 0 900 450) + colonne de commandes + explication
-    api.boucle(dt => { /* … */ });                // boucle de plongée : arrêtée automatiquement au retour
+    // gabarit conseillé: svg (viewBox ~ 0 0 900 450) + colonne de commandes + explication
+    api.boucle(dt => { /* … */ });                // boucle de plongée: arrêtée automatiquement au retour
   };
 })();
 ```
@@ -195,22 +196,22 @@ Adapte la nature au concept : pour une notion théorique (mathématiques, droit�
 
 | Fonction | Rôle |
 |---|---|
-| `api.el(tag, attrs, parent)` | crée un élément SVG ; `attrs.texte` = contenu texte |
-| `api.h(tag, attrs, ...enfants)` | crée un élément HTML ; `html`, `texte`, `onclick`… |
+| `api.el(tag, attrs, parent)` | crée un élément SVG; `attrs.texte` = contenu texte |
+| `api.h(tag, attrs, ...enfants)` | crée un élément HTML; `html`, `texte`, `onclick`… |
 | `api.balisage(texte)` | convertit `**gras**`, `*italique*`, `__souligné__`, `` `code` `` en HTML |
 | `api.echapper(texte)` | échappe le HTML |
 | `api.boucle(fn(dt))` | appelle `fn` à chaque image (dt en secondes, plafonné à 0,05) |
 | `api.paquets(groupe)` | `envoyer({ points, duree, classe, rayon, etiquette, fin })`, `maj(dt)`, `vider()` |
 | `api.chemin(points)` | fonction p (0..1) → [x, y] le long d'une ligne brisée |
-| `api.animer(ms, fn(p))` | animation ponctuelle (promesse) ; instantanée si mouvement réduit |
+| `api.animer(ms, fn(p))` | animation ponctuelle (promesse); instantanée si mouvement réduit |
 | `api.adoucir(p)` | courbe d'accélération |
-| `api.mouvementReduit` | préférence « réduire les animations » du système |
+| `api.mouvementReduit` | préférence «réduire les animations» du système |
 
-Classes CSS prêtes à l'emploi : `.sim`, `.sim-svg`, `.sim-commandes` (avec `h3`, `label`, `.rangee`, `.bouton`, `.bouton.secondaire`), `.sim-stats`, `.sim-journal` (`li.ok`, `li.alerte`), `.sim-explication`, `.flash` ; en SVG : `.machine` (+ `.machine-mandataire` pour l'élément central, `.surligne`, `.en-panne`, `.petit`), `.zone` (+ `.zone-privee`, `.zone-client`), `.zone-etiquette`, `.fil`, `.paquet` (+ `.paquet-reponse`, `.paquet-erreur`, `.paquet-cache`, `.paquet-sonde`), `.paquet-etiquette`, `.bulle`. Couleurs : `var(--accent)`, `var(--ambre)`, `var(--brique)`, `var(--vert)`.
+Classes CSS prêtes à l'emploi: `.sim`, `.sim-svg`, `.sim-commandes` (avec `h3`, `label`, `.rangee`, `.bouton`, `.bouton.secondaire`), `.sim-stats`, `.sim-journal` (`li.ok`, `li.alerte`), `.sim-explication`, `.flash`; en SVG: `.machine` (+ `.machine-mandataire` pour l'élément central, `.surligne`, `.en-panne`, `.petit`), `.zone` (+ `.zone-privee`, `.zone-client`), `.zone-etiquette`, `.fil`, `.paquet` (+ `.paquet-reponse`, `.paquet-erreur`, `.paquet-cache`, `.paquet-sonde`), `.paquet-etiquette`, `.bulle`. Couleurs: `var(--accent)`, `var(--ambre)`, `var(--brique)`, `var(--vert)`.
 
 Les petits outils `machine`, `ecran`, `zone`, `bulle`, `cadre`, `journal`, `statistiques` de `exemples/mandataire-inverse/simulations.js` peuvent être recopiés tels quels.
 
-Modèles de plongée présents dans l'exemple, à réutiliser selon le concept :
+Modèles de plongée présents dans l'exemple, à réutiliser selon le concept:
 
 | Plongée de l'exemple | Modèle | Convient pour |
 |---|---|---|
@@ -223,17 +224,17 @@ Modèles de plongée présents dans l'exemple, à réutiliser selon le concept :
 ### Ce qu'une bonne plongée contient
 
 - Un **mécanisme visible** (des choses qui circulent, changent d'état, s'accumulent).
-- 2 à 5 **commandes** qui changent le comportement (curseur, méthode, interrupteur, « provoquer une panne »).
+- 2 à 5 **commandes** qui changent le comportement (curseur, méthode, interrupteur, «provoquer une panne»).
 - Au moins **un piège rendu visible** (une erreur volontaire qu'on peut activer et dont on voit la conséquence).
 - Des **compteurs** ou un **journal** qui disent ce qui s'est passé, en phrases.
-- Une **explication** sous la simulation : la légende des couleurs et 1 ou 2 expériences à essayer.
+- Une **explication** sous la simulation: la légende des couleurs et 1 ou 2 expériences à essayer.
 - Si le sujet est une suite d'étapes plutôt qu'un système, une plongée **pas à pas** (Précédent / Suivant) comme `trajet`.
 
 ### Pièges du moteur
 
-- Les textes SVG ne sont mesurables (`getBBox`) qu'une fois insérés dans la page : `cadre()` insère le SVG avant le dessin.
-- Ne nomme pas une classe d'élément `anneau-1/2/3` ni `defi-…` dans tes scènes : ces classes portent le style des anneaux et des défis.
-- Quand on dézoome, le moteur agrandit les éléments pour garder leurs titres lisibles : garde de la marge entre éléments voisins (règles de placement).
-- `api.boucle` dans une plongée est arrêtée au retour ; un `setTimeout` ne l'est pas : préfère un temps simulé (`horloge += dt`).
-- Aucune ressource externe (police, bibliothèque, image en ligne) : le fichier doit fonctionner hors ligne.
+- Les textes SVG ne sont mesurables (`getBBox`) qu'une fois insérés dans la page: `cadre()` insère le SVG avant le dessin.
+- Ne nomme pas une classe d'élément `anneau-1/2/3` ni `defi-…` dans tes scènes: ces classes portent le style des anneaux et des défis.
+- Quand on dézoome, le moteur agrandit les éléments pour garder leurs titres lisibles: garde de la marge entre éléments voisins (règles de placement).
+- `api.boucle` dans une plongée est arrêtée au retour; un `setTimeout` ne l'est pas: préfère un temps simulé (`horloge += dt`).
+- Aucune ressource externe (police, bibliothèque, image en ligne): le fichier doit fonctionner hors ligne.
 - Pas de `</script>` littéral dans les chaînes (l'assembleur le neutralise, mais évite-le).

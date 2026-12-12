@@ -3,7 +3,7 @@
    Carte orbitale interactive, indépendante du concept.
    Le concept est décrit par l'objet CONCEPT (voir le modèle de contenu dans SKILL.md).
    Les scènes d'ambiance (dessin du centre) et les plongées (simulations) s'enregistrent dans
-   Conceptor.scenes[nom] et Conceptor.simulations[nom] : fonction (hote, api) -> { arreter? }. */
+   Conceptor.scenes[nom] et Conceptor.simulations[nom]: fonction (hote, api) -> { arreter? }. */
 const Conceptor = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,11 +54,11 @@ const Conceptor = (() => {
     for (const e of enfants.flat()) if (e !== null && e !== undefined && e !== false) n.append(e);
     return n;
   }
-  /* replaceChildren écrirait « null » : on écarte les enfants absents */
+  /* replaceChildren écrirait «null»: on écarte les enfants absents */
   const remplir = (n, ...enfants) => n.replaceChildren(...enfants.flat().filter(e => e !== null && e !== undefined && e !== false));
   const echapper = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  /* Balisage léger : **gras** = notion clé, *italique* = exemple / terme anglais, __souligné__ = piège, `code`,
-     [[terme]] ou [[texte|clé]] = terme technique, défini au survol (glossaire du concept ou élément de la carte) */
+  /* Balisage léger: **gras** = notion clef, *italique* = exemple / terme anglais, __souligné__ = piège, `code`,
+     [[terme]] ou [[texte|clef]] = terme technique, défini au survol (glossaire du concept ou élément de la carte) */
   const sansAccent = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const cleTerme = s => sansAccent(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const RE_TERME = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
@@ -75,7 +75,7 @@ const Conceptor = (() => {
   const adoucir = p => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
   /* ---------- Boucle d'animation ---------- */
-  /* Image suivante : requestAnimationFrame, avec une minuterie de secours si le navigateur
+  /* Image suivante: requestAnimationFrame, avec une minuterie de secours si le navigateur
      ne fournit plus d'images (page intégrée, volet masqué…). */
   function prochaineImage(cb) {
     let fait = false;
@@ -177,8 +177,8 @@ const Conceptor = (() => {
     monde.setAttribute('transform', `translate(${w / 2 - x * k} ${hh / 2 - y * k}) scale(${k})`);
     majEchelle();
   }
-  /* Lisibilité quand on dézoome : les éléments et les étiquettes d'anneaux grossissent
-     pour que leurs titres restent lisibles (≈ 12,5 px à l'écran) ; les étiquettes de liens s'effacent. */
+  /* Lisibilité quand on dézoome: les éléments et les étiquettes d'anneaux grossissent
+     pour que leurs titres restent lisibles (≈ 12,5 px à l'écran); les étiquettes de liens s'effacent. */
   function majEchelle() {
     const k = etat.cam.k;
     svg.classList.toggle('loin', k < 0.55);
@@ -200,13 +200,13 @@ const Conceptor = (() => {
     });
   }
   const rayonMonde = () => Math.max(...etat.concept.anneaux.map(a => a.rayon)) + 120;
-  /* bas : hauteur (px) masquée en bas de l'écran par un bandeau ; la carte remonte d'autant */
+  /* bas: hauteur (px) masquée en bas de l'écran par un bandeau; la carte remonte d'autant */
   function vueEnsemble(duree, bas = 0) {
     const { w, h: hh } = taille();
     const k = Math.min(w, hh - bas) / (2 * rayonMonde());
     return volerVers(0, bas / (2 * k), k, duree);
   }
-  /* Vue de départ : le centre et le premier anneau, pour que les textes restent lisibles */
+  /* Vue de départ: le centre et le premier anneau, pour que les textes restent lisibles */
   function vueDepart(duree) {
     const { w, h: hh } = taille();
     const k = Math.min(1, Math.min(w, hh) / (2 * (etat.concept.anneaux[0].rayon + 60)));
@@ -274,7 +274,7 @@ const Conceptor = (() => {
   function rendreActivable(g, id, titre) {
     g.setAttribute('tabindex', '0');
     g.setAttribute('role', 'button');
-    g.setAttribute('aria-label', `${titre} : afficher les explications`);
+    g.setAttribute('aria-label', `${titre}: afficher les explications`);
     const activer = () => (etat.defi ? cliquerDefi(id) : selectionner(id));
     g.addEventListener('click', e => {
       e.stopPropagation();
@@ -312,7 +312,7 @@ const Conceptor = (() => {
       etat.etiquettesAnneaux.push({ g, r: a.rayon });
     });
 
-    // Centre : la figure principale, dessinée par une scène
+    // Centre: la figure principale, dessinée par une scène
     const ce = C.centre;
     const L = ce.largeur || 580, H = ce.hauteur || 350;
     const gc = el('g', { class: 'noeud noeud-centre', 'data-id': ce.id }, cCentre);
@@ -352,7 +352,7 @@ const Conceptor = (() => {
       rendreActivable(g, n.id, n.titre);
       etat.noeuds.set(n.id, { donnees: n, g, x, y, demiL: larg / 2 + 4, demiH: haut / 2 + 4, rang: ia + 1 });
     }
-    // Pastille « déjà visité » pour tous les éléments
+    // Pastille «déjà visité» pour tous les éléments
     for (const n of etat.noeuds.values()) {
       const bv = el('g', { class: 'badge-visite', transform: `translate(${-n.demiL + 8} ${-n.demiH + 8})` }, n.g);
       el('circle', { r: 11 }, bv);
@@ -476,7 +476,7 @@ const Conceptor = (() => {
         lab.classList.toggle('est-fausse', c.checked && !bonnes.has(i));
         c.disabled = true;
       });
-      retour.innerHTML = `<p class="${juste ? 'juste' : 'faux'}">${juste ? 'Exact.' : 'Pas tout à fait.'} Réponse : ${formatLettres(q.bonnes)}</p><p>${balisage(q.explication)}</p>`;
+      retour.innerHTML = `<p class="${juste ? 'juste' : 'faux'}">${juste ? 'Exact.' : 'Pas tout à fait.'} Réponse: ${formatLettres(q.bonnes)}</p><p>${balisage(q.explication)}</p>`;
       valider.hidden = true;
       recommencer.hidden = false;
     });
@@ -490,13 +490,13 @@ const Conceptor = (() => {
     return fs;
   }
   /* ---------- Défis sur la carte ----------
-     designer  : une description, on clique l'élément qui correspond ;
-     enchainer : on clique, dans l'ordre, les éléments d'un enchaînement ;
-     hypothese : une hypothèse, on sélectionne les éléments mis en échec (ou concernés), puis on valide. */
+     designer: une description, on clique l'élément qui correspond;
+     enchainer: on clique, dans l'ordre, les éléments d'un enchaînement;
+     hypothese: une hypothèse, on sélectionne les éléments mis en échec (ou concernés), puis on valide. */
   const TYPES_DEFI = {
     designer: { icone: 'doigt', nom: 'Désigne l’élément' },
     enchainer: { icone: 'etapes', nom: 'Clique les étapes dans l’ordre' },
-    hypothese: { icone: 'fiole', nom: 'Hypothèse : sélectionne puis valide' }
+    hypothese: { icone: 'fiole', nom: 'Hypothèse: sélectionne puis valide' }
   };
   const listeDefis = () => { const E = etat.concept.entrainement; return Array.isArray(E) ? E : (E?.defis || []); };
   const attendus = q => [].concat(q.reponse);
@@ -558,12 +558,12 @@ const Conceptor = (() => {
       } else {
         D.erreurs++;
         signalerFaux(n);
-        direDefi('« ' + echapper(titreDe(id)) + ' » n’est pas l’étape suivante.', 'faux');
+        direDefi('«' + echapper(titreDe(id)) + '» n’est pas l’étape suivante.', 'faux');
       }
       return;
     }
     if (att.includes(id)) { n.g.classList.remove('defi-faux'); n.g.classList.add('defi-juste'); conclure(true); }
-    else { D.erreurs++; signalerFaux(n); direDefi('Ce n’est pas « ' + echapper(titreDe(id)) + ' ».', 'faux'); }
+    else { D.erreurs++; signalerFaux(n); direDefi('Ce n’est pas «' + echapper(titreDe(id)) + '».', 'faux'); }
   }
   function validerHypothese() {
     const D = etat.defi, q = listeDefis()[D.i];
@@ -584,7 +584,7 @@ const Conceptor = (() => {
     if (premier) verdict = 'Exact, du premier coup.';
     else if (reussi) verdict = 'Trouvé' + (D.erreurs ? ', après ' + D.erreurs + ' erreur' + (D.erreurs > 1 ? 's' : '') : '') + (D.indices ? ', avec ' + D.indices + ' indice' + (D.indices > 1 ? 's' : '') : '') + '.';
     else if (revele) verdict = 'Voici la réponse.';
-    else verdict = 'Pas tout à fait : en vert la bonne réponse, en rouge l’erreur, en pointillés l’oubli.';
+    else verdict = 'Pas tout à fait: en vert la bonne réponse, en rouge l’erreur, en pointillés l’oubli.';
     $('#defi-retour').innerHTML = '<p class="' + (premier ? 'juste' : reussi ? 'moyen' : 'faux') + '">' + verdict + '</p>' + (q.explication ? '<p>' + balisage(q.explication) + '</p>' : '');
     $('#defi-valider').hidden = true;
     $('#defi-passer').hidden = true;
@@ -632,7 +632,7 @@ const Conceptor = (() => {
     $('#defi-suite').hidden = true;
     $('#defi-retour').replaceChildren(h('ol', { class: 'defi-bilan' }, ...L.map((q, i) => h('li', {
       class: D.resultats[i] ? 'juste' : 'faux', 'data-bulle': D.resultats[i] ? 'Réussi' : 'À revoir',
-      html: iconeHTML(D.resultats[i] ? 'coche' : 'fermer') + '<span class="visuellement-cache">Défi ' + (i + 1) + ' : ' + (D.resultats[i] ? 'réussi' : 'à revoir') + '</span>'
+      html: iconeHTML(D.resultats[i] ? 'coche' : 'fermer') + '<span class="visuellement-cache">Défi ' + (i + 1) + ': ' + (D.resultats[i] ? 'réussi' : 'à revoir') + '</span>'
     }))));
     poserIcone($('#defi-suivant'), 'cible', 'Recommencer');
     try {
@@ -672,7 +672,7 @@ const Conceptor = (() => {
     el('text', { y: 5.5, texte: k }, g);
   }
 
-  /* ---------- Aide « Lire la carte » ---------- */
+  /* ---------- Aide «Lire la carte» ---------- */
   function basculerAide(ouvrir = $('#aide').hidden) {
     $('#aide').hidden = !ouvrir;
     $('#btn-aide').setAttribute('aria-expanded', String(ouvrir));
@@ -680,7 +680,7 @@ const Conceptor = (() => {
   }
 
   /* ---------- Définitions au survol ----------
-     Un terme balisé [[…]] affiche sa définition contextualisée : glossaire du concept (CONCEPT.glossaire),
+     Un terme balisé [[…]] affiche sa définition contextualisée: glossaire du concept (CONCEPT.glossaire),
      sinon l'élément de la carte qui porte cet identifiant. Survol, focus clavier ou toucher. */
   let bulleDef = null, termeActif = null, minuterieDef = 0;
   function definitionDe(cle) {
@@ -699,7 +699,7 @@ const Conceptor = (() => {
     termeActif = t;
     const voir = d.voir && etat.noeuds.get(d.voir) ? etat.noeuds.get(d.voir).donnees.titre : '';
     bulleDef.innerHTML = '<p class="def-terme">' + echapper(d.terme) + '</p><p>' + balisage(sansTermes(d.def)) + '</p>' +
-      (voir ? '<p class="def-voir">' + iconeHTML('anneaux') + ' Sur la carte : ' + echapper(voir) + '</p>' : '');
+      (voir ? '<p class="def-voir">' + iconeHTML('anneaux') + ' Sur la carte: ' + echapper(voir) + '</p>' : '');
     bulleDef.hidden = false;
     t.setAttribute('aria-describedby', 'definition');
     const r = t.getBoundingClientRect(), b = bulleDef.getBoundingClientRect();
@@ -730,9 +730,9 @@ const Conceptor = (() => {
     addEventListener('scroll', () => cacherDefinition(true), true);
   }
 
-  /* ---------- Ateliers : cas concrets, réponses rédigées, correction ----------
-     Trois cas par concept (facile, intermédiaire, difficile). Chaque demande se rédige en texte libre ;
-     les indices sont facultatifs ; la correction compare la réponse à une proposition et à des points clés. */
+  /* ---------- Ateliers: cas concrets, réponses rédigées, correction ----------
+     Trois cas par concept (facile, intermédiaire, difficile). Chaque demande se rédige en texte libre;
+     les indices sont facultatifs; la correction compare la réponse à une proposition et à des points clefs. */
   const NIVEAUX_ATELIER = {
     1: { nom: 'Facile', icone: 'niveau-1', classe: 'niv-1' },
     2: { nom: 'Intermédiaire', icone: 'niveau-2', classe: 'niv-2' },
@@ -885,14 +885,14 @@ const Conceptor = (() => {
         caseC.checked = !!st.coches[i][j];
         caseC.addEventListener('change', () => { st.coches[i][j] = caseC.checked; ecrireAtelier(id); majBilanAtelier(); });
         return h('label', { class: 'critere' }, caseC, h('span', { html: balisage(c.texte) }),
-          repere ? h('small', { class: 'repere', 'data-bulle': 'Mot-clé trouvé dans ta réponse', html: iconeHTML('recherche') + '<span class="visuellement-cache">repéré dans ta réponse</span>' }) : null);
+          repere ? h('small', { class: 'repere', 'data-bulle': 'Mot-clef trouvé dans ta réponse', html: iconeHTML('recherche') + '<span class="visuellement-cache">repéré dans ta réponse</span>' }) : null);
       });
       remplir(correction, [
         !zone.value.trim() ? h('p', { class: 'at-vide', html: iconeHTML('alerte') + 'Pas de réponse rédigée.' }) : null,
         h('p', { class: 'at-corr-titre', html: iconeHTML('coche') + 'Proposition de correction' }),
         ...[].concat(d.correction || []).map(p => h('p', { html: balisage(p) })),
         d.code ? h('pre', {}, h('code', { texte: d.code })) : null,
-        criteres.length ? h('fieldset', { class: 'at-criteres' }, h('legend', { texte: 'Points clés présents dans ta réponse' }), ...criteres) : null]);
+        criteres.length ? h('fieldset', { class: 'at-criteres' }, h('legend', { texte: 'Points clefs présents dans ta réponse' }), ...criteres) : null]);
       correction.hidden = false;
     });
     st.fini = true;
@@ -910,7 +910,7 @@ const Conceptor = (() => {
     st.points = points; st.total = total;
     ecrireAtelier(id);
     remplir($('#atelier-bilan'),
-      h('p', { class: 'at-score', html: iconeHTML('trophee') + '<strong>' + points + ' / ' + total + '</strong> points clés' }),
+      h('p', { class: 'at-score', html: iconeHTML('trophee') + '<strong>' + points + ' / ' + total + '</strong> points clefs' }),
       ...[].concat(a.bilan || []).map(p => h('p', { html: balisage(p) })));
   }
 
@@ -921,7 +921,7 @@ const Conceptor = (() => {
     if (!n) return;
     const d = n.donnees;
     const fab = simulations[d.plongee];
-    if (!fab) { console.warn('Simulation introuvable :', d.plongee); return; }
+    if (!fab) { console.warn('Simulation introuvable:', d.plongee); return; }
     sortirPlongee(false);
     await volerVers(n.x, n.y, Math.min(4, Math.max(etat.cam.k * 2.6, 2.2)), 480);
     $('#plongee-titre').textContent = d.titre;
@@ -1079,8 +1079,8 @@ const Conceptor = (() => {
     }
     for (const e of document.querySelectorAll('[data-icone]')) e.insertAdjacentHTML('afterbegin', iconeHTML(e.dataset.icone));
     $('#aide-anneaux').replaceChildren(
-      h('li', { class: 'aide-centre', html: '<span class="aide-ic">' + iconeHTML(C.centre.icone || 'cible') + '</span>Au centre : le mécanisme, animé' }),
-      ...C.anneaux.map((a, i) => h('li', { class: `anneau-${i + 1}`, html: '<span class="aide-ic">' + iconeHTML(a.icone || 'anneaux') + '</span>' + echapper(a.nom) + (a.aide ? ' : ' + echapper(a.aide) : '') })));
+      h('li', { class: 'aide-centre', html: '<span class="aide-ic">' + iconeHTML(C.centre.icone || 'cible') + '</span>Au centre: le mécanisme, animé' }),
+      ...C.anneaux.map((a, i) => h('li', { class: `anneau-${i + 1}`, html: '<span class="aide-ic">' + iconeHTML(a.icone || 'anneaux') + '</span>' + echapper(a.nom) + (a.aide ? ': ' + echapper(a.aide) : '') })));
     if (!listeDefis().length) $('#btn-defis').hidden = true;
     if (!listeAteliers().length) $('#btn-ateliers').hidden = true;
   }

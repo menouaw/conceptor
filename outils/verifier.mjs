@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* Contrôle un concept sans navigateur : node verifier.mjs <dossier-source>
-   Erreurs : la carte ne fonctionnerait pas (identifiant inconnu, réponse impossible…).
-   Avertissements : la carte fonctionne, mais une règle de conception n'est pas respectée. */
+/* Contrôle un concept sans navigateur: node verifier.mjs <dossier-source>
+   Erreurs: la carte ne fonctionnerait pas (identifiant inconnu, réponse impossible…).
+   Avertissements: la carte fonctionne, mais une règle de conception n'est pas respectée. */
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,14 +22,14 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
   const erreurs = [], avert = [];
   const E = (m) => erreurs.push(m), A = (m) => avert.push(m);
   if (!C || typeof C !== 'object') { E('CONCEPT absent'); return { erreurs, avertissements: avert }; }
-  if (meta && C.slug !== meta.slug) E(`slug différent entre contenu.js (« ${C.slug} ») et meta.json (« ${meta.slug} »)`);
+  if (meta && C.slug !== meta.slug) E(`slug différent entre contenu.js («${C.slug}») et meta.json («${meta.slug}»)`);
   const anneaux = C.anneaux || [];
-  if (anneaux.length !== 3) A(`${anneaux.length} anneau(x) : 3 sont prévus (rôles, prérequis, contexte)`);
+  if (anneaux.length !== 3) A(`${anneaux.length} anneau(x): 3 sont prévus (rôles, prérequis, contexte)`);
   const elements = [C.centre, ...(C.noeuds || [])].filter(Boolean);
   const ids = new Set();
   for (const e of elements) {
     if (!e.id) { E('un élément n’a pas d’identifiant'); continue; }
-    if (ids.has(e.id)) E(`identifiant en double : ${e.id}`);
+    if (ids.has(e.id)) E(`identifiant en double: ${e.id}`);
     ids.add(e.id);
   }
   const existe = id => ids.has(id);
@@ -37,36 +37,36 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
 
   for (const a of anneaux) {
     if (!a.nom) E(`anneau ${a.id} sans nom`);
-    else if (a.nom.length > 20) A(`anneau « ${a.nom} » : nom trop long (20 caractères au plus, mettre le détail dans « aide »)`);
-    if (a.icone && !icones[a.icone]) E(`anneau ${a.id} : icône inconnue « ${a.icone} »`);
-    if (!a.icone) A(`anneau ${a.id} : pas d’icône`);
+    else if (a.nom.length > 20) A(`anneau «${a.nom}»: nom trop long (20 caractères au plus, mettre le détail dans «aide»)`);
+    if (a.icone && !icones[a.icone]) E(`anneau ${a.id}: icône inconnue «${a.icone}»`);
+    if (!a.icone) A(`anneau ${a.id}: pas d’icône`);
   }
   for (const e of elements) {
     const ou = e === C.centre ? 'centre' : e.id;
-    if (!e.titre) E(`${ou} : pas de titre`);
-    else if (e.titre.length > 26) A(`${ou} : titre long (« ${e.titre} »), vise 26 caractères au plus`);
-    if (!e.definition) A(`${ou} : pas de définition`);
-    if (!e.icone) A(`${ou} : pas d’icône`);
-    else if (!icones[e.icone]) E(`${ou} : icône inconnue « ${e.icone} »`);
-    if (e.plongee && simulations && !sim(e.plongee)) E(`${ou} : plongée « ${e.plongee} » introuvable dans simulations.js`);
-    if (e.anglais && [].concat(e.definition || []).join(' ').toLowerCase().includes(e.anglais.toLowerCase())) A(`${ou} : le terme anglais est répété dans la définition`);
+    if (!e.titre) E(`${ou}: pas de titre`);
+    else if (e.titre.length > 26) A(`${ou}: titre long («${e.titre}»), vise 26 caractères au plus`);
+    if (!e.definition) A(`${ou}: pas de définition`);
+    if (!e.icone) A(`${ou}: pas d’icône`);
+    else if (!icones[e.icone]) E(`${ou}: icône inconnue «${e.icone}»`);
+    if (e.plongee && simulations && !sim(e.plongee)) E(`${ou}: plongée «${e.plongee}» introuvable dans simulations.js`);
+    if (e.anglais && [].concat(e.definition || []).join(' ').toLowerCase().includes(e.anglais.toLowerCase())) A(`${ou}: le terme anglais est répété dans la définition`);
     if (e.qcm) {
       const q = e.qcm;
-      if (!Array.isArray(q.choix) || q.choix.length !== 3) A(`${ou} : la question doit proposer 3 choix`);
-      if (!Array.isArray(q.bonnes) || !q.bonnes.length) E(`${ou} : la question n’a pas de bonne réponse`);
-      else if (q.bonnes.some(b => !Number.isInteger(b) || b < 0 || b >= (q.choix || []).length)) E(`${ou} : bonne réponse hors des choix`);
-      if (!q.explication) A(`${ou} : question sans explication`);
+      if (!Array.isArray(q.choix) || q.choix.length !== 3) A(`${ou}: la question doit proposer 3 choix`);
+      if (!Array.isArray(q.bonnes) || !q.bonnes.length) E(`${ou}: la question n’a pas de bonne réponse`);
+      else if (q.bonnes.some(b => !Number.isInteger(b) || b < 0 || b >= (q.choix || []).length)) E(`${ou}: bonne réponse hors des choix`);
+      if (!q.explication) A(`${ou}: question sans explication`);
     }
   }
-  if (C.centre?.scene && simulations && !sim(C.centre.scene)) E(`scène « ${C.centre.scene} » introuvable dans simulations.js`);
+  if (C.centre?.scene && simulations && !sim(C.centre.scene)) E(`scène «${C.centre.scene}» introuvable dans simulations.js`);
 
   // Placement
   const parAnneau = {};
   for (const n of C.noeuds || []) {
-    if (!anneaux.some(a => a.id === n.anneau)) E(`${n.id} : anneau inconnu « ${n.anneau} »`);
-    if (typeof n.angle !== 'number') { E(`${n.id} : angle manquant`); continue; }
+    if (!anneaux.some(a => a.id === n.anneau)) E(`${n.id}: anneau inconnu «${n.anneau}»`);
+    if (typeof n.angle !== 'number') { E(`${n.id}: angle manquant`); continue; }
     const d = ((n.angle + 90 + 540) % 360) - 180;
-    if (Math.abs(d) < 25) A(`${n.id} : angle ${n.angle}° trop près du haut (-90°), où se posent les étiquettes d’anneaux`);
+    if (Math.abs(d) < 25) A(`${n.id}: angle ${n.angle}° trop près du haut (-90°), où se posent les étiquettes d’anneaux`);
     (parAnneau[n.anneau] ||= []).push(n);
   }
   const ecartMin = [35, 40, 30];
@@ -76,105 +76,124 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
       const x = L[j], y = L[(j + 1) % L.length];
       if (x === y) continue;
       const ecart = ((y.angle - x.angle) + 360) % 360 || 360;
-      if (ecart < (ecartMin[i] ?? 30)) A(`anneau ${a.id} : ${x.id} et ${y.id} trop proches (${ecart}°)`);
+      if (ecart < (ecartMin[i] ?? 30)) A(`anneau ${a.id}: ${x.id} et ${y.id} trop proches (${ecart}°)`);
     }
   });
 
   for (const l of C.liens || []) {
-    if (!existe(l.de)) E(`lien : élément inconnu « ${l.de} »`);
-    if (!existe(l.vers)) E(`lien : élément inconnu « ${l.vers} »`);
-    if (l.type && !['simple', 'flux', 'oppose'].includes(l.type)) E(`lien ${l.de} → ${l.vers} : type inconnu « ${l.type} »`);
+    if (!existe(l.de)) E(`lien: élément inconnu «${l.de}»`);
+    if (!existe(l.vers)) E(`lien: élément inconnu «${l.vers}»`);
+    if (l.type && !['simple', 'flux', 'oppose'].includes(l.type)) E(`lien ${l.de} → ${l.vers}: type inconnu «${l.type}»`);
   }
-  (C.visite || []).forEach((v, i) => { if (v.noeud && !existe(v.noeud)) E(`visite, étape ${i + 1} : élément inconnu « ${v.noeud} »`); });
+  (C.visite || []).forEach((v, i) => { if (v.noeud && !existe(v.noeud)) E(`visite, étape ${i + 1}: élément inconnu «${v.noeud}»`); });
 
   // Défis
   const defis = Array.isArray(C.entrainement) ? C.entrainement : (C.entrainement?.defis || []);
-  if (!defis.length) A('aucun défi : le bouton Défis sera masqué');
+  if (!defis.length) A('aucun défi: le bouton Défis sera masqué');
   else {
-    if (defis.length < 5) A(`${defis.length} défis : 6 à 8 sont conseillés`);
+    if (defis.length < 5) A(`${defis.length} défis: 6 à 8 sont conseillés`);
     const types = new Set(defis.map(d => d.type));
-    for (const t of TYPES_DEFI) if (!types.has(t)) A(`aucun défi de type « ${t} »`);
+    for (const t of TYPES_DEFI) if (!types.has(t)) A(`aucun défi de type «${t}»`);
   }
   defis.forEach((d, i) => {
     const ou = `défi ${i + 1}`;
-    if (!TYPES_DEFI.includes(d.type)) E(`${ou} : type inconnu « ${d.type} » (${TYPES_DEFI.join(', ')})`);
-    if (!d.consigne) E(`${ou} : pas de consigne`);
+    if (!TYPES_DEFI.includes(d.type)) E(`${ou}: type inconnu «${d.type}» (${TYPES_DEFI.join(', ')})`);
+    if (!d.consigne) E(`${ou}: pas de consigne`);
     const rep = [].concat(d.reponse || []);
-    if (!rep.length) E(`${ou} : pas de réponse`);
-    for (const id of rep) if (!existe(id)) E(`${ou} : réponse « ${id} » inconnue`);
-    if (d.type === 'enchainer' && rep.length < 3) A(`${ou} : un enchaînement compte au moins 3 étapes`);
-    if (d.type === 'enchainer' && new Set(rep).size !== rep.length) E(`${ou} : un même élément apparaît deux fois dans l’enchaînement`);
-    if (d.type === 'designer' && rep.length !== 1) A(`${ou} : « designer » attend une seule réponse`);
-    if (!Array.isArray(d.indices) || d.indices.length !== 3) A(`${ou} : 3 indices progressifs sont attendus`);
-    if (!d.explication) A(`${ou} : pas d’explication`);
+    if (!rep.length) E(`${ou}: pas de réponse`);
+    for (const id of rep) if (!existe(id)) E(`${ou}: réponse «${id}» inconnue`);
+    if (d.type === 'enchainer' && rep.length < 3) A(`${ou}: un enchaînement compte au moins 3 étapes`);
+    if (d.type === 'enchainer' && new Set(rep).size !== rep.length) E(`${ou}: un même élément apparaît deux fois dans l’enchaînement`);
+    if (d.type === 'designer' && rep.length !== 1) A(`${ou}: «designer» attend une seule réponse`);
+    if (!Array.isArray(d.indices) || d.indices.length !== 3) A(`${ou}: 3 indices progressifs sont attendus`);
+    if (!d.explication) A(`${ou}: pas d’explication`);
   });
   // Ateliers
   const ateliers = C.ateliers || [];
-  if (!ateliers.length) A('aucun atelier : 3 sont prévus (facile, intermédiaire, difficile)');
+  if (!ateliers.length) A('aucun atelier: 3 sont prévus (facile, intermédiaire, difficile)');
   else {
     const niveaux = ateliers.map(a => a.niveau).sort().join(',');
-    if (niveaux !== '1,2,3') A(`ateliers : niveaux ${niveaux || 'absents'}, attendus 1, 2 et 3`);
+    if (niveaux !== '1,2,3') A(`ateliers: niveaux ${niveaux || 'absents'}, attendus 1, 2 et 3`);
   }
   const idsAt = new Set();
   ateliers.forEach((a, i) => {
     const ou = `atelier ${a.id || i + 1}`;
-    if (!a.id) E(`atelier ${i + 1} : pas d’identifiant`);
-    else if (idsAt.has(a.id)) E(`atelier en double : ${a.id}`);
+    if (!a.id) E(`atelier ${i + 1}: pas d’identifiant`);
+    else if (idsAt.has(a.id)) E(`atelier en double: ${a.id}`);
     idsAt.add(a.id);
-    if (![1, 2, 3].includes(a.niveau)) E(`${ou} : niveau ${a.niveau} (1, 2 ou 3)`);
-    if (!a.titre) E(`${ou} : pas de titre`);
-    else if (a.titre.length > 24) A(`${ou} : titre long (« ${a.titre} »), vise 24 caractères au plus`);
-    if (a.icone && !icones[a.icone]) E(`${ou} : icône inconnue « ${a.icone} »`);
-    if (!a.situation) E(`${ou} : pas de situation`);
-    if (!a.accroche) A(`${ou} : pas d’accroche`);
+    if (![1, 2, 3].includes(a.niveau)) E(`${ou}: niveau ${a.niveau} (1, 2 ou 3)`);
+    if (!a.titre) E(`${ou}: pas de titre`);
+    else if (a.titre.length > 24) A(`${ou}: titre long («${a.titre}»), vise 24 caractères au plus`);
+    if (a.icone && !icones[a.icone]) E(`${ou}: icône inconnue «${a.icone}»`);
+    if (!a.situation) E(`${ou}: pas de situation`);
+    if (!a.accroche) A(`${ou}: pas d’accroche`);
     for (const p of a.pieces || []) {
-      if (p.type && !['code', 'journal', 'message', 'tableau', 'texte'].includes(p.type)) E(`${ou} : pièce de type inconnu « ${p.type} »`);
-      if (p.type === 'tableau' && (!Array.isArray(p.contenu) || !p.contenu.every(Array.isArray))) E(`${ou} : la pièce « ${p.titre} » doit être un tableau de lignes`);
+      if (p.type && !['code', 'journal', 'message', 'tableau', 'texte'].includes(p.type)) E(`${ou}: pièce de type inconnu «${p.type}»`);
+      if (p.type === 'tableau' && (!Array.isArray(p.contenu) || !p.contenu.every(Array.isArray))) E(`${ou}: la pièce «${p.titre}» doit être un tableau de lignes`);
     }
     const D = a.demandes || [];
-    if (D.length < 2 || D.length > 5) A(`${ou} : ${D.length} demande(s), 2 à 5 sont conseillées`);
+    if (D.length < 2 || D.length > 5) A(`${ou}: ${D.length} demande(s), 2 à 5 sont conseillées`);
     D.forEach((d, j) => {
       const q = `${ou}, demande ${j + 1}`;
-      if (!d.consigne) E(`${q} : pas de consigne`);
-      if (!d.correction && !d.code) E(`${q} : pas de proposition de correction`);
-      if (!d.criteres?.length) A(`${q} : pas de points clés pour l’auto-évaluation`);
-      for (const c of d.criteres || []) if (!c.cles?.length) A(`${q} : point clé sans mots-clés de repérage (« ${c.texte} »)`);
-      if (d.format && !['texte', 'code'].includes(d.format)) E(`${q} : format inconnu « ${d.format} »`);
+      if (!d.consigne) E(`${q}: pas de consigne`);
+      if (!d.correction && !d.code) E(`${q}: pas de proposition de correction`);
+      if (!d.criteres?.length) A(`${q}: pas de points clefs pour l’auto-évaluation`);
+      for (const c of d.criteres || []) if (!c.cles?.length) A(`${q}: point clef sans mots-clefs de repérage («${c.texte}»)`);
+      if (d.format && !['texte', 'code'].includes(d.format)) E(`${q}: format inconnu «${d.format}»`);
     });
   });
 
-  // Termes balisés [[…]] : chaque clé doit exister dans le glossaire ou parmi les éléments
+  // Termes balisés [[…]]: chaque clef doit exister dans le glossaire ou parmi les éléments
   const glossaire = C.glossaire || {};
   const cle = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const vus = new Set();
   JSON.stringify(C).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, texte, c) => {
     const k = cle(c || texte);
-    if (!vus.has(k) && !glossaire[k] && !existe(k)) E(`terme [[${texte}${c ? '|' + c : ''}]] : clé « ${k} » absente du glossaire et des éléments`);
+    if (!vus.has(k) && !glossaire[k] && !existe(k)) E(`terme [[${texte}${c ? '|' + c : ''}]]: clef «${k}» absente du glossaire et des éléments`);
     vus.add(k);
     return '';
   });
   for (const [k, g] of Object.entries(glossaire)) {
-    if (k !== cle(k)) E(`glossaire : clé « ${k} » mal formée (attendu « ${cle(k)} »)`);
-    if (!g.definition) E(`glossaire : « ${k} » sans définition`);
-    if (g.voir && !existe(g.voir)) E(`glossaire : « ${k} » renvoie à un élément inconnu « ${g.voir} »`);
+    if (k !== cle(k)) E(`glossaire: clef «${k}» mal formée (attendu «${cle(k)}»)`);
+    if (!g.definition) E(`glossaire: «${k}» sans définition`);
+    if (g.voir && !existe(g.voir)) E(`glossaire: «${k}» renvoie à un élément inconnu «${g.voir}»`);
   }
-  if (!Object.keys(glossaire).length) A('glossaire vide : balise les termes techniques avec [[…]]');
+  if (!Object.keys(glossaire).length) A('glossaire vide: balise les termes techniques avec [[…]]');
+
+  // Typographie: pas d'espace avant : ; ! ? » ni après «, «clef», «évènement» (texte seulement, code ignoré)
+  const ecarts = [];
+  const parcourir = (v, chemin) => {
+    if (typeof v === 'string') {
+      const t = v.replace(/`[^`]*`/g, 'x');
+      const m = t.match(/.{0,18}(?:[ \u00a0\u202f][:;!?\u00bb]|\u00ab[ \u00a0\u202f]|(?<!\p{L})[Cc]lés?(?!\p{L})|[ÉéEe]vénement).{0,12}/u);
+      if (m) ecarts.push(`${chemin}: «${m[0].trim()}»`);
+    } else if (Array.isArray(v)) v.forEach((x, i) => parcourir(x, `${chemin}[${i}]`));
+    else if (v && typeof v === 'object') {
+      for (const [k, x] of Object.entries(v)) {
+        if (k === 'code' || k === 'cles') continue;
+        if (k === 'contenu' && (v.type === 'code' || v.type === 'journal')) continue;
+        parcourir(x, chemin ? chemin + '.' + k : k);
+      }
+    }
+  };
+  parcourir(C, '');
+  if (ecarts.length) A(`typographie (${ecarts.length} écart(s): pas d’espace avant : ; ! ? », «clef», «évènement»): ${ecarts.slice(0, 4).join(' | ')}`);
   return { erreurs, avertissements: avert };
 }
 
 export function rapport({ erreurs, avertissements }, nom = '') {
   for (const m of erreurs) console.error(`  ✗ ${m}`);
-  for (const m of avertissements) console.warn(`  ! ${m}`);
-  console.log(`Vérification${nom ? ' de ' + nom : ''} : ${erreurs.length} erreur(s), ${avertissements.length} avertissement(s)`);
+  for (const m of avertissements) console.warn(`! ${m}`);
+  console.log(`Vérification${nom ? ' de ' + nom : ''}: ${erreurs.length} erreur(s), ${avertissements.length} avertissement(s)`);
   return erreurs.length === 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const source = process.argv[2];
-  if (!source) { console.error('Usage : node verifier.mjs <dossier-source>'); process.exit(1); }
+  if (!source) { console.error('Usage: node verifier.mjs <dossier-source>'); process.exit(1); }
   const meta = existsSync(join(source, 'meta.json')) ? JSON.parse(lire(join(source, 'meta.json'))) : null;
   const simulations = existsSync(join(source, 'simulations.js')) ? lire(join(source, 'simulations.js')) : '';
   let C;
-  try { C = chargerConcept(source); } catch (e) { console.error('contenu.js illisible :', e.message); process.exit(1); }
+  try { C = chargerConcept(source); } catch (e) { console.error('contenu.js illisible:', e.message); process.exit(1); }
   process.exit(rapport(verifier(C, { simulations, meta }), source) ? 0 : 1);
 }

@@ -1,6 +1,6 @@
 /* Scènes et plongées du mandataire inverse.
-   scenes[nom](groupe, api)        : dessin animé de la figure centrale, en coordonnées de la carte.
-   simulations[nom](hote, api)     : plongée interactive ; renvoie { arreter() } si besoin. */
+   scenes[nom](groupe, api): dessin animé de la figure centrale, en coordonnées de la carte.
+   simulations[nom](hote, api): plongée interactive; renvoie { arreter() } si besoin. */
 (() => {
   const { scenes, simulations } = Conceptor;
   const hasard = tab => tab[Math.floor(Math.random() * tab.length)];
@@ -60,7 +60,7 @@
   }
 
   /* =====================================================================
-     SCÈNE CENTRALE : le flux permanent Internet → mandataire → réseau privé
+     SCÈNE CENTRALE: le flux permanent Internet → mandataire → réseau privé
      ===================================================================== */
   scenes['flux-central'] = (g, api) => {
     const fils = api.el('g', {}, g);
@@ -76,7 +76,7 @@
     api.el('text', { y: -3, texte: 'inverse' }, m.g);
     api.el('text', { y: 24, class: 'petit', texte: 'reçoit · choisit' }, m.g);
     api.el('text', { y: 40, class: 'petit', texte: 'transmet · renvoie' }, m.g);
-    api.el('text', { x: 0, y: 160, class: 'paquet-etiquette', 'text-anchor': 'middle', texte: 'bleu : requête · ambre : réponse' }, g);
+    api.el('text', { x: 0, y: 160, class: 'paquet-etiquette', 'text-anchor': 'middle', texte: 'bleu: requête · ambre: réponse' }, g);
     yC.forEach(y => api.el('path', { class: 'fil', d: `M-205 ${y} L-68 ${y * 0.35}` }, fils));
     yS.forEach(y => api.el('path', { class: 'fil', d: `M68 ${y * 0.35} L140 ${y}` }, fils));
     const paq = api.paquets(api.el('g', {}, g));
@@ -97,7 +97,7 @@
   };
 
   /* =====================================================================
-     PLONGÉE 1 : le trajet d'une requête, pas à pas
+     PLONGÉE 1: le trajet d'une requête, pas à pas
      ===================================================================== */
   simulations.trajet = (hote, api) => {
     const { svg, cmd, expl } = cadre(hote, api, '0 0 900 440');
@@ -114,17 +114,17 @@
       api: machine(api, svg, { x: pos.api[0], y: pos.api[1], titre: 'API', sous: '10.0.0.12' }).g,
       images: machine(api, svg, { x: pos.images[0], y: pos.images[1], titre: 'Images', sous: '10.0.0.13' }).g
     };
-    const regle = bulle(api, svg, 400, 360, ['Règle : /api/ → serveur API']);
+    const regle = bulle(api, svg, 400, 360, ['Règle: /api/ → serveur API']);
     regle.style.display = 'none';
     const paquet = api.el('g', { class: 'paquet' }, svg);
     api.el('circle', { r: 9 }, paquet);
     paquet.style.display = 'none';
 
     const etapes = [
-      { de: 'nav', vers: 'dns', texte: "Tu tapes *exemple.fr/api/meteo*. Le navigateur doit d'abord trouver l'adresse du site : il interroge le **DNS**.", msg: "Quelle est l'adresse de exemple.fr ?" },
+      { de: 'nav', vers: 'dns', texte: "Tu tapes *exemple.fr/api/meteo*. Le navigateur doit d'abord trouver l'adresse du site: il interroge le **DNS**.", msg: "Quelle est l'adresse de exemple.fr?" },
       { de: 'dns', vers: 'nav', classe: 'paquet-reponse', texte: "Le DNS répond avec **l'adresse du mandataire**. Les adresses des serveurs internes n'apparaissent nulle part.", msg: 'exemple.fr  →  203.0.113.10' },
       { de: 'nav', vers: 'mand', texte: "Le navigateur envoie sa requête au mandataire, en croyant parler directement au site.", msg: 'GET /api/meteo HTTP/1.1\nHost: exemple.fr' },
-      { actifs: ['mand', 'api'], regle: true, texte: "Le mandataire **lit le chemin** `/api/…` et applique sa **règle de routage** : direction le serveur API.", msg: 'chemin /api/meteo\n→ règle « /api/ »\n→ serveur API (10.0.0.12)' },
+      { actifs: ['mand', 'api'], regle: true, texte: "Le mandataire **lit le chemin** `/api/…` et applique sa **règle de routage**: direction le serveur API.", msg: 'chemin /api/meteo\n→ règle «/api/»\n→ serveur API (10.0.0.12)' },
       { de: 'mand', vers: 'api', texte: "Il **transmet** la requête au serveur API, en ajoutant l'adresse du vrai visiteur dans un en-tête, sinon elle serait perdue.", msg: 'GET /api/meteo HTTP/1.1\nHost: exemple.fr\nX-Forwarded-For: 198.51.100.7' },
       { de: 'api', vers: 'mand', classe: 'paquet-reponse', texte: "Le serveur API calcule la réponse et la renvoie… **au mandataire**, puisque c'est lui qui l'a contacté.", msg: 'HTTP/1.1 200 OK\n{ "temps": "ensoleillé" }' },
       { de: 'mand', vers: 'nav', classe: 'paquet-reponse', texte: "Le mandataire **renvoie la réponse** au navigateur (et peut en garder une copie en cache). Le navigateur n'a jamais su que le serveur API existait.", msg: 'HTTP/1.1 200 OK\n{ "temps": "ensoleillé" }' }
@@ -167,7 +167,7 @@
   };
 
   /* =====================================================================
-     PLONGÉE 2 : le routage selon le nom et le chemin
+     PLONGÉE 2: le routage selon le nom et le chemin
      ===================================================================== */
   simulations.routage = (hote, api) => {
     const { svg, cmd, expl } = cadre(hote, api, '0 0 900 450');
@@ -221,8 +221,8 @@
     cmd.append(api.h('h3', { texte: 'Décisions' }));
     const noter = journal(api, cmd);
     expl.append(
-      api.h('p', { html: api.balisage("Le mandataire applique d'abord une règle **sur le nom** si elle existe, sinon la règle **de chemin la plus précise** (comme Nginx : le préfixe le plus long).") }),
-      api.h('p', { html: api.balisage("Essaie : décoche la règle */images/* puis demande le logo. La requête tombe dans la règle générale et le serveur Site répond __404 : il n'a pas ce fichier__. Décoche aussi la règle générale : c'est alors le mandataire lui-même qui répond 404.") })
+      api.h('p', { html: api.balisage("Le mandataire applique d'abord une règle **sur le nom** si elle existe, sinon la règle **de chemin la plus précise** (comme Nginx: le préfixe le plus long).") }),
+      api.h('p', { html: api.balisage("Essaie: décoche la règle */images/* puis demande le logo. La requête tombe dans la règle générale et le serveur Site répond __404: il n'a pas ce fichier__. Décoche aussi la règle générale: c'est alors le mandataire lui-même qui répond 404.") })
     );
 
     function envoyer(h, c) {
@@ -234,14 +234,14 @@
           mand.classList.add('surligne');
           setTimeout(() => mand.classList.remove('surligne'), 400);
           if (!r) {
-            noter(`\`${h}${c}\` : aucune règle ne correspond → __404 renvoyée par le mandataire__`, 'alerte');
+            noter(`\`${h}${c}\`: aucune règle ne correspond → __404 renvoyée par le mandataire__`, 'alerte');
             paq.envoyer({ points: [[M[0] - 70, M[1]], [N[0] + 24, N[1]]], duree: 0.9, classe: 'paquet paquet-erreur', etiquette: '404' });
             return;
           }
           r.ligne.classList.remove('flash'); void r.ligne.offsetWidth; r.ligne.classList.add('flash');
           const s = S[r.vers];
           const trouve = s.possede(c);
-          noter(`\`${h}${c}\` → règle « ${r.texte} » → **${s.titre}**${trouve ? '' : ' → __404, ce serveur n’a pas cette page__'}`, trouve ? 'ok' : 'alerte');
+          noter(`\`${h}${c}\` → règle «${r.texte}» → **${s.titre}**${trouve ? '' : ' → __404, ce serveur n’a pas cette page__'}`, trouve ? 'ok' : 'alerte');
           const aller = [[M[0] + 70, M[1]], [690, s.y]];
           paq.envoyer({
             points: aller, duree: 0.9, etiquette,
@@ -269,7 +269,7 @@
   };
 
   /* =====================================================================
-     PLONGÉE 3 : la répartition de charge et la vérification de l'état
+     PLONGÉE 3: la répartition de charge et la vérification de l'état
      ===================================================================== */
   simulations.repartition = (hote, api) => {
     const { svg, cmd, expl } = cadre(hote, api, '0 0 900 470');
@@ -350,7 +350,7 @@
         paq.envoyer({
           points: [[M[0] + 72, M[1]], [XS - 62, s.y]], duree: 0.35, rayon: 4, classe: 'paquet paquet-sonde',
           fin: () => {
-            if (s.ecarte !== s.panne) noter(s.panne ? `Vérification : **serveur ${s.i + 1} écarté**, il ne répond plus.` : `Vérification : **serveur ${s.i + 1} réintégré**.`, s.panne ? 'alerte' : 'ok');
+            if (s.ecarte !== s.panne) noter(s.panne ? `Vérification: **serveur ${s.i + 1} écarté**, il ne répond plus.` : `Vérification: **serveur ${s.i + 1} réintégré**.`, s.panne ? 'alerte' : 'ok');
             s.ecarte = s.panne;
           }
         });
@@ -362,7 +362,7 @@
       const sortie = api.h('b', { texte: String(val) });
       const c = api.h('input', { type: 'range', min, max, value: val });
       c.addEventListener('input', () => { sortie.textContent = c.value; maj(+c.value); });
-      cmd.append(api.h('label', {}, `${nom} : `, sortie, c));
+      cmd.append(api.h('label', {}, `${nom}: `, sortie, c));
     };
     cmd.append(api.h('h3', { texte: 'Réglages' }));
     curseur('Serveurs', 1, 5, R.n, v => { R.n = v; construire(); });
@@ -370,22 +370,22 @@
     const methode = api.h('select', {},
       api.h('option', { value: 'tourniquet', texte: 'Tourniquet (chacun son tour)' }),
       api.h('option', { value: 'moins', texte: 'Moins de connexions' }));
-    methode.addEventListener('change', () => { R.methode = methode.value; noter(`Méthode : **${methode.selectedOptions[0].textContent}**.`); });
+    methode.addEventListener('change', () => { R.methode = methode.value; noter(`Méthode: **${methode.selectedOptions[0].textContent}**.`); });
     cmd.append(api.h('label', {}, 'Méthode', methode));
     const lent = api.h('input', { type: 'checkbox' });
     lent.addEventListener('change', () => { R.lent = lent.checked; construire(); });
     const verif = api.h('input', { type: 'checkbox', checked: true });
-    verif.addEventListener('change', () => { R.verif = verif.checked; noter(R.verif ? 'Vérification de l’état **activée**.' : 'Vérification de l’état **désactivée** : les pannes ne seront plus détectées.', R.verif ? 'ok' : 'alerte'); });
+    verif.addEventListener('change', () => { R.verif = verif.checked; noter(R.verif ? 'Vérification de l’état **activée**.' : 'Vérification de l’état **désactivée**: les pannes ne seront plus détectées.', R.verif ? 'ok' : 'alerte'); });
     cmd.append(api.h('label', {}, lent, ' Serveur 2 deux fois plus lent'), api.h('label', {}, verif, ' Vérification de l’état'));
     cmd.append(api.h('h3', { texte: 'Résultats' }));
     const v = statistiques(api, cmd, [['ok', 'Réponses réussies'], ['ko', 'Requêtes échouées'], ['moy', 'Temps de réponse moyen']]);
     cmd.append(api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Remettre à zéro', onclick: () => { st.ok = st.ko = st.cumul = 0; serveurs.forEach(s => { s.traitees = 0; }); } }));
-    cmd.append(api.h('h3', { texte: 'Événements' }));
+    cmd.append(api.h('h3', { texte: 'Évènements' }));
     const noter = journal(api, cmd, false);
     expl.append(
       api.h('p', { html: api.balisage("**Clique sur un serveur** pour le faire tomber en panne, puis à nouveau pour le réparer. La barre indique sa **file d'attente**.") }),
-      api.h('p', { html: api.balisage("Bleu : requête · ambre : réponse · rouge : échec · petits cercles en pointillé : **vérification de l'état**. Sans vérification, __le mandataire continue d'envoyer des requêtes au serveur en panne__.") }),
-      api.h('p', { html: api.balisage("Avec le tourniquet et un serveur lent, la file de ce serveur grossit ; passe à *moins de connexions* pour voir la différence.") })
+      api.h('p', { html: api.balisage("Bleu: requête · ambre: réponse · rouge: échec · petits cercles en pointillé: **vérification de l'état**. Sans vérification, __le mandataire continue d'envoyer des requêtes au serveur en panne__.") }),
+      api.h('p', { html: api.balisage("Avec le tourniquet et un serveur lent, la file de ce serveur grossit; passe à *moins de connexions* pour voir la différence.") })
     );
     construire();
 
@@ -406,8 +406,8 @@
         s.barre.setAttribute('width', Math.min(1, q / 12) * 100);
         s.barre.setAttribute('fill', q > 8 ? 'var(--brique)' : q > 4 ? 'var(--ambre)' : 'var(--accent)');
         s.m.g.classList.toggle('en-panne', s.panne);
-        s.m.s.textContent = s.panne ? (s.ecarte ? 'en panne · écarté' : 'en panne !') : (s.lent ? 'deux fois plus lent' : 'en service');
-        s.info.textContent = `${s.traitees} traitées · file : ${q}`;
+        s.m.s.textContent = s.panne ? (s.ecarte ? 'en panne · écarté' : 'en panne!') : (s.lent ? 'deux fois plus lent' : 'en service');
+        s.info.textContent = `${s.traitees} traitées · file: ${q}`;
       }
       v.ok.textContent = st.ok;
       v.ko.textContent = st.ko;
@@ -416,7 +416,7 @@
   };
 
   /* =====================================================================
-     PLONGÉE 4 : la mise en cache, ses gains et ses pièges
+     PLONGÉE 4: la mise en cache, ses gains et ses pièges
      ===================================================================== */
   simulations.cache = (hote, api) => {
     const { svg, cmd, expl } = cadre(hote, api, '0 0 900 420');
@@ -428,7 +428,7 @@
     }
     api.el('line', { class: 'fil', x1: M[0] + 75, y1: M[1], x2: S[0] - 70, y2: S[1] }, svg);
     const mand = machine(api, svg, { x: M[0], y: M[1], l: 150, h: 96, titre: 'Mandataire', sous: 'avec cache', classe: 'machine-mandataire' });
-    const serv = machine(api, svg, { x: S[0], y: S[1], l: 140, h: 60, titre: 'Serveur', sous: 'article : v1' });
+    const serv = machine(api, svg, { x: S[0], y: S[1], l: 140, h: 60, titre: 'Serveur', sous: 'article: v1' });
     const paq = api.paquets(api.el('g', {}, svg));
 
     const R = { actif: true, duree: 20, panier: false };
@@ -443,9 +443,9 @@
 
     function verifier(qui, chemin, contenu, depuisCache) {
       const source = depuisCache ? 'depuis le **cache**' : 'depuis le serveur';
-      if (chemin === '/panier' && contenu !== `panier ${de(qui)}`) noter(`⚠ **${qui}** a reçu le **${contenu}** ! Réponse personnelle servie ${source}.`, 'alerte');
-      else if (chemin === '/article/42' && contenu !== `article v${version}`) noter(`Version périmée : **${qui}** lit « ${contenu} » alors que le serveur a la v${version}.`, 'alerte');
-      else noter(`${qui} reçoit « ${contenu} » ${source}.`, depuisCache ? 'ok' : '');
+      if (chemin === '/panier' && contenu !== `panier ${de(qui)}`) noter(`⚠ **${qui}** a reçu le **${contenu}**! Réponse personnelle servie ${source}.`, 'alerte');
+      else if (chemin === '/article/42' && contenu !== `article v${version}`) noter(`Version périmée: **${qui}** lit «${contenu}» alors que le serveur a la v${version}.`, 'alerte');
+      else noter(`${qui} reçoit «${contenu}» ${source}.`, depuisCache ? 'ok' : '');
     }
     function demander(qui, chemin) {
       const p = U[qui];
@@ -485,7 +485,7 @@
     }
 
     // Commandes
-    cmd.append(api.h('h3', { texte: 'Qui demande ?' }));
+    cmd.append(api.h('h3', { texte: 'Qui demande?' }));
     let qui = 'Alice';
     const choixQui = api.h('div', { class: 'rangee' });
     for (const nom of Object.keys(U)) {
@@ -508,9 +508,9 @@
     panier.addEventListener('change', () => { R.panier = panier.checked; if (!R.panier) cache.delete('/panier'); });
     cmd.append(
       api.h('label', {}, actif, ' Cache activé'),
-      api.h('label', {}, 'Durée de conservation : ', sortieDuree, duree),
+      api.h('label', {}, 'Durée de conservation: ', sortieDuree, duree),
       api.h('label', {}, panier, ' Mettre aussi ', api.h('code', { texte: '/panier' }), ' en cache (erreur volontaire)'),
-      api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Modifier l’article sur le serveur', onclick: () => { version++; serv.s.textContent = `article : v${version}`; noter(`L'auteur publie l'**article v${version}** sur le serveur.`); } })
+      api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Modifier l’article sur le serveur', onclick: () => { version++; serv.s.textContent = `article: v${version}`; noter(`L'auteur publie l'**article v${version}** sur le serveur.`); } })
     );
     cmd.append(api.h('h3', { texte: 'Contenu du cache' }));
     const tableCache = api.h('div', { class: 'sim-stats' });
@@ -520,9 +520,9 @@
     cmd.append(api.h('h3', { texte: 'Ce qu’ont reçu les visiteurs' }));
     const noter = journal(api, cmd);
     expl.append(
-      api.h('p', { html: api.balisage("Vert : réponse **servie par le cache** (rapide, le serveur n'est pas dérangé) · ambre : réponse venue du serveur.") }),
-      api.h('p', { html: api.balisage("Essaie : demande l'article, **modifie-le** sur le serveur, redemande-le. Tant que la durée de conservation court, __le cache sert l'ancienne version__.") }),
-      api.h('p', { html: api.balisage("Puis coche « mettre aussi /panier en cache » : Alice demande son panier, puis Bruno demande le sien… __Bruno reçoit celui d'Alice__.") })
+      api.h('p', { html: api.balisage("Vert: réponse **servie par le cache** (rapide, le serveur n'est pas dérangé) · ambre: réponse venue du serveur.") }),
+      api.h('p', { html: api.balisage("Essaie: demande l'article, **modifie-le** sur le serveur, redemande-le. Tant que la durée de conservation court, __le cache sert l'ancienne version__.") }),
+      api.h('p', { html: api.balisage("Puis coche «mettre aussi /panier en cache»: Alice demande son panier, puis Bruno demande le sien… __Bruno reçoit celui d'Alice__.") })
     );
 
     let rafraichir = 0;
@@ -539,7 +539,7 @@
       if (rafraichir <= 0) {
         rafraichir = 0.2;
         tableCache.replaceChildren(...(cache.size ? [...cache].flatMap(([c, e]) => [
-          api.h('span', { html: `<code>${api.echapper(c)}</code> « ${api.echapper(e.contenu)} »` }),
+          api.h('span', { html: `<code>${api.echapper(c)}</code> «${api.echapper(e.contenu)}»` }),
           api.h('b', { texte: `${Math.ceil(e.expire - horloge)} s` })
         ]) : [api.h('span', { texte: 'vide' })]));
         v.hit.textContent = st.hit;
@@ -551,11 +551,11 @@
   };
 
   /* =====================================================================
-     PLONGÉE 5 : mandataire direct ou inverse ?
+     PLONGÉE 5: mandataire direct ou inverse?
      ===================================================================== */
   simulations['direct-inverse'] = (hote, api) => {
     const { svg, cmd, expl } = cadre(hote, api, '0 0 900 480');
-    // Bande du haut : mandataire direct
+    // Bande du haut: mandataire direct
     const t1 = api.el('text', { x: 20, y: 30, class: 'zone-etiquette' }, svg);
     api.el('tspan', { texte: 'Mandataire direct · côté clients' }, t1);
     const zClient = zone(api, svg, 20, 45, 330, 175, 'zone-client', 'Réseau de l’entreprise');
@@ -570,7 +570,7 @@
     api.el('text', { x: 520, y: 135, class: 'zone-etiquette', texte: 'Internet' }, groupeHaut);
     const sitesG = sites.map((p, i) => machine(api, groupeHaut, { x: p[0], y: p[1], l: 110, h: 44, titre: i ? 'site-b.fr' : 'site-a.fr' }).g);
 
-    // Bande du bas : mandataire inverse
+    // Bande du bas: mandataire inverse
     const t2 = api.el('text', { x: 20, y: 268, class: 'zone-etiquette' }, svg);
     api.el('tspan', { texte: 'Mandataire inverse · côté serveurs' }, t2);
     const zServeur = zone(api, svg, 520, 283, 365, 180, 'zone-privee', 'Réseau de l’hébergeur');
@@ -591,8 +591,8 @@
 
     // Commandes
     let mode = null;
-    const b1 = api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Qui est caché à qui ?' });
-    const b2 = api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Pour qui travaille-t-il ?' });
+    const b1 = api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Qui est caché à qui?' });
+    const b2 = api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Pour qui travaille-t-il?' });
     const b3 = api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Effacer' });
     const resume = api.h('div');
     cmd.append(api.h('h3', { texte: 'Comparer' }), api.h('div', { class: 'rangee' }, b1, b2, b3), resume);
@@ -604,14 +604,14 @@
       zClient.style.strokeWidth = ''; zServeur.style.strokeWidth = '';
       if (m === 'cache') {
         estompe(pcsG, true); estompe(servsG, true);
-        bulle(api, couchesBulles, 640, 225, ['Le site voit : le mandataire.', 'Les salariés lui sont cachés.']);
-        bulle(api, couchesBulles, 150, 455, ['Le visiteur voit : le mandataire.', 'Les serveurs lui sont cachés.']);
-        resume.innerHTML = api.balisage('Le **direct** cache les **clients** aux sites ; l’**inverse** cache les **serveurs** aux clients.');
+        bulle(api, couchesBulles, 640, 225, ['Le site voit: le mandataire.', 'Les salariés lui sont cachés.']);
+        bulle(api, couchesBulles, 150, 455, ['Le visiteur voit: le mandataire.', 'Les serveurs lui sont cachés.']);
+        resume.innerHTML = api.balisage('Le **direct** cache les **clients** aux sites; l’**inverse** cache les **serveurs** aux clients.');
       } else if (m === 'pour') {
         zClient.style.strokeWidth = 4; zServeur.style.strokeWidth = 4;
-        bulle(api, couchesBulles, 380, 70, ['Travaille pour les salariés :', 'filtrage, journalisation, sortie.']);
-        bulle(api, couchesBulles, 330, 300, ['Travaille pour les serveurs :', 'protection, routage, répartition, cache.']);
-        resume.innerHTML = api.balisage('Même mécanisme d’intermédiaire : **la position** (côté clients ou côté serveurs) décide du rôle, __pas le logiciel__.');
+        bulle(api, couchesBulles, 380, 70, ['Travaille pour les salariés:', 'filtrage, journalisation, sortie.']);
+        bulle(api, couchesBulles, 330, 300, ['Travaille pour les serveurs:', 'protection, routage, répartition, cache.']);
+        resume.innerHTML = api.balisage('Même mécanisme d’intermédiaire: **la position** (côté clients ou côté serveurs) décide du rôle, __pas le logiciel__.');
       } else resume.replaceChildren();
     }
     b1.addEventListener('click', () => afficher(mode === 'cache' ? null : 'cache'));
@@ -619,7 +619,7 @@
     b3.addEventListener('click', () => afficher(null));
     expl.append(
       api.h('p', { html: api.balisage("En haut, les **salariés** sortent vers Internet **à travers** le mandataire de leur entreprise. En bas, les **visiteurs** entrent chez l'hébergeur **à travers** le mandataire du site.") }),
-      api.h('p', { html: api.balisage("Moyen mnémotechnique : le direct est __devant les clients__, l'inverse est __devant les serveurs__.") })
+      api.h('p', { html: api.balisage("Moyen mnémotechnique: le direct est __devant les clients__, l'inverse est __devant les serveurs__.") })
     );
 
     let attente = 0;

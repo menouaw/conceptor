@@ -53,7 +53,7 @@ h1 { margin: 0; font-size: clamp(26px, 3.4vw, 32px); letter-spacing: -.01em; }
 .chiffre:nth-child(3) .ic { color: var(--ambre); }
 .chiffre:nth-child(4) .ic { color: var(--vert); }
 
-/* ----- Outils : recherche et boutons-icônes ----- */
+/* ----- Outils: recherche et boutons-icônes ----- */
 .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 18px clamp(18px, 5vw, 64px) 4px; }
 .recherche { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; max-width: 360px; background: var(--surface);
   border: 1px solid var(--trait); border-radius: 999px; padding: 7px 16px; color: var(--encre-douce); }
@@ -73,12 +73,10 @@ h1 { margin: 0; font-size: clamp(26px, 3.4vw, 32px); letter-spacing: -.01em; }
 .niv-decouverte { --n: var(--vert); --n-clair: var(--vert-clair); }
 .niv-notions { --n: var(--ambre); --n-clair: var(--ambre-clair); }
 .niv-pratique { --n: var(--brique); --n-clair: var(--brique-clair); }
-.f-niveau { color: var(--n); }
-.f-niveau[aria-pressed="true"] { background: var(--n); color: #fff; }
 .aide-bouton { color: var(--ambre); background: var(--surface); border: 1px solid var(--trait); margin-left: auto; }
 .aide-bouton[aria-expanded="true"] { background: var(--ambre); color: #fff; border-color: var(--ambre); }
 
-/* ----- Aide « Lire une carte » ----- */
+/* ----- Aide «Lire une carte» ----- */
 #aide { margin: 12px clamp(18px, 5vw, 64px) 0; background: var(--surface); border: 1px solid var(--trait); border-top: 4px solid var(--ambre); border-radius: var(--rayon); padding: 12px 16px 14px; }
 #aide h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 17px; }
 #aide h2 .ic { color: var(--ambre); }

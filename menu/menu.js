@@ -1,5 +1,5 @@
 'use strict';
-/* Page menu Conceptor : catalogue des cartes, regroupé par domaine, avec recherche, filtres et progression. */
+/* Page menu Conceptor: catalogue des cartes, regroupé par domaine, avec recherche, filtres et progression. */
 (() => {
   const $ = s => document.querySelector(s);
   const echapper = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -17,11 +17,11 @@
     return { vus: Math.min(vus, total || vus), total, defis: lireStockage(`conceptor:${f.slug}:defis`, null), ateliersFinis };
   }
   const fiches = FICHES.map(f => ({ ...f, theme: themePour(f), prog: progression(f) }));
-  const etat = { texte: '', domaine: null, niveau: null, tri: 'recent' };
+  const etat = { texte: '', domaine: null, tri: 'recent' };
 
   for (const e of document.querySelectorAll('[data-icone]')) e.insertAdjacentHTML('afterbegin', iconeHTML(e.dataset.icone));
 
-  // Chiffres clés : icône + nombre
+  // Chiffres clefs: icône + nombre
   const domaines = new Set(fiches.map(f => f.theme.cle)).size;
   const somme = cle => fiches.reduce((s, f) => s + (f.stats?.[cle] || 0), 0);
   $('#chiffres').innerHTML = [
@@ -54,14 +54,6 @@
       if (!n) continue;
       bascule(fd, { icone: t.icone, libelle: `${t.nom} (${n})`, compte: n, actif: etat.domaine === t.cle, style: `--t:${t.couleur};--t-clair:${t.clair}`, classe: 'f-theme' },
         () => { etat.domaine = etat.domaine === t.cle ? null : t.cle; rafraichir(); });
-    }
-    const fn = $('#filtres-niveaux');
-    fn.replaceChildren();
-    for (const n of NIVEAUX) {
-      const c = fiches.filter(f => niveauDe(f.niveau).cle === n.cle).length;
-      if (!c) continue;
-      bascule(fn, { icone: n.icone, libelle: `${n.nom} (${c})`, actif: etat.niveau === n.cle, classe: `f-niveau ${n.classe}` },
-        () => { etat.niveau = etat.niveau === n.cle ? null : n.cle; rafraichir(); });
     }
     const ft = $('#tri');
     ft.replaceChildren();
@@ -112,7 +104,6 @@
     const q = sansAccent(etat.texte.trim());
     const liste = fiches.filter(f =>
       (!etat.domaine || f.theme.cle === etat.domaine) &&
-      (!etat.niveau || niveauDe(f.niveau).cle === etat.niveau) &&
       (!q || sansAccent([f.titre, f.terme_anglais, f.resume, f.domaine, f.contexte, ...(f.mots_cles || [])].join(' ')).includes(q)))
       .sort({
         recent: (a, b) => String(b.date).localeCompare(String(a.date)),
@@ -132,14 +123,14 @@
       </section>`).join('');
   }
 
-  // Aide « Lire une carte »
+  // Aide «Lire une carte»
   const aide = $('#aide'), btnAide = $('#btn-aide');
   const basculerAide = (ouvrir = aide.hidden) => { aide.hidden = !ouvrir; btnAide.setAttribute('aria-expanded', String(ouvrir)); };
   btnAide.addEventListener('click', () => basculerAide());
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !aide.hidden) { basculerAide(false); btnAide.focus(); } });
 
   $('#recherche').addEventListener('input', e => { etat.texte = e.target.value; rafraichir(); });
-  // Revenir sur le menu après une carte : actualiser la progression
+  // Revenir sur le menu après une carte: actualiser la progression
   window.addEventListener('pageshow', () => { fiches.forEach(f => { f.prog = progression(f); }); rafraichir(); });
   rafraichir();
 })();

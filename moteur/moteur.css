@@ -1,4 +1,4 @@
-/* ===== Moteur Conceptor : styles communs à toutes les cartes ===== */
+/* ===== Moteur Conceptor: styles communs à toutes les cartes ===== */
 :root {
   --fond: #f6f4ef;
   --surface: #fffdf9;
@@ -14,7 +14,7 @@
   --brique-clair: #f6dcd7;
   --vert: #2e7a4d;
   --vert-clair: #dcefe2;
-  /* Une couleur par anneau : le 1er suit le thème du domaine */
+  /* Une couleur par anneau: le 1er suit le thème du domaine */
   --anneau-1: var(--accent);
   --anneau-1-clair: var(--accent-clair);
   --anneau-2: #4553a8;
@@ -131,7 +131,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible:not(.noeud) { ou
 .pastille-plongee { background: var(--ambre); }
 .pastille-visite { background: var(--vert); }
 
-/* ----- Aide « Lire la carte » ----- */
+/* ----- Aide «Lire la carte» ----- */
 #aide { position: absolute; top: 66px; left: 14px; z-index: 6; width: min(640px, calc(100% - 28px)); max-height: calc(100% - 84px); overflow-y: auto;
   background: var(--surface); border: 1px solid var(--trait); border-top: 4px solid var(--ambre); border-radius: 16px; padding: 12px 18px 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .14); }
 #aide > header { display: flex; justify-content: space-between; align-items: center; }
@@ -263,7 +263,7 @@ pre { background: #1f2633; color: #e8ecf2; padding: 12px 14px; border-radius: 10
 .bulle rect { fill: var(--surface); stroke: var(--ambre); stroke-width: 1.5; }
 .bulle text { font-size: 12.5px; fill: var(--encre); }
 
-/* ----- Bandeaux : visite guidée et défis ----- */
+/* ----- Bandeaux: visite guidée et défis ----- */
 .bandeau { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(660px, calc(100% - 28px)); z-index: 4;
   background: var(--surface); border: 1px solid var(--accent); border-radius: 16px; padding: 10px 14px 10px 16px; box-shadow: 0 6px 24px rgb(0 0 0 / .12);
   display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: end; }
