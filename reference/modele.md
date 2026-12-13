@@ -171,7 +171,8 @@ Tout **terme technique** qu'un apprenant du niveau choisi pourrait ne pas conna�
 
 - Clef: minuscules sans accents, mots séparés par des tirets (`[[adresses privées|adresse-privee]]`). Si le terme est déjà un élément de la carte, utilise son identifiant (`[[mandataire inverse|mandataire]]`): pas besoin d'entrée de glossaire.
 - `definition`: 1 ou 2 phrases, **contextualisées** («Ici, l'application écoute sur le port 3000…»), pas une définition de dictionnaire; balisage léger permis, pas de `[[…]]` imbriqué.
-- `voir`: l'élément de la carte où creuser (affiché sous la définition).
+- `voir`: l'élément de la carte où creuser (affiché sous la définition, et en bouton «Sur la carte» dans le glossaire).
+- `terme`: le nom affiché; il sert aussi au **tri alphabétique** de la modale glossaire, qui réunit les entrées du glossaire et les éléments désignés par `[[…]]`. Écris-le comme un titre d'entrée de dictionnaire (singulier, sans article).
 - Balise un terme à sa **première apparition** dans un bloc, pas à chaque occurrence. Ne balise pas un texte déjà en `code` ni un titre.
 - 12 à 20 entrées pour une carte: le vocabulaire des ateliers y figure presque entièrement.
 - `verifier.mjs` refuse une clef absente du glossaire et des éléments.

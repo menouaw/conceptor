@@ -23,6 +23,7 @@ const Conceptor = (() => {
     visite: -1,
     defi: null,
     atelier: null,
+    modale: null,
     indicesAtelier: true,
     glisse: false,
     etiquettesAnneaux: [],
@@ -865,11 +866,69 @@ const Conceptor = (() => {
     el('text', { y: 5.5, texte: k }, g);
   }
 
-  /* ---------- Aide «Lire la carte» ---------- */
-  function basculerAide(ouvrir = $('#aide').hidden) {
-    $('#aide').hidden = !ouvrir;
-    $('#btn-aide').setAttribute('aria-expanded', String(ouvrir));
-    if (ouvrir) $('#aide-fermer').focus();
+  /* ---------- Modales centrales: «Lire la carte» et glossaire ----------
+     Une seule ouverte à la fois, sur un voile; clic sur le voile, bouton fermer ou Échap pour sortir. */
+  const MODALES = { aide: '#btn-aide', glossaire: '#btn-glossaire' };
+  function basculerModale(nom, ouvrir = etat.modale !== nom) {
+    if (etat.modale) {
+      $('#' + etat.modale).hidden = true;
+      $(MODALES[etat.modale]).setAttribute('aria-expanded', 'false');
+    }
+    etat.modale = ouvrir ? nom : null;
+    $('#voile').hidden = !ouvrir;
+    if (!ouvrir) return;
+    cacherDefinition(true);
+    if (nom === 'glossaire') remplirGlossaire();
+    $('#' + nom).hidden = false;
+    $(MODALES[nom]).setAttribute('aria-expanded', 'true');
+    $('#' + nom + ' > div').scrollTop = 0;
+    $('#' + nom + ' .modale-fermer').focus();
+  }
+  function fermerModale(rendreFocus = true) {
+    const nom = etat.modale;
+    if (!nom) return;
+    basculerModale(nom, false);
+    if (rendreFocus) $(MODALES[nom]).focus();
+  }
+
+  /* Glossaire: tous les termes qui ont une définition au survol (glossaire du concept et éléments
+     désignés par [[…]] dans le contenu), de A à Z, groupés par lettre. */
+  function termesDefinis() {
+    const C = etat.concept;
+    const cles = new Set(Object.keys(C.glossaire || {}));
+    const texte = JSON.stringify(C);
+    for (const m of texte.matchAll(RE_TERME)) cles.add(cleTerme(m[2] || m[1]));
+    const vus = new Set();
+    return [...cles].map(cle => ({ cle, ...definitionDe(cle) })).filter(d => {
+      if (!d.def || vus.has(sansAccent(d.terme))) return false;
+      vus.add(sansAccent(d.terme));
+      return true;
+    }).sort((a, b) => a.terme.localeCompare(b.terme, 'fr', { sensitivity: 'base' }));
+  }
+  function remplirGlossaire() {
+    const termes = termesDefinis();
+    $('#glossaire-nombre').textContent = termes.length + ' termes';
+    const blocs = [];
+    let lettre = '', dl = null;
+    for (const d of termes) {
+      const l = sansAccent(d.terme).charAt(0).toUpperCase();
+      if (l !== lettre) {
+        lettre = l;
+        blocs.push(h('h3', { class: 'gl-lettre', texte: l }));
+        dl = h('dl', { class: 'gl-groupe' });
+        blocs.push(dl);
+      }
+      const voir = d.voir && etat.noeuds.get(d.voir);
+      const entree = h('div', { class: 'gl-entree' });
+      entree.append(h('dt', { texte: d.terme }), h('dd', { html: balisage(sansTermes(d.def)) }));
+      if (voir && !etat.defi) {
+        const b = h('button', { type: 'button', class: 'gl-voir', html: iconeHTML('anneaux') + (sansAccent(voir.donnees.titre) === sansAccent(d.terme) ? 'Voir sur la carte' : 'Sur la carte: ' + echapper(voir.donnees.titre)) });
+        b.addEventListener('click', () => { fermerModale(false); quitterVisite(); selectionner(d.voir); });
+        entree.append(h('dd', {}, b));
+      }
+      dl.append(entree);
+    }
+    remplir($('#glossaire-liste'), blocs);
   }
 
   /* ---------- Définitions au survol ----------
@@ -1207,11 +1266,10 @@ const Conceptor = (() => {
       $('#ateliers-indices').setAttribute('aria-pressed', String(etat.indicesAtelier));
       $('.atelier')?.classList.toggle('sans-indices', !etat.indicesAtelier);
     });
-    $('#btn-aide').addEventListener('click', () => basculerAide());
-    $('#aide-fermer').addEventListener('click', () => { basculerAide(false); $('#btn-aide').focus(); });
-    document.addEventListener('pointerdown', e => {
-      if (!$('#aide').hidden && !e.target.closest('#aide, #btn-aide')) basculerAide(false);
-    });
+    $('#btn-aide').addEventListener('click', () => basculerModale('aide'));
+    $('#btn-glossaire').addEventListener('click', () => basculerModale('glossaire'));
+    for (const b of document.querySelectorAll('.modale-fermer')) b.addEventListener('click', () => fermerModale());
+    $('#voile').addEventListener('pointerdown', e => { if (e.target === $('#voile')) fermerModale(); });
     $('#defi-indice').addEventListener('click', indiceDefi);
     $('#defi-valider').addEventListener('click', validerHypothese);
     $('#defi-passer').addEventListener('click', revelerDefi);
@@ -1246,7 +1304,7 @@ const Conceptor = (() => {
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if (termeActif) cacherDefinition(true);
-      else if (!$('#aide').hidden) { basculerAide(false); $('#btn-aide').focus(); }
+      else if (etat.modale) fermerModale();
       else if (!$('#ateliers').hidden) fermerAteliers();
       else if (etat.plongee) sortirPlongee();
       else if (etat.defi) quitterDefis();
@@ -1271,15 +1329,15 @@ const Conceptor = (() => {
     $('#aide-voisine').hidden = !Object.keys(etat.voisines).length;
     for (const e of document.querySelectorAll('[data-icone]')) e.insertAdjacentHTML('afterbegin', iconeHTML(e.dataset.icone));
     $('#aide-anneaux').replaceChildren(
-      h('li', { class: 'aide-centre', html: '<span class="aide-ic">' + iconeHTML(C.centre.icone || 'centre') + '</span>Au centre: le mécanisme, animé' }),
-      ...C.anneaux.map((a, i) => h('li', { class: `anneau-${i + 1}`, html: '<span class="aide-ic">' + iconeHTML(a.icone || 'anneaux') + '</span>' + echapper(a.nom) + (a.aide ? ': ' + echapper(a.aide) : '') })));
+      h('li', { class: 'aide-centre', html: '<span class="aide-ic">' + iconeHTML(C.centre.icone || 'centre') + '</span><span class="aide-texte">Au centre: le mécanisme, animé</span>' }),
+      ...C.anneaux.map((a, i) => h('li', { class: `anneau-${i + 1}`, html: '<span class="aide-ic">' + iconeHTML(a.icone || 'anneaux') + '</span><span class="aide-texte">' + echapper(a.nom) + (a.aide ? ': ' + echapper(a.aide) : '') + '</span>' })));
     const S = C.secteurs || [];
     if (S.length >= 2) {
       $('#aide-secteurs').hidden = false;
       $('#aide-secteurs').replaceChildren(
-        h('li', { class: 'aide-axe', html: '<span class="aide-ic">' + iconeHTML('secteur') + '</span>' + (C.axe ? balisage(C.axe) : 'Cadrans: un même découpage pour tous les anneaux') }),
-        ...S.map((s, i) => h('li', { html: `<i class="aide-teinte secteur-${i + 1}" aria-hidden="true"></i><strong>` + echapper(s.nom) + '</strong>' + (s.aide ? ': ' + balisage(s.aide) : '') })),
-        h('li', { html: '<i class="aide-trait trait-frontiere" aria-hidden="true"></i>Sur une frontière: ce qui relève des deux côtés' }));
+        h('li', { class: 'aide-axe', html: '<span class="aide-ic">' + iconeHTML('secteur') + '</span><span class="aide-texte">' + (C.axe ? balisage(C.axe) : 'Cadrans: un même découpage pour tous les anneaux') + '</span>' }),
+        ...S.map((s, i) => h('li', { html: `<i class="aide-teinte secteur-${i + 1}" aria-hidden="true"></i><span class="aide-texte"><strong>` + echapper(s.nom) + '</strong>' + (s.aide ? ': ' + balisage(s.aide) : '') + '</span>' })),
+        h('li', { html: '<i class="aide-trait trait-frontiere" aria-hidden="true"></i><span class="aide-texte">Sur une frontière: ce qui relève des deux côtés</span>' }));
     }
     if (!listeDefis().length) $('#btn-defis').hidden = true;
     if (!listeAteliers().length) $('#btn-ateliers').hidden = true;
@@ -1291,6 +1349,7 @@ const Conceptor = (() => {
     habiller(C);
     chargerVisites();
     dessiner();
+    if (!termesDefinis().length) $('#btn-glossaire').hidden = true;
     installerDeplacement();
     installerZones();
     installerInterface();

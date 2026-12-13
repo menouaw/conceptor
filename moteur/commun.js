@@ -89,7 +89,10 @@ const ICONES = {
   systeme: '<rect x="3" y="3" width="18" height="15" rx="2"/><path d="M3 7.5h18M6 5.3h.01M8.5 5.3h.01M8 21h8"/><rect x="7" y="10.5" width="6" height="4.5"/><path d="M15.5 10.5h2.5M15.5 13.5h2.5"/>',
   parallele: '<path d="M3 6h16M3 12h16M3 18h16"/><path d="M16 3l3 3-3 3M16 9l3 3-3 3M16 15l3 3-3 3"/>',
   alignement: '<rect x="2" y="10" width="20" height="6" rx="1"/><path d="M7 10v6M12 10v6M17 10v6"/><path d="M4 6h14M15.5 3.5L18 6l-2.5 2.5"/>',
-  entonnoir: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>'
+  entonnoir: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',
+
+  /* Interface */
+  glossaire: '<path d="M2.5 19L7 6l4.5 13M4.3 14.5h5.4"/><circle cx="17" cy="15.5" r="3"/><path d="M20 12v7"/>'
 };
 
 const THEMES = [

@@ -138,16 +138,22 @@ strong { font-weight: 650; }
 .pastille-entete .ic { width: var(--ctl-ic); height: var(--ctl-ic); vertical-align: 0; }
 .pastille-atelier { background: var(--indigo-clair); color: var(--indigo); }
 
-/* ----- Aide «Lire la carte» ----- */
-#aide { position: absolute; top: calc(var(--marge-barre) + var(--ctl-h) + 8px); left: var(--marge-barre); z-index: 6; width: min(640px, calc(100% - 2 * var(--marge-barre))); max-height: calc(100% - var(--ctl-h) - 2 * var(--marge-barre) - 16px); overflow-y: auto;
-  background: var(--surface); border: 1px solid var(--trait); border-top: 4px solid var(--ambre); border-radius: var(--rayon); padding: 12px 18px 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .14); }
-#aide > header { display: flex; justify-content: space-between; align-items: center; }
-#aide h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; }
-#aide h2 .ic { color: var(--ambre); width: 22px; height: 22px; }
-#aide h3 { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--encre-douce); margin: 12px 0 6px; }
-.aide-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 22px; }
+/* ----- Modales centrales: «Lire la carte» et glossaire ----- */
+#voile { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgb(23 32 46 / .38); }
+#voile[hidden] { display: none; }
+.modale { width: min(1040px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--trait); border-top: 4px solid var(--ambre); border-radius: var(--rayon); box-shadow: 0 18px 50px rgb(0 0 0 / .22); }
+.modale > header { display: flex; align-items: center; gap: 10px; padding: 14px 18px 12px 26px; border-bottom: 1px solid var(--trait); flex: none; }
+.modale > header h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; flex: 1; }
+.modale > header h2 .ic { color: var(--ambre); width: 24px; height: 24px; }
+.modale > :not(header) { overflow-y: auto; padding: 8px 26px 22px; }
+#aide h3 { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--encre-douce); margin: 14px 0 6px; }
+#glossaire { border-top-color: var(--accent); }
+#glossaire > header h2 .ic { color: var(--accent); }
+.aide-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 40px; }
 .aide-liste { list-style: none; margin: 0 0 8px; padding: 0; font-size: 14px; }
-.aide-liste li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.aide-liste li { display: flex; align-items: center; gap: 10px; padding: 5px 0; line-height: 1.4; }
+.aide-liste li > .aide-texte { flex: 1; min-width: 0; }
 .aide-liste li[class^="anneau-"], .aide-centre { color: var(--c, var(--accent)); font-weight: 600; }
 .aide-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--c-clair, var(--fond)); color: var(--c, var(--encre-douce)); }
 .aide-outils .aide-ic { background: var(--fond); color: var(--accent); }
@@ -159,6 +165,18 @@ strong { font-weight: 650; }
 #aide-secteurs .aide-axe { font-weight: 600; }
 #aide-secteurs li:not(.aide-axe) .aide-ic { width: 28px; background: none; }
 .aide-typo { font-size: 13.5px; color: var(--encre-douce); margin: 4px 0 0; }
+
+/* Glossaire: termes de A à Z, groupés par lettre; terme à gauche, définition à droite, lecture de haut en bas */
+#glossaire-liste { padding-top: 0; }
+.gl-lettre { position: sticky; top: 0; z-index: 1; background: var(--surface); font-family: var(--f-titre); font-weight: 600; font-size: 15px; color: var(--accent); margin: 0; padding: 12px 0 4px; border-bottom: 1.5px solid var(--accent-clair); }
+.gl-groupe { margin: 0; }
+.gl-entree { display: grid; grid-template-columns: minmax(120px, 26%) 1fr; column-gap: 28px; padding: 9px 0; border-bottom: 1px solid var(--trait); }
+.gl-entree:last-child { border-bottom: 0; }
+.gl-entree dt { grid-column: 1; font-family: var(--f-titre); font-weight: 600; font-size: 15.5px; line-height: 1.5; }
+.gl-entree dd { grid-column: 2; margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--encre); }
+.gl-voir { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 2px 8px 2px 4px; border: 0; border-radius: 999px; background: var(--accent-clair); color: var(--accent-fonce); font: inherit; font-size: 12.5px; cursor: pointer; }
+.gl-voir .ic { width: 15px; height: 15px; }
+.gl-voir:hover, .gl-voir:focus-visible { background: var(--accent); color: #fff; outline: none; }
 
 /* ----- Panneau latéral ----- */
 #panneau { background: var(--surface); border-left: 1px solid var(--trait); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }

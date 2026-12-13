@@ -35,7 +35,8 @@
         <button type="button" id="btn-visite" class="icone" data-icone="boussole" aria-label="Visite guidée" data-bulle="Visite guidée"></button>
         <button type="button" id="btn-defis" class="icone" data-icone="cible" aria-label="Défis sur la carte" data-bulle="Défis"></button>
         <button type="button" id="btn-ateliers" class="icone" data-icone="atelier" aria-label="Ateliers: cas concrets" data-bulle="Ateliers"></button>
-        <button type="button" id="btn-aide" class="icone" data-icone="livre" aria-label="Lire la carte" data-bulle="Lire la carte" aria-expanded="false" aria-controls="aide"></button>
+        <button type="button" id="btn-glossaire" class="icone" data-icone="glossaire" aria-label="Glossaire" data-bulle="Glossaire" aria-haspopup="dialog" aria-expanded="false" aria-controls="glossaire"></button>
+        <button type="button" id="btn-aide" class="icone" data-icone="livre" aria-label="Lire la carte" data-bulle="Lire la carte" aria-haspopup="dialog" aria-expanded="false" aria-controls="aide"></button>
       </div>
       <div class="groupe" role="group" aria-label="Vue">
         <button type="button" id="btn-ensemble" class="icone" data-icone="anneaux" aria-label="Vue d'ensemble" data-bulle="Vue d'ensemble"></button>
@@ -45,10 +46,11 @@
       </div>
     </nav>
 
-    <section id="aide" hidden aria-labelledby="aide-titre">
+    <div id="voile" hidden>
+    <section id="aide" class="modale" role="dialog" aria-modal="true" hidden aria-labelledby="aide-titre">
       <header>
         <h2 id="aide-titre"><span data-icone="livre" aria-hidden="true"></span>Lire la carte</h2>
-        <button type="button" id="aide-fermer" class="icone" data-icone="fermer" aria-label="Fermer"></button>
+        <button type="button" id="aide-fermer" class="icone modale-fermer" data-icone="fermer" aria-label="Fermer"></button>
       </header>
       <div class="aide-colonnes">
         <div>
@@ -76,12 +78,23 @@
             <li><span class="aide-ic" data-icone="boussole"></span>Visite guidée</li>
             <li><span class="aide-ic u-defis" data-icone="cible"></span>Défis: réponds en cliquant sur la carte</li>
             <li><span class="aide-ic u-ateliers" data-icone="atelier"></span>Ateliers: 3 cas concrets, réponses rédigées</li>
+            <li><span class="aide-ic" data-icone="glossaire"></span>Glossaire: les termes définis au survol, de A à Z</li>
             <li><span class="aide-ic" data-icone="anneaux"></span>Vue d'ensemble</li>
-            <li><span class="aide-ic" data-icone="oeil"></span><span class="aide-ic" data-icone="presse"></span><span class="aide-ic" data-icone="alerte"></span><span class="aide-ic" data-icone="question"></span>Comprendre, exemple, pièges, question</li>
+            <li><span class="aide-ic" data-icone="oeil"></span><span class="aide-ic" data-icone="presse"></span><span class="aide-ic" data-icone="alerte"></span><span class="aide-ic" data-icone="question"></span>Onglets d'un élément: comprendre, exemple, pièges, question</li>
           </ul>
         </div>
       </div>
     </section>
+
+    <section id="glossaire" class="modale" role="dialog" aria-modal="true" hidden aria-labelledby="glossaire-titre">
+      <header>
+        <h2 id="glossaire-titre"><span data-icone="glossaire" aria-hidden="true"></span>Glossaire</h2>
+        <span id="glossaire-nombre" class="compteur nu"></span>
+        <button type="button" id="glossaire-fermer" class="icone modale-fermer" data-icone="fermer" aria-label="Fermer"></button>
+      </header>
+      <div id="glossaire-liste"></div>
+    </section>
+    </div>
 
     <section id="plongee" hidden aria-labelledby="plongee-titre">
       <header>
