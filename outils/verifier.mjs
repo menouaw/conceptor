@@ -28,6 +28,8 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
   if (anneaux.length !== 3) A(`${anneaux.length} anneau(x): 3 sont prévus (rôles, prérequis, contexte)`);
   const elements = [C.centre, ...(C.noeuds || [])].filter(Boolean);
   const ids = new Set();
+  const niveaux = new Set((C.noeuds || []).map(n => n.importance).filter(Boolean));
+  if ((C.noeuds || []).length >= 6 && niveaux.size === 1) A('tous les éléments ont la même importance: les tailles ne guident plus la lecture');
   for (const e of elements) {
     if (!e.id) { E('un élément n’a pas d’identifiant'); continue; }
     if (ids.has(e.id)) E(`identifiant en double: ${e.id}`);
@@ -40,7 +42,7 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
     if (!a.nom) E(`anneau ${a.id} sans nom`);
     else if (a.nom.length > 20) A(`anneau «${a.nom}»: nom trop long (20 caractères au plus, mettre le détail dans «aide»)`);
     if (a.icone && !icones[a.icone]) E(`anneau ${a.id}: icône inconnue «${a.icone}»`);
-    if (!a.icone) A(`anneau ${a.id}: pas d’icône`);
+    if (!a.icone) A(`anneau ${a.id}: pas d’icône (sur la carte, le nom s’affiche alors en entier)`);
   }
   for (const e of elements) {
     const ou = e === C.centre ? 'centre' : e.id;
@@ -49,6 +51,10 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
     if (!e.definition) A(`${ou}: pas de définition`);
     if (!e.icone) A(`${ou}: pas d’icône`);
     else if (!icones[e.icone]) E(`${ou}: icône inconnue «${e.icone}»`);
+    if (e !== C.centre) {
+      if (e.importance === undefined) A(`${ou}: pas d’importance (1 indispensable, 2 utile, 3 secondaire); le rang de l’anneau est pris par défaut`);
+      else if (![1, 2, 3].includes(e.importance)) E(`${ou}: importance ${JSON.stringify(e.importance)} invalide, attendu 1, 2 ou 3`);
+    }
     if (e.plongee && simulations && !sim(e.plongee)) E(`${ou}: plongée «${e.plongee}» introuvable dans simulations.js`);
     if (e.anglais && [].concat(e.definition || []).join(' ').toLowerCase().includes(e.anglais.toLowerCase())) A(`${ou}: le terme anglais est répété dans la définition`);
     if (e.qcm) {

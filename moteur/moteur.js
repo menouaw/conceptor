@@ -190,7 +190,7 @@ const Conceptor = (() => {
     const s = echellePour(k);
     if (Math.abs(s - etat.echelle) < 0.01) return;
     etat.echelle = s;
-    for (const n of etat.noeuds.values()) if (!n.centre) n.g.setAttribute('transform', `translate(${n.x} ${n.y}) scale(${s})`);
+    for (const n of etat.noeuds.values()) if (!n.centre) n.g.setAttribute('transform', `translate(${n.x} ${n.y}) scale(${s * (n.taille || 1)})`);
     for (const e of etat.etiquettesAnneaux) e.g.setAttribute('transform', `translate(0 ${-e.r}) scale(${s})`);
     for (const t of etat.titresSecteurs) t.setAttribute('font-size', (26 * s).toFixed(1));
   }
@@ -207,7 +207,7 @@ const Conceptor = (() => {
   }
   /* Emprise de la carte (anneaux, titres de cadrans, centre, éléments) en coordonnées du monde */
   function emprise() {
-    const B = ['#couche-anneaux', '#couche-centre', '#couche-noeuds'].map(s => $(s).getBBox()).filter(b => b.width);
+    const B = ['#couche-anneaux', '#couche-centre', '#couche-noeuds', '#couche-etiquettes'].map(s => $(s).getBBox()).filter(b => b.width);
     const x1 = Math.min(...B.map(b => b.x)), y1 = Math.min(...B.map(b => b.y));
     const x2 = Math.max(...B.map(b => b.x + b.width)), y2 = Math.max(...B.map(b => b.y + b.height));
     return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
@@ -316,11 +316,10 @@ const Conceptor = (() => {
     s.innerHTML = (typeof ICONES !== 'undefined' && ICONES[nom]) || '';
     return s;
   }
-  function badgePlongee(parent, x, y, r) {
-    const bp = el('g', { class: 'badge-plongee', transform: `translate(${x} ${y})` }, parent);
-    el('circle', { r }, bp);
-    iconeSVG('plongee', -r * 0.68, -r * 0.68, r * 1.36, bp);
-  }
+  /* Taille d'un élément selon son importance pour comprendre le concept principal:
+     1 indispensable, 2 utile, 3 secondaire (par défaut: le rang de son anneau) */
+  const TAILLE_IMPORTANCE = { 1: 1, 2: 0.85, 3: 0.72 };
+  const importanceDe = (n, ia) => [1, 2, 3].includes(n.importance) ? n.importance : Math.min(3, ia + 1);
   /* Rayons des anneaux (demi-hauteur de l'ellipse): au moins celui conseillé, puis agrandis jusqu'à ce
      qu'aucun élément ne chevauche un voisin, le centre, un élément d'un anneau intérieur ou un nom d'anneau.
      F: place prévue pour le grossissement maximal des titres en vue d'ensemble (aucun chevauchement à aucun zoom). */
@@ -364,17 +363,23 @@ const Conceptor = (() => {
     const place = placerElements(C);
     const items = [];
 
-    // Noms d'anneaux (mesurés avant le placement)
+    // Noms d'anneaux: une pastille avec l'icône; le nom se déplie au survol ou au clavier (au-dessus des éléments)
+    const cEtiquettes = $('#couche-etiquettes');
     const etiquettes = C.anneaux.map((a, i) => {
-      const g = el('g', { class: `anneau-etiquette anneau-${i + 1}` }, cAnneaux);
-      const t = el('text', { y: 6, texte: a.nom }, g);
-      const b = t.getBBox();
-      const decal = a.icone ? 15 : 0;
-      t.setAttribute('x', decal);
-      const larg = b.width + 32 + 2 * decal, haut = b.height + 14;
-      g.insertBefore(el('rect', { x: b.x - 16 - decal, y: b.y - 7, width: larg, height: haut, rx: haut / 2 }), t);
-      if (a.icone) iconeSVG(a.icone, b.x - decal - 6, -11, 22, g);
-      items.push({ anneau: i, angle: -90, l: larg / 2, h: haut / 2 });
+      const g = el('g', { class: `anneau-etiquette anneau-${i + 1}` + (a.icone ? '' : ' sans-icone'), tabindex: 0, role: 'img', 'aria-label': 'Anneau ' + a.nom }, cEtiquettes);
+      const D = 40, r = D / 2;
+      const long = el('rect', { class: 'etq-long', y: -r, height: D, rx: r }, g);
+      el('rect', { class: 'etq-rond', x: -r, y: -r, width: D, height: D, rx: r }, g);
+      const t = el('text', { x: a.icone ? r + 6 : 0, y: 6, texte: a.nom }, g);
+      const lt = t.getComputedTextLength();
+      if (a.icone) {
+        iconeSVG(a.icone, -11, -11, 22, g);
+        long.setAttribute('x', -r); long.setAttribute('width', D + 6 + lt + 18);
+      } else {
+        t.setAttribute('text-anchor', 'middle');
+        long.setAttribute('x', -lt / 2 - 18); long.setAttribute('width', lt + 36);
+      }
+      items.push({ anneau: i, angle: -90, l: a.icone ? r : lt / 2 + 18, h: r });
       return g;
     });
 
@@ -384,12 +389,11 @@ const Conceptor = (() => {
     const gc = el('g', { class: 'noeud noeud-centre', 'data-id': ce.id }, cCentre);
     el('rect', { class: 'centre-fond', x: -L / 2, y: -H / 2, width: L, height: H, rx: 28 }, gc);
     rendreActivable(gc, ce.id, ce.titre);
-    const centre = { donnees: ce, g: gc, x: 0, y: 0, demiL: L / 2 + 6, demiH: H / 2 + 6, centre: true, rang: 0, place: {} };
+    const centre = { donnees: ce, g: gc, x: 0, y: 0, demiL: L / 2 + 6, demiH: H / 2 + 6, l0: L / 2 + 6, h0: H / 2 + 6, centre: true, rang: 0, place: {} };
     etat.noeuds.set(ce.id, centre);
     if (ce.scene && scenes[ce.scene]) {
       try { scenes[ce.scene](el('g', { class: 'scene' }, gc), api); } catch (e) { console.error(e); }
     }
-    if (ce.plongee) badgePlongee(gc, L / 2 - 6, -H / 2 + 6, 14);
 
     // Éléments: dessinés, mesurés, puis placés sur leur anneau
     const aPlacer = [];
@@ -414,16 +418,16 @@ const Conceptor = (() => {
         el('circle', { class: 'noeud-pastille', cx, cy: 0, r: pastille / 2 }, g);
         iconeSVG(n.icone, cx - 11, -11, 22, g);
       }
-      if (n.plongee) badgePlongee(g, larg / 2 - 6, -haut / 2 + 2, 12);
       if (etat.voisines[n.id]) {
         const bc = el('g', { class: 'badge-carte', transform: `translate(${larg / 2 - 6} ${haut / 2 - 2})` }, g);
         el('circle', { r: 12 }, bc);
         iconeSVG('carte', -8, -8, 16, bc);
       }
       rendreActivable(g, n.id, n.titre);
-      const p = place[n.id];
-      items.push({ anneau: ia, angle: p.angle, l: larg / 2 + 4, h: haut / 2 + 4 });
-      aPlacer.push({ n, g, ia, p, larg, haut });
+      const p = place[n.id], t = TAILLE_IMPORTANCE[importanceDe(n, ia)];
+      g.classList.add('importance-' + importanceDe(n, ia));
+      items.push({ anneau: ia, angle: p.angle, l: (larg / 2 + 4) * t, h: (haut / 2 + 4) * t });
+      aPlacer.push({ n, g, ia, p, larg, haut, t });
     }
 
     const R = calculerRayons(C, items, { l: L / 2 + 6, h: H / 2 + 6 });
@@ -440,10 +444,11 @@ const Conceptor = (() => {
     const ellipseD = r => `M${-r * ELLIPSE},0 A${r * ELLIPSE},${r} 0 1 0 ${r * ELLIPSE},0 A${r * ELLIPSE},${r} 0 1 0 ${-r * ELLIPSE},0 Z`;
     bords.forEach(([dedans, dehors], i) => el('path', { class: `teinte-anneau anneau-${i + 1}`, d: ellipseD(dehors) + ' ' + ellipseD(Math.max(1, dedans)), 'fill-rule': 'evenodd' }, gTeintes));
     etat.rayonTeinte = bords.length ? bords[bords.length - 1][1] : Rext;
-    for (const { n, g, ia, p, larg, haut } of aPlacer) {
+    for (const { n, g, ia, p, larg, haut, t } of aPlacer) {
       const [x, y] = pointEllipse(R[ia], p.angle);
-      g.setAttribute('transform', `translate(${x} ${y})`);
-      etat.noeuds.set(n.id, { donnees: n, g, x, y, demiL: larg / 2 + 4, demiH: haut / 2 + 4, rang: ia + 1, place: p });
+      g.setAttribute('transform', `translate(${x} ${y}) scale(${t})`);
+      // demiL/demiH: emprise dans le monde; l0/h0: dans le repère de l'élément (avant réduction)
+      etat.noeuds.set(n.id, { donnees: n, g, x, y, taille: t, demiL: (larg / 2 + 4) * t, demiH: (haut / 2 + 4) * t, l0: larg / 2 + 4, h0: haut / 2 + 4, rang: ia + 1, place: p });
     }
 
     // Cadrans: frontières, titres sur l'arrondi extérieur, zones cliquables (défi «classer»)
@@ -480,13 +485,6 @@ const Conceptor = (() => {
         tp.textContent = s.nom;
         etat.titresSecteurs.push(t);
       });
-    }
-
-    // Pastille «déjà visité» pour tous les éléments
-    for (const n of etat.noeuds.values()) {
-      const bv = el('g', { class: 'badge-visite', transform: `translate(${-n.demiL + 8} ${-n.demiH + 8})` }, n.g);
-      el('circle', { r: 11 }, bv);
-      iconeSVG('coche', -7, -7, 14, bv);
     }
 
     for (const l of C.liens) {
@@ -861,7 +859,7 @@ const Conceptor = (() => {
     setTimeout(() => n.g.classList.remove('defi-faux'), 700);
   }
   function ajouterRang(n, k) {
-    const g = el('g', { class: 'defi-rang', transform: 'translate(' + (n.demiL - 8) + ' ' + (-n.demiH + 8) + ')' }, n.g);
+    const g = el('g', { class: 'defi-rang', transform: 'translate(' + (n.l0 - 8) + ' ' + (-n.h0 + 8) + ')' }, n.g);
     el('circle', { r: 15 }, g);
     el('text', { y: 5.5, texte: k }, g);
   }

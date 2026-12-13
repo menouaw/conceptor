@@ -5,7 +5,8 @@
 - **Une figure centrale unique, dominante et explicative**: le mécanisme du concept lui-même (une architecture, un flux, un échange, une transformation), animé. Elle **organise** l'information; elle ne la décore pas. On doit comprendre une partie du concept avant même de lire.
 - **Tout ce qui est sur la carte sert à comprendre ce concept précis.** La clarté prime sur l'exhaustivité: supprime ce qui ne se rattache pas clairement à la figure centrale.
 - **Pas de titre principal, pas de bannière**: le nom du concept est une étiquette sur la figure centrale.
-- **Le contexte gravite autour**: 3 anneaux, du plus proche au plus large. Leur `nom` est **bref** (1 ou 2 mots, 20 caractères au plus); le détail va dans `aide`, affiché par l'icône livre.
+- **Le contexte gravite autour**: 3 anneaux, du plus proche au plus large. Leur `nom` est **bref** (1 ou 2 mots, 20 caractères au plus); sur la carte, seule l'**icône** de l'anneau s'affiche et le nom se déplie au survol: l'icône de chaque anneau est donc indispensable. Le détail va dans `aide`, affiché par l'icône livre.
+- **L'importance règle la taille**: `importance` dit ce que l'élément pèse pour comprendre le concept principal, indépendamment de l'anneau (un élément du 3e anneau peut être utile, un du 1er seulement utile). Taille de l'étiquette: 100 % (1), 85 % (2), 72 % (3). En pratique: 3 à 5 éléments indispensables, les autres partagés entre utile et secondaire.
   1. *Rôles* (ou *Mécanismes*, *Composants*): ce que fait le concept (3 à 5 éléments).
   2. *Prérequis*: ce qu'il faut savoir avant, et au moins **un concept voisin souvent confondu** (relié par un lien `oppose`).
   3. *le contexte choisi au cadrage, en 1 ou 2 mots* («Hébergement web»): outils, usages, et **les limites**.
@@ -70,6 +71,7 @@ const CONCEPT = {
   ],
   noeuds: [
     { id, anneau,
+      importance: 1 | 2 | 3,        // pour comprendre le concept principal: 1 indispensable, 2 utile, 3 secondaire (taille de l'étiquette)
       secteur: "id" | ["id", "id"],  // son cadran, ou deux cadrans voisins: posé sur leur frontière
       angle,                        // seulement sans cadrans: degrés, 0 = droite, 90 = bas, -90 = haut
       carte,                        // facultatif: slug d'une autre carte (par défaut l'identifiant lui-même)

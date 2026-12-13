@@ -60,7 +60,7 @@ const CONCEPT = {
   noeuds: [
     /* ---------- Anneau 1: ce qu'il fait ---------- */
     {
-      id: "routage", anneau: "role", secteur: ["serveurs", "visiteurs"], icone: "aiguillage",
+      id: "routage", anneau: "role", importance: 1, secteur: ["serveurs", "visiteurs"], icone: "aiguillage",
       titre: "Routage", sous: "aiguiller selon l'adresse demandée",
       plongee: "routage",
       plongeeConsigne: "Envoie des requêtes et regarde **quelle règle** les aiguille. Désactive une règle pour voir ce qui se passe __quand plus rien ne correspond__.",
@@ -86,7 +86,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "repartition", anneau: "role", secteur: "serveurs", icone: "balance",
+      id: "repartition", anneau: "role", importance: 1, secteur: "serveurs", icone: "balance",
       titre: "Répartition de charge", sous: "partager le travail entre serveurs",
       anglais: "load balancing",
       plongee: "repartition",
@@ -118,7 +118,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "cache", anneau: "role", secteur: "serveurs", icone: "eclair",
+      id: "cache", anneau: "role", importance: 2, secteur: "serveurs", icone: "eclair",
       titre: "Mise en cache", sous: "répondre sans déranger le serveur",
       plongee: "cache",
       plongeeConsigne: "Demande plusieurs fois les mêmes pages, puis **modifie l'article** sur le serveur. Essaie enfin de mettre en cache **le panier**: __qui reçoit quoi?__",
@@ -148,7 +148,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "chiffrement", anneau: "role", secteur: "visiteurs", icone: "cadenas",
+      id: "chiffrement", anneau: "role", importance: 2, secteur: "visiteurs", icone: "cadenas",
       titre: "Chiffrement", sous: "la terminaison TLS",
       definition: [
         "Le mandataire peut **gérer le chiffrement HTTPS** à la place des serveurs: c'est la **terminaison TLS**. Il détient le **certificat**, déchiffre les requêtes, puis les transmet aux serveurs internes, souvent en clair sur le réseau privé.",
@@ -177,7 +177,7 @@ const CONCEPT = {
 
     /* ---------- Anneau 2: ce qu'il faut savoir avant · concepts voisins ---------- */
     {
-      id: "client-serveur", anneau: "avant", secteur: "visiteurs", icone: "utilisateurs",
+      id: "client-serveur", anneau: "avant", importance: 1, secteur: "visiteurs", icone: "utilisateurs",
       titre: "Modèle client-serveur", sous: "qui demande, qui répond",
       definition: [
         "Sur le web, un **client** (le navigateur) **envoie une demande** et un **serveur** (un programme qui attend les demandes) **renvoie une réponse**. Chaque machine est joignable par une **adresse IP**, et chaque programme par un **port**.",
@@ -197,7 +197,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "requete-http", anneau: "avant", secteur: "visiteurs", icone: "enveloppe",
+      id: "requete-http", anneau: "avant", importance: 1, secteur: "visiteurs", icone: "enveloppe",
       titre: "Requête HTTP", sous: "la demande et sa réponse",
       definition: [
         "Une **requête HTTP** est un message texte: une **méthode** (`GET` pour lire, `POST` pour envoyer), un **chemin** (`/api/meteo`) et des **en-têtes** (*headers*), dont `Host`, le nom du site demandé.",
@@ -224,7 +224,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "dns", anneau: "avant", secteur: "visiteurs", icone: "panneau",
+      id: "dns", anneau: "avant", importance: 2, secteur: "visiteurs", icone: "panneau",
       titre: "DNS", sous: "du nom à l'adresse",
       anglais: "Domain Name System",
       definition: [
@@ -252,7 +252,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "serveurs-internes", anneau: "avant", secteur: "serveurs", icone: "serveur",
+      id: "serveurs-internes", anneau: "avant", importance: 2, secteur: "serveurs", icone: "serveur",
       titre: "Serveurs internes", sous: "ceux qui fabriquent la réponse",
       definition: [
         "Les **serveurs internes** (ou **serveurs amont**, *upstream*) exécutent l'application: ils calculent la page, interrogent la base de données, produisent la réponse.",
@@ -276,7 +276,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "mandataire-direct", anneau: "avant", secteur: "visiteurs", icone: "echange",
+      id: "mandataire-direct", anneau: "avant", importance: 2, secteur: "visiteurs", icone: "echange",
       titre: "Mandataire direct", sous: "l'opposé: côté clients",
       anglais: "forward proxy",
       plongee: "direct-inverse",
@@ -306,7 +306,7 @@ const CONCEPT = {
 
     /* ---------- Anneau 3: où on le rencontre ---------- */
     {
-      id: "logiciels", anneau: "contexte", secteur: ["serveurs", "visiteurs"], icone: "boite",
+      id: "logiciels", anneau: "contexte", importance: 3, secteur: ["serveurs", "visiteurs"], icone: "boite",
       titre: "Nginx, Apache, HAProxy", sous: "les logiciels courants",
       definition: [
         "Dans l'**hébergement web classique**, le mandataire inverse est un **logiciel** installé sur une machine placée en frontal. **Nginx** et **Apache** (avec son module `mod_proxy`) sont les plus répandus; **HAProxy** est spécialisé dans la répartition de charge.",
@@ -329,7 +329,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "plusieurs-sites", anneau: "contexte", secteur: "visiteurs", icone: "immeuble",
+      id: "plusieurs-sites", anneau: "contexte", importance: 2, secteur: "visiteurs", icone: "immeuble",
       titre: "Plusieurs sites", sous: "une seule adresse",
       definition: [
         "Une seule adresse IP publique, un seul port 443: le mandataire permet d'y **héberger plusieurs sites ou applications**, distingués par le **nom de domaine** ou le **chemin**.",
@@ -353,7 +353,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "montee-en-charge", anneau: "contexte", secteur: "serveurs", icone: "croissance",
+      id: "montee-en-charge", anneau: "contexte", importance: 3, secteur: "serveurs", icone: "croissance",
       titre: "Montée en charge", sous: "ajouter des serveurs",
       definition: [
         "Quand le trafic augmente, on **ajoute des copies** de l'application derrière le mandataire: c'est la **montée en charge horizontale**. La répartition de charge les utilise aussitôt, **sans changer l'adresse du site**."
@@ -379,7 +379,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "maintenance", anneau: "contexte", secteur: "serveurs", icone: "outil",
+      id: "maintenance", anneau: "contexte", importance: 3, secteur: "serveurs", icone: "outil",
       titre: "Maintenance sans coupure", sous: "retirer un serveur à chaud",
       definition: [
         "Grâce au mandataire, on peut **retirer un serveur** de la liste, le mettre à jour, puis le **réintégrer**, pendant que les autres continuent de répondre: les visiteurs ne voient **aucune interruption**.",
@@ -406,7 +406,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "limites", anneau: "contexte", secteur: ["serveurs", "visiteurs"], icone: "alerte",
+      id: "limites", anneau: "contexte", importance: 2, secteur: ["serveurs", "visiteurs"], icone: "alerte",
       titre: "Limites", sous: "le revers de la médaille",
       definition: [
         "Le mandataire est un **point unique de défaillance** (*single point of failure*): s'il tombe, plus rien ne passe. On le **double** souvent (deux mandataires qui se partagent une adresse).",

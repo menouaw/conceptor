@@ -16,6 +16,8 @@ Annonce chaque étape par une ligne courte («Étape 2/6: cadrage») et tiens la
 - Format: **carte orbitale** — figure centrale animée, 3 anneaux de contexte (en ellipse, à la forme de l'écran), déplacement et zoom, **plongée** dans les éléments.
 - **Cadrans**: un seul découpage, commun aux trois anneaux, en 2, 3 ou 4 parts égales, tiré d'un **axe propre au concept** (la distance au centre dit la proximité, l'angle dit la nature). Un élément qui relève de deux cadrans voisins se pose **sur leur frontière**. Pas d'axe honnête: pas de cadrans. Titres des cadrans sur l'arrondi extérieur. **Teintes**: une couleur par cadran et une par bande d'anneau, très légères (opacité de 10 à 16 %), mélangées là où elles se croisent; les cadres des éléments restent opaques, la lecture n'est pas gênée. Le moteur calcule les angles et agrandit les anneaux pour aérer.
 - Liens entre cartes: un élément qui a sa propre carte (même slug, ou champ `carte`) y mène; l'assembleur ajoute le lien et réassemble les cartes concernées.
+- Sur la carte, aucune pastille d'état (ni plongée possible, ni déjà vu): la progression reste dans le compteur de la barre. Le nom d'un anneau n'affiche que son icône; le nom se déplie au survol ou au clavier.
+- **Taille selon l'importance**: chaque élément porte une `importance` (1 indispensable, 2 utile, 3 secondaire) pour comprendre le concept principal; plus il est secondaire, plus son étiquette et son texte sont petits.
 - Libellés des liens: visibles au survol ou à la sélection d'un élément, jamais en permanence. En vue d'ensemble, les sous-titres des éléments sont masqués (trop petits); la carte entière s'affiche au départ, on zoome ou on clique pour lire.
 - Source: le **nom du concept** suffit; contenu rédigé à partir de tes connaissances, complété par les réponses de cadrage.
 - Animations: flux et transitions toujours; **simulation manipulable** (curseurs, interrupteurs) quand le concept s'y prête.
@@ -51,7 +53,7 @@ Pose les questions avec l'**outil de questions à choix** de ton environnement (
 Écris l'analyse **en clair** dans ta réponse:
 - le **concept clef** en deux phrases;
 - la **figure centrale**: le mécanisme lui-même, animé (jamais une décoration);
-- les **3 anneaux** (noms brefs) et leurs éléments, 12 à 16 au total, chacun avec son icône;
+- les **3 anneaux** (noms brefs) et leurs éléments, 12 à 16 au total, chacun avec son icône et son **importance** (1 indispensable, 2 utile, 3 secondaire; répartis-les, une carte où tout vaut 1 ne guide pas la lecture);
 - les **cadrans**: l'axe en une phrase, 2 à 4 parts (noms de 1 à 3 mots), le cadran de chaque élément et ceux posés sur une frontière (un quart au plus), ou la raison de ne pas en mettre; un tableau anneaux × cadrans avec les effectifs montre l'équilibre. Essaie d'abord l'axe que montre la figure centrale; si un découpage en 4 laisse un cadran presque vide, passe à 3 ou 2;
 - les **plongées** et ce qu'on peut y manipuler;
 - l'**allégorie** principale;

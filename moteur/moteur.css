@@ -31,9 +31,17 @@ strong { font-weight: 650; }
 .anneau { stroke: var(--c); stroke-opacity: .45; stroke-width: 2; }
 .anneau.anneau-2 { stroke-dasharray: 2 7; stroke-width: 2.5; }
 .anneau.anneau-3 { stroke-dasharray: 12 8; }
-.anneau-etiquette text { font-family: var(--f-titre); font-size: 18px; font-weight: 600; fill: var(--c); text-anchor: middle; }
+/* Nom d'anneau: pastille d'icône, nom déplié au survol ou au clavier */
+.anneau-etiquette { cursor: default; outline: none; }
+.anneau-etiquette text { font-family: var(--f-titre); font-size: 18px; font-weight: 600; fill: var(--c); visibility: hidden; }
 .anneau-etiquette rect { fill: var(--c-clair); stroke: var(--c); stroke-width: 1.5; }
-.anneau-etiquette .ic-svg { color: var(--c); }
+.anneau-etiquette .etq-long { visibility: hidden; }
+.anneau-etiquette .ic-svg { color: var(--c); pointer-events: none; }
+.anneau-etiquette:hover text, .anneau-etiquette:focus-visible text, .anneau-etiquette:hover .etq-long, .anneau-etiquette:focus-visible .etq-long,
+.anneau-etiquette.sans-icone text, .anneau-etiquette.sans-icone .etq-long { visibility: visible; }
+.anneau-etiquette:hover .etq-rond, .anneau-etiquette:focus-visible .etq-rond { stroke: none; fill: none; }
+.anneau-etiquette.sans-icone .etq-rond { display: none; }
+.anneau-etiquette:focus-visible .etq-long { stroke-width: 3; }
 
 .noeud { cursor: pointer; outline: none; transition: opacity .25s; }
 .noeud-fond { fill: var(--surface); stroke: var(--c, var(--encre-douce)); stroke-width: 2; transition: fill .2s, stroke .2s; }
@@ -51,11 +59,6 @@ strong { font-weight: 650; }
 .noeud.choisi .noeud-fond { fill: var(--c); }
 .noeud.choisi .noeud-pastille { fill: #fff; }
 .noeud.choisi .noeud-titre, .noeud.choisi .noeud-sous { fill: #fff; }
-.badge-visite { display: none; }
-.noeud.visite .badge-visite { display: inline; }
-.badge-visite circle { fill: var(--vert); stroke: var(--surface); stroke-width: 2; }
-.badge-plongee circle { fill: var(--ambre); stroke: var(--surface); stroke-width: 2; }
-.badge-visite .ic-svg, .badge-plongee .ic-svg { color: #fff; stroke-width: 2.6; }
 .badge-carte circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
 .badge-carte .ic-svg { color: var(--accent); stroke-width: 2.2; }
 
@@ -87,7 +90,6 @@ strong { font-weight: 650; }
 .centre-fond { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; transition: stroke-width .2s; }
 .noeud-centre:hover .centre-fond, .noeud-centre:focus-visible .centre-fond { stroke-width: 5; }
 .noeud-centre.choisi .centre-fond { stroke: var(--accent-fonce); stroke-width: 5; }
-.noeud-centre.visite .centre-fond { stroke: var(--accent); }
 
 .focus-actif .noeud:not(.choisi):not(.relie):not(.noeud-centre) { opacity: .4; }
 .focus-actif .lien:not(.relie) { opacity: .2; }
@@ -133,8 +135,6 @@ strong { font-weight: 650; }
 
 .pastille { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-style: normal; vertical-align: -4px; flex: none; }
 .pastille .ic { width: 11px; height: 11px; stroke-width: 2.6; vertical-align: 0; }
-.pastille-plongee { background: var(--ambre); }
-.pastille-visite { background: var(--vert); }
 .pastille-carte { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 /* Pastille d'en-tête: ronde, de la taille d'une case */
 .pastille-entete { display: inline-grid; place-items: center; flex: none; width: var(--ctl); height: var(--ctl); border-radius: 50%; background: var(--ambre-clair); color: var(--ambre); }
@@ -309,7 +309,6 @@ pre { background: #1f2633; color: #e8ecf2; padding: 12px 14px; border-radius: 10
 
 /* Marques des défis sur la carte */
 .en-defi .noeud { cursor: crosshair; }
-.en-defi .noeud.visite .badge-visite { display: none; }
 .noeud.defi-choisi .noeud-fond, .noeud-centre.defi-choisi .centre-fond { stroke: var(--ambre); stroke-width: 5; stroke-dasharray: none; }
 .noeud.defi-juste .noeud-fond, .noeud-centre.defi-juste .centre-fond { stroke: var(--vert); stroke-width: 5; stroke-dasharray: none; fill: var(--vert-clair); }
 .noeud.defi-faux-fixe .noeud-fond, .noeud-centre.defi-faux-fixe .centre-fond { stroke: var(--brique); stroke-width: 5; fill: var(--brique-clair); }
