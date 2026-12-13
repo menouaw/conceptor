@@ -90,9 +90,35 @@ const ICONES = {
   parallele: '<path d="M3 6h16M3 12h16M3 18h16"/><path d="M16 3l3 3-3 3M16 9l3 3-3 3M16 15l3 3-3 3"/>',
   alignement: '<rect x="2" y="10" width="20" height="6" rx="1"/><path d="M7 10v6M12 10v6M17 10v6"/><path d="M4 6h14M15.5 3.5L18 6l-2.5 2.5"/>',
   entonnoir: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',
+  /* Apprentissage automatique */
+  apprentissage: '<path d="M4 20L20 4"/><circle cx="6" cy="9" r="1.6"/><circle cx="9.5" cy="5.5" r="1.6"/><circle cx="5" cy="14.5" r="1.6"/><path d="M13.5 17.5l3 3M16.5 17.5l-3 3M17.5 12.5l3 3M20.5 12.5l-3 3"/>',
+  etiquette: '<path d="M3 4v7l9.5 9.5a1.5 1.5 0 0 0 2.1 0l5.9-5.9a1.5 1.5 0 0 0 0-2.1L11 3H4a1 1 0 0 0-1 1z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  reglages: '<path d="M4 6h3M11 6h9M4 12h9M17 12h3M4 18h1M9 18h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/>',
+  jauge: '<path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M12 17l4-5.5"/><circle cx="12" cy="17" r="1.3"/><path d="M5.5 11l1.3.8M12 6.5V8M18.5 11l-1.3.8"/>',
+  examen: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7.5 8.5l1.5 1.5 3-3M7.5 14.5l3 3M10.5 14.5l-3 3M14 9h3M14 16h3"/>',
+  /* Modèle de langage */
+  dialogue: '<path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M7 8.5h10M7 12h5.5"/><path d="M15 11v2"/>',
+  calendrier: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01"/>',
+  'de-a-jouer': '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>',
+  /* Intelligence artificielle (vocabulaire) */
+  poupees: '<circle cx="12" cy="5.5" r="3"/><path d="M9 7.5C5.8 10 5.8 21 8.5 21h7c2.7 0 2.7-11-.5-13.5"/><circle cx="12" cy="13" r="1.6"/><path d="M10.4 14.3c-1.4 1.3-1.4 4.7.1 4.7h3c1.5 0 1.5-3.4.1-4.7"/>',
+  'famille-modeles': '<rect x="9" y="2.5" width="6" height="4.5" rx="1"/><path d="M12 7v3.5M5 10.5h14M5 10.5V14M12 10.5V14M19 10.5V14"/><rect x="3" y="14" width="4" height="4" rx="1"/><rect x="10" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="7.5" rx="1"/>',
+  'tailles-modeles': '<rect x="2" y="16" width="4" height="4" rx="1"/><rect x="8" y="13" width="6" height="7" rx="1.2"/><rect x="16" y="9" width="6" height="11" rx="1.5"/><path d="M2 22h20"/>',
 
   /* Interface */
-  glossaire: '<path d="M2.5 19L7 6l4.5 13M4.3 14.5h5.4"/><circle cx="17" cy="15.5" r="3"/><path d="M20 12v7"/>'
+  glossaire: '<path d="M2.5 19L7 6l4.5 13M4.3 14.5h5.4"/><circle cx="17" cy="15.5" r="3"/><path d="M20 12v7"/>',
+  /* Formations (compétence formator) */
+  trame: '<circle cx="5" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 7v3M5 14v3M10 5h10M10 12h10M10 19h7"/>',
+  formation: '<rect x="4" y="3" width="16" height="11" rx="1.5"/><path d="M12 14v3M8 21l4-4 4 4M8 8h5M8 11h8"/>',
+  'demi-journee': '<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7v3M5.6 11.6l1.8 1.4M18.4 11.6l-1.8 1.4M8 21h8"/>',
+  drapeau: '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
+  rappel: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v4.5H8"/><path d="M12 8v4l3 2"/>',
+  synthese: '<path d="M4 5h16M4 10h16M4 15h8"/><path d="M14 18l2.5 2.5L21 16"/>',
+  evaluation: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 11.5l2 2 4-4M9 17h6"/>',
+  programme: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 8h3M9 12h7M9 16h7"/>',
+  imprimer: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  'plein-ecran': '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  colonne: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>'
 };
 
 const THEMES = [

@@ -31,7 +31,11 @@ export function indexer(racine) {
     CSS: lire(join(moteur, 'socle.css')) + '\n' + lire(join(menu, 'menu.css')),
     COMMUN: proteger(lire(join(moteur, 'commun.js'))),
     DONNEES: proteger(JSON.stringify(fiches)),
-    MENU: proteger(lire(join(menu, 'menu.js')))
+    MENU: proteger(lire(join(menu, 'menu.js'))),
+    // Lien vers l'index des formations (compétence formator), seulement s'il existe
+    LIENS: existsSync(join(racine, 'formations.html'))
+      ? '<a id="lien-formations" class="icone" href="formations.html" data-icone="formation" aria-label="Formations" data-bulle="Formations"></a>'
+      : ''
   };
   const html = lire(join(menu, 'gabarit-menu.html')).replace(/\{\{(\w+)\}\}/g, (m, cle) => (cle in morceaux ? morceaux[cle] : m));
   const sortie = join(racine, 'index.html');

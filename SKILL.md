@@ -1,6 +1,7 @@
 ---
 name: conceptor
-description: Génère une carte interactive en 2D (fichier HTML autonome, hors ligne) pour comprendre un concept visuellement - figure centrale animée, anneaux de contexte découpés en cadrans, panneau d'explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte (désigner un élément, cliquer un enchaînement dans l'ordre, trouver ce qu'une hypothèse met en échec, ranger un élément dans son cadran), trois ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, et définitions des termes techniques au survol. Pose des questions de cadrage (ce qui intéresse l'utilisateur, où il veut appliquer ces connaissances, un exemple fil rouge), affiche l'analyse puis génère sans redemander de validation; indexe les cartes dans une page menu. Utilise cette compétence dès que l'utilisateur veut «comprendre un concept», «une carte du concept», «une page visuelle / interactive» sur une notion, réviser une notion de cours, ou tape /conceptor suivi d'un concept.
+description: Génère une carte interactive en 2D (fichier HTML autonome, hors ligne) pour comprendre un concept visuellement - figure centrale animée, anneaux de contexte découpés en cadrans, panneau d'explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte (désigner un élément, cliquer un enchaînement dans l'ordre, trouver ce qu'une hypothèse met en échec, ranger un élément dans son cadran), trois ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, et définitions des termes techniques au survol. Pose des questions de cadrage (ce qui intéresse l'utilisateur, où il veut appliquer ces connaissances, un exemple fil rouge), affiche l'analyse puis génère sans redemander de validation; accepte des précisions entre crochets ([orienter: …], [+concept: …], [+atelier: …]) qui sautent des questions ou mettent à jour une carte existante; indexe les cartes dans une page menu. Utilise cette compétence dès que l'utilisateur veut «comprendre un concept», «une carte du concept», «une page visuelle / interactive» sur une notion, réviser une notion, ou tape /conceptor suivi d'un concept. Pour préparer une formation à animer (trame sur plusieurs demi-journées), utilise plutôt formator.
+argument-hint: <concept> [précisions]
 ---
 
 # Conceptor: carte interactive d'un concept
@@ -23,7 +24,7 @@ Annonce chaque étape par une ligne courte («Étape 2/6: cadrage») et tiens la
 - Processus: le **cadrage** porte sur la personne (ce qui l'intéresse, où elle appliquera ces connaissances, un fil rouge); une fois répondu, **l'analyse est affichée et la génération suit aussitôt**: ne demande jamais de valider le plan.
 - **Fil rouge**: un exemple concret, choisi au cadrage, suivi de bout en bout (figure centrale, plongée du centre, un défi «enchaîner», un atelier).
 - Animations: flux et transitions toujours; **simulation manipulable** (curseurs, interrupteurs) quand le concept s'y prête.
-- Au clic: panneau à 4 onglets-icônes (comprendre + allégorie, exemple, pièges, question).
+- Au clic: panneau à 4 onglets-icônes (comprendre + allégorie, exemple, pièges, question); un bouton l'ouvre **en pleine page** (texte agrandi et centré, pour le lire de loin ou le projeter), Échap ou le même bouton ramène à la carte.
 - Navigation: exploration libre, **visite guidée**, éléments explorés marqués.
 - Entraînement: des **défis joués sur la carte** (on répond en cliquant les éléments), pas de questionnaire séparé.
 - Mise en pratique: **3 ateliers** (facile: appliquer; intermédiaire: diagnostiquer; difficile: répondre à un besoin réel), tout dans la page, réponses en **texte libre**, indices facultatifs, **correction proposée à la fin** avec points clefs à cocher.
@@ -31,19 +32,21 @@ Annonce chaque étape par une ligne courte («Étape 2/6: cadrage») et tiens la
 - Interface **sobre**: barre d'icônes sans texte (nom en bulle au survol), pas de légende permanente mais une icône **livre** qui explique ce qu'on voit et ce qu'on peut faire; le livre et le glossaire s'ouvrent en **modale centrale large** sur un voile (fermeture par le voile, la croix ou Échap); titres et noms d'anneaux brefs; les explications, elles, peuvent être détaillées.
 - Icônes et couleurs: chaque élément et chaque anneau a une **icône dédiée**, et une icône ne porte qu'un seul sens dans toute l'interface; la couleur suit le **thème du domaine** (1er anneau) et une couleur par anneau.
 - Contrôles alignés: toutes les barres (menu, carte, bandeaux, en-têtes) suivent une **seule grammaire**, définie dans `moteur/socle.css` (case-icône `--ctl`, groupe de hauteur `--ctl-h`, compteur et champ à la même hauteur): dans une barre, tout a la même hauteur et le même centre. Libellés en casse de phrase (jamais de capitales espacées).
-- Menu: chaque tuile montre la **miniature de sa carte** (anneaux et éléments à leur place, pleins une fois explorés); le **niveau n'est pas affiché**, ni sur les tuiles ni en filtre.
+- Menu: **une seule grille**, tous domaines affichés au départ (filtre par domaine possible), de la **plus récente** à la plus ancienne (`date` avec l'heure); chaque tuile montre la **miniature de sa carte** et l'icône de son domaine (anneaux et éléments à leur place, pleins une fois explorés); le **niveau n'est pas affiché**, ni sur les tuiles ni en filtre.
 - Cible d'affichage: **écran d'ordinateur**; pas de travail ni de contrôle propre aux téléphones.
 - Sortie: `<projet>/cartes/<slug>.html`, indexée dans `<projet>/index.html`, régénéré à chaque assemblage.
 - Langue: **français sans anglicisme**. Un terme anglais utile apparaît **une seule fois**, entre parenthèses et en italique: «répartition de charge (*load balancing*)». Noms propres et sigles (HTTP, DNS, Nginx) autorisés.
 - Typographie: **jamais d'espace avant une ponctuation** (`:` `;` `!` `?` `»`) ni après `«`: «Étape 2/6: cadrage», «Que fais-tu?», «permet». Orthographe: **clef** (pas `clé`), **évènement** (pas `événement`). Cela vaut pour tout ce que tu écris: contenu, interface, messages et réponses à l'utilisateur.
 
-## Étape 1/6: recevoir le concept
+## Étape 1/6: recevoir le concept et ses précisions
 
-Si l'utilisateur n'a pas donné de concept, demande-le. Choisis un `slug` (minuscules, tirets, sans accents: `mandataire-inverse`).
+La commande prend la forme `/conceptor <concept> [précision] [précision]…`. Si l'utilisateur n'a pas donné de concept, demande-le. Choisis un `slug` (minuscules, tirets, sans accents: `mandataire-inverse`).
+
+**Lis [reference/precisions.md](reference/precisions.md)** dès qu'un crochet apparaît: chaque précision reconnue répond à une question de cadrage (qu'on ne pose donc pas) ou demande un ajout, un retrait, une orientation; un crochet libre vaut une réponse «Autre». Si `<projet>/sources/<slug>/` existe déjà et que la commande porte des précisions, c'est une **mise à jour**: suis la marche décrite dans ce fichier (pas de cadrage, changements annoncés puis appliqués), puis reprends à l'étape 5/6.
 
 ## Étape 2/6: cadrage
 
-Une fois le concept reçu, et avant toute analyse, interroge l'utilisateur sur **ce qu'il veut en faire**. Pose les questions avec l'**outil de questions à choix** de ton environnement (AskUserQuestion dans Claude Code), jamais en texte libre quand cet outil existe; à défaut, une liste numérotée avec des choix. 4 questions, chacune compréhensible seule (elle nomme le concept), avec des choix **propres au concept** et une description d'une ligne par choix:
+Une fois le concept reçu, et avant toute analyse, interroge l'utilisateur sur **ce qu'il veut en faire**. Ne pose pas une question à laquelle une précision entre crochets a déjà répondu; si toutes ont une réponse, passe directement à l'analyse. Pose les questions avec l'**outil de questions à choix** de ton environnement (AskUserQuestion dans Claude Code), jamais en texte libre quand cet outil existe; à défaut, une liste numérotée avec des choix. 4 questions, chacune compréhensible seule (elle nomme le concept), avec des choix **propres au concept** et une description d'une ligne par choix:
 
 1. **Point de départ** (choix unique): découverte / notions / pratique, décrits avec les mots du concept («je connais le nom des pièces, pas comment elles travaillent ensemble»). Devient `niveau`.
 2. **Ce qui t'intéresse le plus** (choix multiples): 4 aspects du concept, formulés comme des questions qu'on se pose («du bouton au bureau: que se passe-t-il?»). Les aspects retenus deviennent les **plongées** et reçoivent l'importance 1; les autres restent sur la carte, plus discrets.
@@ -55,7 +58,7 @@ Une réponse «Autre» écrite par l'utilisateur **prime sur tes choix**, même 
 ## Étape 3/6: analyse affichée
 
 Écris l'analyse **en clair** dans ta réponse, puis passe **directement** à la génération: l'utilisateur te fait confiance après le cadrage, **ne demande pas de valider le plan** (s'il veut corriger, il t'interrompra). Contenu:
-- **ce que ses réponses deviennent** dans la carte (niveau, intérêts → plongées, contextes → 3e anneau et ateliers, fil rouge → où il apparaît);
+- **ce que ses réponses et ses précisions deviennent** dans la carte (niveau, intérêts et orientation → plongées, contextes → 3e anneau et ateliers, fil rouge → où il apparaît, concepts, ateliers et questions ajoutés);
 - le **concept clef** en deux phrases;
 - la **figure centrale**: le mécanisme lui-même, animé (jamais une décoration), où circule le fil rouge;
 - les **3 anneaux** (noms brefs) et leurs éléments, 12 à 16 au total, chacun avec son icône et son **importance** (1 indispensable, 2 utile, 3 secondaire; répartis-les, une carte où tout vaut 1 ne guide pas la lecture);
@@ -71,7 +74,7 @@ Une réponse «Autre» écrite par l'utilisateur **prime sur tes choix**, même 
 ## Étape 4/6: génération
 
 Crée `<projet>/sources/<slug>/` avec trois fichiers:
-- `meta.json` — fiche d'indexation pour le menu;
+- `meta.json` — fiche d'indexation pour le menu (`date` au format `AAAA-MM-JJTHH:MM`, l'heure actuelle);
 - `contenu.js` — l'objet `CONCEPT` (éléments, liens, visite, défis, glossaire, ateliers);
 - `simulations.js` — la scène centrale et les plongées.
 
@@ -94,6 +97,7 @@ node <compétence>/outils/assembler.mjs <projet>/sources/<slug> <projet>/cartes/
 
 - `verifier.mjs` contrôle sans navigateur: identifiants, liens, réponses des défis, niveaux et corrections des ateliers, clefs des termes `[[…]]`, icônes, plongées présentes dans `simulations.js`, espacement des angles, longueur des titres. **Corrige toutes les erreurs**; traite les avertissements sauf raison précise.
 - `assembler.mjs` refait ce contrôle, écrit la carte, puis régénère `<projet>/index.html`. Menu seul: `node <compétence>/outils/indexer.mjs <projet>`.
+- Une carte s'ouvre aussi **à un endroit précis** par son ancre (c'est ainsi que les trames de formator l'ouvrent): `#element=<id>[&onglet=exemple][&pleine]` (`pleine`: le panneau de l'élément en pleine page), `#plongee=<id>`, `#visite`, `#defis` ou `#defis=<id>,<id>` (seulement les défis qui touchent ces éléments), `#ateliers` ou `#ateliers=<id>`; `&retour=<chemin relatif>` ajoute un bouton de retour vers la trame.
 - Pour voir le résultat de référence: `node <compétence>/outils/assembler.mjs <compétence>/exemples/mandataire-inverse <projet>/cartes/mandataire-inverse.html`.
 
 Si un **navigateur intégré** est disponible (volet du navigateur dans Claude Code), vérifie aussi:
@@ -124,4 +128,5 @@ Les corrections du **moteur** (`<compétence>/moteur/`) profitent à toutes les 
 - `menu/` — gabarit, styles et script de la page menu.
 - `outils/verifier.mjs`, `outils/assembler.mjs`, `outils/indexer.mjs` — contrôle, assemblage d'une carte, page menu (Node 18 ou plus, aucune dépendance).
 - `reference/modele.md` — modèle de contenu, règles pédagogiques, défis, glossaire, ateliers, API des simulations.
+- `reference/precisions.md` — précisions entre crochets et mise à jour d'une carte existante (partagé avec formator).
 - `exemples/` — concepts complets servant de référence.

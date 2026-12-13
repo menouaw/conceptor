@@ -31,7 +31,8 @@ const Conceptor = (() => {
     rayons: [],
     voisines: {},
     interagi: false,
-    echelle: 0
+    echelle: 0,
+    filtreDefis: null
   };
   let svg, monde;
 
@@ -522,7 +523,15 @@ const Conceptor = (() => {
 
   /* ---------- Sélection et panneau ---------- */
   function ouvrirPanneau() { $('#panneau').hidden = false; $('#app').classList.add('panneau-ouvert'); }
-  function fermerPanneau() { $('#panneau').hidden = true; $('#app').classList.remove('panneau-ouvert'); }
+  function fermerPanneau() { pleinePage(false); $('#panneau').hidden = true; $('#app').classList.remove('panneau-ouvert'); }
+  /* Pleine page: le panneau de l'élément occupe tout l'écran, en grand, pour le lire de loin (projection) */
+  function pleinePage(actif = !$('#app').classList.contains('panneau-plein')) {
+    if (actif && $('#panneau').hidden) return;
+    $('#app').classList.toggle('panneau-plein', actif);
+    const b = $('#panneau-pleine');
+    b.setAttribute('aria-pressed', String(actif));
+    poserIcone(b, 'plein-ecran', actif ? 'Revenir à la carte' : 'Pleine page');
+  }
   function selectionner(id, { voler = true, onglet = 'comprendre' } = {}) {
     const n = etat.noeuds.get(id);
     if (!n) return;
@@ -647,7 +656,16 @@ const Conceptor = (() => {
     hypothese: { icone: 'fiole', nom: 'Hypothèse: sélectionne puis valide' },
     classer: { icone: 'secteur', nom: 'Range l’élément dans son cadran' }
   };
-  const listeDefis = () => { const E = etat.concept.entrainement; return Array.isArray(E) ? E : (E?.defis || []); };
+  const tousLesDefis = () => { const E = etat.concept.entrainement; return Array.isArray(E) ? E : (E?.defis || []); };
+  /* Éléments qu'un défi met en jeu (sa réponse, ou l'élément à classer) */
+  const elementsDuDefi = q => [].concat(q.reponse ?? [], q.element ?? []);
+  /* Défis joués: tous, ou ceux qui touchent les éléments demandés par une trame de formation */
+  const listeDefis = () => {
+    const L = tousLesDefis(), F = etat.filtreDefis;
+    if (!F) return L;
+    const choisis = L.filter(q => elementsDuDefi(q).some(id => F.has(id)));
+    return choisis.length ? choisis : L;
+  };
   const attendus = q => [].concat(q.reponse);
   /* Défi «classer»: zone attendue (identifiant du cadran, ou «f:a|b» pour une frontière) */
   function zoneAttendue(q) {
@@ -684,7 +702,8 @@ const Conceptor = (() => {
     e.innerHTML = iconeHTML(nom);
     if (libelle) { e.setAttribute('aria-label', libelle); e.dataset.bulle = libelle; }
   }
-  function demarrerDefis() {
+  function demarrerDefis(filtre = null) {
+    etat.filtreDefis = filtre?.size ? filtre : null;
     if (!listeDefis().length) return;
     quitterVisite(); sortirPlongee(false); deselectionner(); fermerModale(false);
     etat.defi = { i: 0, resultats: [] };
@@ -1044,6 +1063,22 @@ const Conceptor = (() => {
           (statut ? '<span class="ac-statut">' + statut + '</span>' : '') }));
     })));
   }
+  /* Situation en pleine largeur: le récit et les pièces courtes côte à côte,
+     les tableaux larges, journaux et extraits de code sur toute la largeur (jamais tronqués) */
+  function rendreSituation(a) {
+    const pieces = (a.pieces || []).map(p => {
+      const e = rendrePiece(p);
+      const large = p.type === 'code' || p.type === 'journal' || (p.type === 'tableau' && (p.contenu?.[0]?.length || 0) >= 3);
+      if (large) e.classList.add('piece-large');
+      return e;
+    });
+    const courtes = pieces.filter(e => !e.classList.contains('piece-large'));
+    const recit = h('div', { class: 'at-recit' + (courtes.length ? '' : ' at-recit-seul') },
+      ...[].concat(a.situation || []).map(p => h('p', { html: balisage(p) })));
+    return h('section', { class: 'at-situation', 'aria-label': 'Situation' },
+      h('h3', { html: iconeHTML('lieu') + 'Situation' }),
+      h('div', { class: 'at-situation-corps' }, recit, ...pieces));
+  }
   function rendrePiece(p) {
     const icones = { code: 'code', journal: 'presse', message: 'enveloppe', tableau: 'tableau', texte: 'livre' };
     const type = p.type || 'texte';
@@ -1059,6 +1094,7 @@ const Conceptor = (() => {
   }
   function afficherAtelier(id) {
     const a = etat.concept.ateliers.find(x => x.id === id);
+    if (!a) return;
     const N = NIVEAUX_ATELIER[a.niveau] || NIVEAUX_ATELIER[1], st = lireAtelier(id);
     $('#ateliers-titre').innerHTML = iconeHTML(N.icone) + echapper(a.titre);
     $('#ateliers-titre').className = N.classe;
@@ -1067,8 +1103,8 @@ const Conceptor = (() => {
     $('#ateliers-indices').hidden = !a.demandes.some(d => d.indices?.length);
     const blocs = a.demandes.map((d, i) => rendreDemande(a, d, i, st));
     etat.atelier = { id, a, blocs };
-    const corriger = h('button', { type: 'button', class: 'bouton', id: 'atelier-corriger', html: iconeHTML('coche') + 'Correction' });
-    const recommencer = h('button', { type: 'button', class: 'bouton secondaire', id: 'atelier-recommencer', html: iconeHTML('rejouer') + 'Recommencer', hidden: true });
+    const corriger = h('button', { type: 'button', class: 'icone at-action-principale', id: 'atelier-corriger', 'aria-label': 'Voir la correction', 'data-bulle': 'Correction', html: iconeHTML('coche') });
+    const recommencer = h('button', { type: 'button', class: 'icone', id: 'atelier-recommencer', 'aria-label': 'Recommencer l’atelier', 'data-bulle': 'Recommencer', html: iconeHTML('rejouer'), hidden: true });
     corriger.addEventListener('click', montrerCorrection);
     recommencer.addEventListener('click', () => {
       memoireAteliers[id] = { reponses: [], coches: [] };
@@ -1076,10 +1112,7 @@ const Conceptor = (() => {
       afficherAtelier(id);
     });
     $('#ateliers-corps').replaceChildren(h('div', { class: 'atelier' + (etat.indicesAtelier ? '' : ' sans-indices') },
-      h('section', { class: 'at-situation', 'aria-label': 'Situation' },
-        h('h3', { html: iconeHTML('lieu') + 'Situation' }),
-        ...[].concat(a.situation || []).map(p => h('p', { html: balisage(p) })),
-        ...(a.pieces || []).map(rendrePiece)),
+      rendreSituation(a),
       h('section', { class: 'at-demandes', 'aria-label': 'Demandes' },
         h('h3', { html: iconeHTML('crayon') + 'Demandes' }),
         ...blocs.map(b => b.bloc),
@@ -1126,7 +1159,8 @@ const Conceptor = (() => {
   }
   function montrerCorrection() {
     const { a, id, blocs } = etat.atelier, st = lireAtelier(id);
-    blocs.forEach(({ zone, correction, d }, i) => {
+    blocs.forEach(({ bloc, zone, correction, d }, i) => {
+      bloc.classList.add('corrigee');
       zone.readOnly = true;
       const rep = sansAccent(zone.value);
       st.coches[i] ||= [];
@@ -1169,6 +1203,7 @@ const Conceptor = (() => {
   /* ---------- Plongée ---------- */
   async function plonger(id) {
     fermerAteliers();
+    pleinePage(false);
     const n = etat.noeuds.get(id);
     if (!n) return;
     const d = n.donnees;
@@ -1188,8 +1223,16 @@ const Conceptor = (() => {
     const apiPlongee = { ...api, boucle: fn => { const a = boucle(fn, 'plongee'); arrets.push(a); return a; } };
     let sim = {};
     try { sim = fab(hote, apiPlongee) || {}; } catch (e) { console.error(e); hote.textContent = 'La simulation n’a pas pu démarrer.'; }
+    agencerPlongee(hote);
     etat.plongee = { id, sim, arrets };
     $('#plongee-retour').focus();
+  }
+  /* L'explication passe sous le dessin, à côté des commandes: plus de vide sous le dessin */
+  function agencerPlongee(hote) {
+    const sim = hote.querySelector(':scope > .sim'), expl = hote.querySelector(':scope > .sim-explication');
+    if (!sim || !expl || !sim.querySelector(':scope > .sim-commandes')) return;
+    sim.classList.add('sim-agencee');
+    sim.append(expl);
   }
   function sortirPlongee(revenir = true) {
     if (!etat.plongee) return;
@@ -1258,7 +1301,7 @@ const Conceptor = (() => {
   /* ---------- Interface ---------- */
   function installerInterface() {
     $('#btn-visite').addEventListener('click', demarrerVisite);
-    $('#btn-defis').addEventListener('click', demarrerDefis);
+    $('#btn-defis').addEventListener('click', () => demarrerDefis());
     $('#btn-ateliers').addEventListener('click', ouvrirAteliers);
     $('#ateliers-retour').addEventListener('click', retourAteliers);
     $('#ateliers-indices').addEventListener('click', () => {
@@ -1281,6 +1324,7 @@ const Conceptor = (() => {
     $('#btn-pause').addEventListener('click', () => { etat.pauseAmbiance = !etat.pauseAmbiance; majBoutonsPause(); });
     $('#plongee-pause').addEventListener('click', () => { etat.pausePlongee = !etat.pausePlongee; majBoutonsPause(); });
     $('#panneau-fermer').addEventListener('click', () => { quitterVisite(); deselectionner(); });
+    $('#panneau-pleine').addEventListener('click', () => pleinePage());
     $('#btn-plonger').addEventListener('click', () => etat.selection && plonger(etat.selection));
     $('#plongee-retour').addEventListener('click', () => sortirPlongee());
     $('#visite-prec').addEventListener('click', () => { if (etat.visite > 0) { etat.visite--; etapeVisite(); } });
@@ -1306,11 +1350,52 @@ const Conceptor = (() => {
       if (termeActif) cacherDefinition(true);
       else if (etat.modale) fermerModale();
       else if (!$('#ateliers').hidden) fermerAteliers();
+      else if ($('#app').classList.contains('panneau-plein')) pleinePage(false);
       else if (etat.plongee) sortirPlongee();
       else if (etat.defi) quitterDefis();
       else if (etat.visite >= 0) quitterVisite();
       else if (etat.selection) deselectionner();
     });
+  }
+
+  /* ---------- Ouverture à un endroit précis (lien venu d'une trame de formation) ----------
+     #element=<id>[&onglet=comprendre|exemple|pieges|tester][&pleine]   ouvre l'élément (en pleine page)
+     #plongee=<id>                                                lance la plongée de l'élément
+     #visite                                                      lance la visite guidée
+     #defis[=<id>,<id>]                                           lance les défis (ceux qui touchent ces éléments)
+     #ateliers[=<id>]                                             ouvre les ateliers (ou l'un d'eux)
+     &retour=<chemin relatif>                                     ajoute un bouton de retour (vers la trame) */
+  function retourSur(r) {
+    return !!r && !/^\s*[a-z][a-z0-9+.-]*:/i.test(r) && !/^\s*\/\//.test(r) && !/[<>"'\s]/.test(r);
+  }
+  function suivreAncre() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    const retour = p.get('retour'), lien = $('#lien-retour');
+    if (lien && retourSur(retour)) {
+      // Le retour donné par la trame reste valable tant que la page est ouverte
+      for (const l of [lien, $('#panneau-retour')]) { l.hidden = false; l.setAttribute('href', retour); }
+    }
+    const ids = v => new Set(String(v || '').split(',').map(x => x.trim()).filter(Boolean));
+    const cible = ['element', 'plongee', 'visite', 'defis', 'ateliers'].find(k => p.has(k));
+    if (!cible) return;
+    etat.interagi = true;
+    fermerModale(false); fermerAteliers(); quitterDefis(); quitterVisite(); sortirPlongee(false);
+    if (cible === 'element') {
+      const id = p.get('element');
+      if (etat.noeuds.has(id)) {
+        selectionner(id, { onglet: p.get('onglet') || 'comprendre', voler: !p.has('pleine') });
+        if (p.has('pleine')) pleinePage(true);
+      }
+    } else if (cible === 'plongee') {
+      const id = p.get('plongee');
+      if (etat.noeuds.has(id)) { selectionner(id, { voler: false }); prochaineImage(() => plonger(id)); }
+    } else if (cible === 'visite') demarrerVisite();
+    else if (cible === 'defis') demarrerDefis(ids(p.get('defis')));
+    else if (cible === 'ateliers') {
+      ouvrirAteliers();
+      const id = p.get('ateliers');
+      if (id) afficherAtelier(id);
+    }
   }
 
   /* ---------- Démarrage ---------- */
@@ -1362,6 +1447,8 @@ const Conceptor = (() => {
     for (const t of ['pointerdown', 'wheel', 'keydown']) document.addEventListener(t, () => { etat.interagi = true; }, { once: true, passive: true, capture: true });
     new ResizeObserver(() => { if (etat.interagi) appliquerCamera(); else { vueDepart(0); appliquerCamera(); } }).observe(svg);
     prochaineImage(tic);
+    prochaineImage(suivreAncre);
+    window.addEventListener('hashchange', suivreAncre);
   }
 
   const api = {

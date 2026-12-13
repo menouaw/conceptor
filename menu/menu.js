@@ -1,5 +1,6 @@
 'use strict';
-/* Page menu Conceptor: catalogue des cartes, regroupé par domaine, avec recherche, filtres et progression. */
+/* Page menu Conceptor: catalogue des cartes en une seule grille (de la plus récente à la plus ancienne par défaut),
+   avec recherche, filtre par domaine et progression. */
 (() => {
   const $ = s => document.querySelector(s);
   const echapper = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -93,40 +94,23 @@
       <svg x="-11" y="-11" width="22" height="22" viewBox="0 0 24 24" class="mo-icone">${icone}</svg>
     </svg>`;
   }
-  const STATS = [
-    ['elements', 'anneaux', 'éléments', ''], ['plongees', 'plongee', 'plongées', 'u-plongees'],
-    ['defis', 'cible', 'défis', 'u-defis'], ['ateliers', 'atelier', 'ateliers', 'u-ateliers'], ['etapes_visite', 'boussole', 'étapes de visite', 'u-visite']
-  ];
   function carteHTML(f) {
-    const t = f.theme, s = f.stats || {};
-    const { vus, total, defis } = f.prog;
-    const complete = total && vus >= total;
-    const stats = STATS.filter(([cle]) => s[cle]).map(([cle, ic, nom, u]) =>
-      `<li class="${u}" data-bulle="${s[cle]} ${nom}">${iconeHTML(ic)}<b>${s[cle]}</b><span class="visuellement-cache"> ${nom}</span></li>`).join('');
-    const scores = [
-      `<span class="cc-vus${complete ? ' complete' : ''}" data-bulle="Éléments explorés">${iconeHTML('coche')}${vus}/${total}</span>`,
-      defis ? `<span class="u-defis" data-bulle="Meilleur score aux défis">${iconeHTML('trophee')}${defis.meilleur}/${defis.total}</span>` : '',
-      f.prog.ateliersFinis ? `<span class="u-ateliers" data-bulle="Ateliers terminés">${iconeHTML('atelier')}${f.prog.ateliersFinis}/${s.ateliers}</span>` : ''
-    ].join('');
+    const t = f.theme;
     return `
       <a class="carte-concept" href="${echapper(f.fichier)}" style="--t:${t.couleur};--t-fonce:${t.fonce};--t-clair:${t.clair}">
-        <div class="cc-orbite">${orbiteSVG(f)}</div>
+        <div class="cc-orbite">${orbiteSVG(f)}<span class="cc-domaine" data-bulle="${echapper(t.nom)}">${iconeHTML(t.icone)}<span class="visuellement-cache">${echapper(t.nom)}</span></span></div>
         <div class="cc-corps">
           <h3>${echapper(f.titre)}</h3>
           ${f.terme_anglais ? `<p class="cc-anglais">(<em>${echapper(f.terme_anglais)}</em>)</p>` : ''}
           ${f.contexte ? `<p class="cc-contexte">${iconeHTML('lieu')}${echapper(f.contexte)}</p>` : ''}
           <p class="cc-resume">${echapper(f.resume)}</p>
         </div>
-        <div class="cc-pied">
-          ${stats ? `<ul class="cc-stats">${stats}</ul>` : ''}
-          <div class="cc-scores">${scores}</div>
-        </div>
       </a>`;
   }
   const carteAjout = () => `
     <div class="carte-ajout">
       <span class="ca-icone">${iconeHTML('plus')}</span>
-      <p><code>/conceptor &lt;concept&gt;</code></p>
+      <p><code>/conceptor &lt;concept&gt; [précisions]</code></p>
     </div>`;
 
   function rafraichir() {
@@ -136,7 +120,7 @@
       (!etat.domaine || f.theme.cle === etat.domaine) &&
       (!q || sansAccent([f.titre, f.terme_anglais, f.resume, f.domaine, f.contexte, ...(f.mots_cles || [])].join(' ')).includes(q)))
       .sort({
-        recent: (a, b) => String(b.date).localeCompare(String(a.date)),
+        recent: (a, b) => String(b.date).localeCompare(String(a.date)) || a.titre.localeCompare(b.titre, 'fr'),
         alpha: (a, b) => a.titre.localeCompare(b.titre, 'fr'),
         progression: (a, b) => (a.prog.vus / (a.prog.total || 1)) - (b.prog.vus / (b.prog.total || 1))
       }[etat.tri]);
@@ -145,12 +129,8 @@
       cat.innerHTML = `<div class="vide">${iconeHTML(fiches.length ? 'recherche' : 'anneaux')}<p>${fiches.length ? 'Aucune carte trouvée.' : 'Aucune carte pour l’instant.'}</p></div><div class="grille">${carteAjout()}</div>`;
       return;
     }
-    const groupes = THEMES.map(t => ({ t, cartes: liste.filter(f => f.theme.cle === t.cle) })).filter(g => g.cartes.length);
-    cat.innerHTML = groupes.map((g, i) => `
-      <section class="domaine" style="--t:${g.t.couleur};--t-clair:${g.t.clair}" aria-labelledby="dom-${g.t.cle}">
-        <h2 id="dom-${g.t.cle}"><span class="dom-icone">${iconeHTML(g.t.icone)}</span>${echapper(g.t.nom)}<small>${g.cartes.length}</small></h2>
-        <div class="grille">${g.cartes.map(carteHTML).join('')}${i === groupes.length - 1 ? carteAjout() : ''}</div>
-      </section>`).join('');
+    // Une seule grille, tous domaines confondus: le domaine se lit à la couleur et à l'icône de chaque tuile
+    cat.innerHTML = `<div class="grille">${liste.map(carteHTML).join('')}${carteAjout()}</div>`;
   }
 
   // Aide «Lire une carte»

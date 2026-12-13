@@ -34,7 +34,7 @@
   "niveau": "découverte",
   "contexte": "Hébergement web classique",
   "fil_rouge": "facultatif: l'exemple suivi de bout en bout",
-  "date": "AAAA-MM-JJ",
+  "date": "AAAA-MM-JJTHH:MM",
   "resume": "Une ou deux phrases, affichées sur la fiche du menu.",
   "mots_cles": ["…"]
 }
@@ -43,6 +43,7 @@ Champs obligatoires (l'assembleur refuse sinon): `slug`, `titre`, `domaine`, `ni
 
 - `niveau`: `découverte`, `notions` ou `pratique`; il oriente la rédaction (cadrage) mais **n'est affiché nulle part**.
 - `domaine`: texte libre; le **thème de couleur** est déduit de mots du domaine (réseau, web, intelligence, donnée, math, système, sécurité, logiciel…). Pour forcer un thème: `"theme": "reseau" | "ia" | "donnees" | "maths" | "systemes" | "securite" | "logiciel" | "autre"`. Un domaine nouveau et récurrent mérite son propre thème dans `THEMES` (`moteur/commun.js`).
+- `date`: date **et heure** de création, à la minute (`2026-12-13T15:05`): le menu affiche les cartes de la plus récente à la plus ancienne. Lors d'une mise à jour, garde la date d'origine.
 - `icone`: icône de la fiche dans le menu (par défaut celle du centre).
 - `contexte` et `fil_rouge` gardent la trace du cadrage (ce que l'utilisateur veut en faire); ils ne sont pas affichés.
 - Les statistiques (éléments, plongées, défis, ateliers, étapes) sont calculées par l'assembleur: ne les écris pas.
@@ -107,7 +108,7 @@ const CONCEPT = {
 Chaque élément reçoit une icône **qui évoque son rôle** (pas une décoration): `aiguillage` pour le routage, `balance` pour la répartition, `cadenas` pour le chiffrement… Liste à jour: clefs de `ICONES` dans `moteur/commun.js` (l'assembleur avertit si une clef n'existe pas).
 Si aucune ne convient, **ajoute-la** dans `ICONES`: pictogramme au trait, grille 24 × 24, uniquement des `path`, `circle`, `rect`, `ellipse` sans remplissage (le trait suit `currentColor`). Réassemble alors toutes les cartes.
 Évite qu'une même icône serve à deux éléments d'une même carte (sauf `alerte` pour les limites).
-Réservées à l'interface (ne pas les donner à un élément): `livre` (aide), `boussole` (visite), `cible` (défis), `secteur` (cadrans, défi «classer»), `atelier` (ateliers), `anneaux` (vue d'ensemble), `carte` (toutes les cartes), `centre` (figure centrale), `tableau` (pièce d'atelier), `rejouer`, `oeil`, `presse`, `question` (onglets). Une icône garde **un seul sens** dans toute l'interface: n'en réutilise pas une pour autre chose.
+Réservées à l'interface (ne pas les donner à un élément): `livre` (aide), `boussole` (visite), `cible` (défis), `secteur` (cadrans, défi «classer»), `atelier` (ateliers), `anneaux` (vue d'ensemble), `carte` (toutes les cartes), `centre` (figure centrale), `tableau` (pièce d'atelier), `rejouer`, `oeil`, `presse`, `question` (onglets), et celles des formations: `trame`, `formation`, `demi-journee`, `drapeau`, `rappel`, `synthese`, `evaluation`, `programme`, `imprimer`, `plein-ecran`, `colonne`. Une icône garde **un seul sens** dans toute l'interface: n'en réutilise pas une pour autre chose.
 
 ### Cadrans (découpage de la carte)
 
@@ -190,7 +191,7 @@ Trois **cas concrets** par concept, un par niveau, joués entièrement dans la p
 Adapte la nature au concept: pour une notion théorique (mathématiques, droit…), le niveau 1 applique une définition à un cas, le 2 analyse un cas ambigu, le 3 traite une demande réelle (un client, un élève, un juge…).
 
 - `titre`: **bref** (24 caractères au plus, 1 à 3 mots: «Premier site», «Besoin client»); `accroche`: une phrase.
-- `situation` et `pieces`: **détaillées**, réalistes, chiffrées; les pièces portent les données à exploiter (un journal d'erreurs, un tableau de machines, le message du client). Tableau: première ligne = en-têtes.
+- `situation` et `pieces`: **détaillées**, réalistes, chiffrées; les pièces portent les données à exploiter (un journal d'erreurs, un tableau de machines, le message du client). Tableau: première ligne = en-têtes. Mise en page automatique: la situation occupe toute la largeur; le récit et les pièces courtes (message, texte, tableau de deux colonnes) se partagent la ligne, les journaux, codes et tableaux de trois colonnes ou plus prennent toute la largeur. Les retours à la ligne d'un message sont gardés. Une fois corrigée, chaque demande montre la réponse et la correction côte à côte.
 - `demandes`: progressives au sein de l'atelier (comprendre → agir → justifier). `format: "code"` donne une zone en police à chasse fixe.
 - `indices`: 2 ou 3, du plus vague au plus précis, sans donner la réponse.
 - `correction`: une **proposition détaillée** qui explique le pourquoi; `code`: la configuration attendue, s'il y en a une. Signale les variantes acceptables et les pièges (`__souligné__`).
@@ -246,7 +247,7 @@ Un **exemple concret, petit et chiffré**, choisi au cadrage (la réponse libre 
 | `api.adoucir(p)` | courbe d'accélération |
 | `api.mouvementReduit` | préférence «réduire les animations» du système |
 
-Classes CSS prêtes à l'emploi: `.sim`, `.sim-svg`, `.sim-commandes` (avec `h3`, `label`, `.rangee`, `.bouton`, `.bouton.secondaire`), `.sim-stats`, `.sim-journal` (`li.ok`, `li.alerte`), `.sim-explication`, `.sim-compteur` (le «Étape 2 / 8» d'une plongée pas à pas; __pas `.allegorie-titre`__, réservée au panneau et positionnée en absolu), `.flash`; en SVG: `.machine` (+ `.machine-principale` pour l'élément central, `.surligne`, `.en-panne`, `.petit`), `.zone` (+ `.zone-accent`, `.zone-ambre`), `.zone-etiquette`, `.fil`, `.paquet` (+ `.paquet-reponse`, `.paquet-erreur`, `.paquet-cache`, `.paquet-sonde`), `.paquet-etiquette`, `.bulle`. Couleurs: `var(--accent)`, `var(--ambre)`, `var(--brique)`, `var(--vert)`, `var(--secteur-1)` à `var(--secteur-4)` pour distinguer plusieurs séries. `--accent` **suit le thème** du domaine (bleu canard pour le réseau, ardoise pour les systèmes…): dans les légendes, nomme les couleurs fixes (ambre, rouge, vert) mais pas l'accent («points pleins: données»). Les anciens noms `.machine-mandataire`, `.zone-privee`, `.zone-client` restent acceptés.
+Agencement: quand la plongée suit le modèle `.sim` (dessin puis `.sim-commandes`) suivi de `.sim-explication`, le moteur place l'explication **sous le dessin**, à côté des commandes, et la répartit en colonnes de lecture; le dessin peut aussi être un bloc HTML de classe `.sim-svg` (un tableau, par exemple). Classes CSS prêtes à l'emploi: `.sim`, `.sim-svg`, `.sim-commandes` (avec `h3`, `label`, `.rangee`, `.bouton`, `.bouton.secondaire`), `.sim-stats`, `.sim-journal` (`li.ok`, `li.alerte`), `.sim-explication`, `.sim-compteur` (le «Étape 2 / 8» d'une plongée pas à pas; __pas `.allegorie-titre`__, réservée au panneau et positionnée en absolu), `.flash`; en SVG: `.machine` (+ `.machine-principale` pour l'élément central, `.surligne`, `.en-panne`, `.petit`; ses textes sont centrés, sauf si on leur donne un attribut `text-anchor`, par exemple `'text-anchor': 'start'` pour un libellé aligné à gauche dans un cadre), `.zone` (+ `.zone-accent`, `.zone-ambre`), `.zone-etiquette`, `.fil`, `.paquet` (+ `.paquet-reponse`, `.paquet-erreur`, `.paquet-cache`, `.paquet-sonde`), `.paquet-etiquette`, `.bulle`. Couleurs: `var(--accent)`, `var(--ambre)`, `var(--brique)`, `var(--vert)`, `var(--secteur-1)` à `var(--secteur-4)` pour distinguer plusieurs séries. `--accent` **suit le thème** du domaine (bleu canard pour le réseau, ardoise pour les systèmes…): dans les légendes, nomme les couleurs fixes (ambre, rouge, vert) mais pas l'accent («points pleins: données»). Les anciens noms `.machine-mandataire`, `.zone-privee`, `.zone-client` restent acceptés.
 
 Les petits outils `machine`, `ecran`, `zone`, `bulle`, `cadre`, `journal`, `statistiques` de `exemples/mandataire-inverse/simulations.js` peuvent être recopiés tels quels; `exemples/ordinateur/simulations.js` ajoute `minuteries()` (attentes en temps simulé, qui suivent la pause), `nombre()` et `duree()` (nombres et durées à la française: «1,6 µs», «32 ms»).
 

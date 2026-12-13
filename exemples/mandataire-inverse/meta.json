@@ -6,7 +6,7 @@
   "icone": "porte",
   "niveau": "découverte",
   "contexte": "Hébergement web classique",
-  "date": "2026-12-12",
+  "date": "2026-12-12T21:00",
   "resume": "Un serveur placé devant les serveurs internes: il reçoit toutes les requêtes, choisit qui doit répondre, transmet et renvoie la réponse. Routage, répartition de charge, cache.",
   "mots_cles": ["mandataire direct", "routage", "répartition de charge", "cache", "terminaison TLS", "Nginx"]
 }

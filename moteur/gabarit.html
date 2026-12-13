@@ -29,6 +29,7 @@
 
     <nav id="barre" class="rangee-barre" aria-label="Commandes de la carte">
       <div class="groupe">
+        <a id="lien-retour" class="icone u-trame" href="#" hidden data-icone="trame" aria-label="Retour à la trame" data-bulle="Retour à la trame"></a>
         <a id="lien-menu" class="icone" href="../index.html" data-icone="carte" aria-label="Toutes les cartes" data-bulle="Toutes les cartes"></a>
       </div>
       <div class="groupe" role="group" aria-label="Apprendre">
@@ -152,6 +153,8 @@
       <p id="panneau-surtitre"></p>
       <h2 id="panneau-titre"></h2>
       <p id="panneau-anglais"></p>
+      <a id="panneau-retour" class="icone u-trame" href="#" hidden data-icone="trame" aria-label="Retour à la trame" data-bulle="Retour à la trame"></a>
+      <button type="button" id="panneau-pleine" class="icone" data-icone="plein-ecran" aria-label="Pleine page" data-bulle="Pleine page" aria-pressed="false"></button>
       <button type="button" id="panneau-fermer" class="icone" data-icone="fermer" aria-label="Fermer le panneau"></button>
     </header>
     <div role="tablist" aria-label="Contenu de l'élément" id="onglets">
@@ -167,8 +170,8 @@
       <div role="tabpanel" id="onglet-tester" aria-labelledby="tab-tester" tabindex="0" hidden></div>
     </div>
     <footer>
-      <button type="button" id="btn-plonger" class="bouton plonger" data-icone="plongee">Plonger</button>
-      <a id="lien-voisine" class="bouton secondaire voisine" data-icone="carte" hidden>Ouvrir sa carte</a>
+      <button type="button" id="btn-plonger" class="icone plonger" data-icone="plongee" aria-label="Plonger dans la simulation" data-bulle="Plonger"></button>
+      <a id="lien-voisine" class="icone voisine" data-icone="carte" aria-label="Ouvrir sa carte" data-bulle="Ouvrir sa carte" hidden></a>
     </footer>
   </aside>
 </div>
@@ -179,7 +182,7 @@
 <script>
 {{MOTEUR}}
 </script>
-<script>
+<script id="concept-contenu">
 {{CONTENU}}
 </script>
 <script>

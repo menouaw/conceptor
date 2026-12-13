@@ -24,6 +24,7 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
   const E = (m) => erreurs.push(m), A = (m) => avert.push(m);
   if (!C || typeof C !== 'object') { E('CONCEPT absent'); return { erreurs, avertissements: avert }; }
   if (meta && C.slug !== meta.slug) E(`slug différent entre contenu.js («${C.slug}») et meta.json («${meta.slug}»)`);
+  if (meta?.date && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(meta.date)) A(`meta.json: date «${meta.date}», attendue au format AAAA-MM-JJTHH:MM (le menu trie de la plus récente à la plus ancienne)`);
   const anneaux = C.anneaux || [];
   if (anneaux.length !== 3) A(`${anneaux.length} anneau(x): 3 sont prévus (rôles, prérequis, contexte)`);
   const elements = [C.centre, ...(C.noeuds || [])].filter(Boolean);

@@ -47,17 +47,17 @@ h1 { margin: 0; font-size: clamp(32px, 4vw, 42px); line-height: 1; }
 
 /* ----- Catalogue ----- */
 #catalogue { padding: 8px var(--marge-page) 64px; }
-.domaine { margin-top: 26px; }
-.domaine h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 23px; color: var(--t); }
-.domaine h2 small { font-size: 16px; font-weight: 600; color: var(--encre-douce); font-variant-numeric: tabular-nums; }
-.dom-icone { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--t-clair); color: var(--t); }
-.dom-icone .ic { width: 21px; height: 21px; vertical-align: 0; }
+.grille { margin-top: 22px; }
 .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
 
 /* Tuile d'une carte: la miniature de la carte en tête */
 .carte-concept { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--surface);
   border: 1px solid var(--trait); border-radius: var(--rayon); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
 .carte-concept:hover, .carte-concept:focus-visible { border-color: var(--t); box-shadow: 0 0 0 1px var(--t); }
+.cc-orbite { position: relative; }
+.cc-domaine { position: absolute; top: 10px; left: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--surface); color: var(--t); box-shadow: 0 0 0 1.5px var(--t); }
+.cc-domaine .ic { width: 18px; height: 18px; vertical-align: 0; }
 .cc-orbite { background: color-mix(in srgb, var(--t-clair) 55%, var(--surface)); border-bottom: 1px solid color-mix(in srgb, var(--t) 18%, var(--trait)); }
 .mini-orbite { display: block; width: 100%; height: 196px; padding: 8px 0; }
 .mo-anneau { fill: none; stroke-width: 1.3; }
@@ -81,21 +81,11 @@ h1 { margin: 0; font-size: clamp(32px, 4vw, 42px); line-height: 1; }
 .mo-centre { fill: var(--t); }
 .mo-icone { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.cc-corps { flex: 1; padding: 14px 18px 0; }
+.cc-corps { flex: 1; padding: 14px 18px 20px; }
 .cc-corps h3 { margin: 0; font-size: 24px; line-height: 1.15; }
 .cc-anglais { margin: 2px 0 0; color: var(--encre-douce); font-size: 14.5px; }
 .cc-contexte { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 14px; color: var(--t-fonce); }
 .cc-resume { margin: 10px 0 0; font-size: 15px; color: #39424f; }
-.cc-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 16px; padding: 12px 18px 14px; border-top: 1px solid var(--trait);
-  font-family: var(--f-titre); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.cc-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
-.cc-stats li, .cc-scores > span { display: inline-flex; align-items: center; gap: 5px; }
-.cc-stats li:not([class]) { color: var(--t); }
-.cc-stats b { font-weight: 600; color: var(--encre); }
-.cc-stats .ic, .cc-scores .ic { width: 17px; height: 17px; }
-.cc-scores { display: flex; gap: 12px; }
-.cc-vus { color: var(--encre-douce); }
-.cc-vus.complete { color: var(--vert); }
 
 /* Emplacement de la prochaine carte */
 .carte-ajout { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 300px; padding: 22px; text-align: center;

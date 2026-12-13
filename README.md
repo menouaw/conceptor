@@ -13,6 +13,14 @@ On tape `/conceptor` suivi d'un concept (ou «aide-moi à comprendre …»). Cla
 
 Les pages fonctionnent hors ligne, d'un double-clic, dans n'importe quel navigateur récent.
 
+### Précisions entre crochets
+
+La commande accepte des précisions: `/conceptor mandataire inverse [orienter: sécurité] [+concept: terminaison TLS] [+atelier: migrer vers HTTPS]`. Chaque précision reconnue évite une question de cadrage ou ajoute, retire, oriente; sur une carte existante, elle déclenche une **mise à jour** au lieu d'une nouvelle carte. Liste complète: `reference/precisions.md`.
+
+### Ouvrir une carte à un endroit précis
+
+Une ancre ouvre la carte directement sur un élément (`#element=cache&onglet=pieges`, et `&pleine` pour son panneau en pleine page), une plongée (`#plongee=cache`), la visite (`#visite`), des défis (`#defis=cache,processeur`) ou un atelier (`#ateliers=machine-lente`); `&retour=<chemin>` ajoute un bouton de retour. C'est ainsi que la compétence sœur **formator** (trames de formation) ouvre les cartes.
+
 ## Installation
 
 ### Se faire aider par Claude
@@ -60,6 +68,7 @@ Prérequis: Node 18 ou plus récent, sans aucune dépendance à installer.
 conceptor/
   SKILL.md                  déroulé en 6 étapes, choix déjà tranchés
   reference/modele.md       modèle de contenu, règles pédagogiques, défis, ateliers, simulations
+  reference/precisions.md   précisions entre crochets, mise à jour d'une carte
   exemples/mandataire-inverse/   exemple complet: notion de réseau, niveau découverte
   exemples/ordinateur/           exemple complet: composants physiques, niveau notions, fil rouge [10, 2, 1] @ [5, 5, 5]
   moteur/                   moteur commun des cartes, icônes et thèmes

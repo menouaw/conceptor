@@ -6,7 +6,7 @@
   "niveau": "notions",
   "contexte": "Choisir un ordinateur, comprendre le logiciel",
   "fil_rouge": "[10, 2, 1] @ [5, 5, 5] = 65, calculé par le processeur puis par la carte graphique",
-  "date": "2026-12-13",
+  "date": "2026-12-13T10:20",
   "resume": "Comment les pièces travaillent ensemble: le processeur calcule, la mémoire garde sur plusieurs étages, la carte mère fait circuler. Du bouton au bureau, et un produit scalaire suivi du disque à l'unité de calcul.",
   "mots_cles": ["processeur", "mémoire vive", "cache", "stockage", "SSD", "carte graphique", "démarrage", "UEFI", "système d'exploitation", "produit scalaire"]
 }
