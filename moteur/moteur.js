@@ -408,7 +408,8 @@ const Conceptor = (() => {
       const haut = n.sous ? 62 : 48;
       const pastille = n.icone ? haut - 16 : 0;
       const larg = lt + 46 + (n.icone ? pastille + 10 : 0);
-      const xTexte = -larg / 2 + 23 + (n.icone ? pastille + 10 : 0);
+      // Texte centré dans la place laissée à droite de l'icône
+      const xTexte = (n.icone ? pastille + 10 : 0) / 2;
       t1.setAttribute('x', xTexte);
       if (t2) t2.setAttribute('x', xTexte);
       fond.setAttribute('x', -larg / 2); fond.setAttribute('y', -haut / 2);

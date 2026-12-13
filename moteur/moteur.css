@@ -48,8 +48,8 @@ strong { font-weight: 650; }
 .noeud.anneau-3 .noeud-fond { stroke-dasharray: 6 3; }
 .noeud-pastille { fill: var(--c-clair); transition: fill .2s; }
 .noeud .ic-svg { color: var(--c); }
-.noeud-titre { font-family: var(--f-titre); font-size: 20px; font-weight: 600; fill: var(--encre); text-anchor: start; }
-.noeud-sous { font-size: 14.5px; fill: var(--encre-douce); text-anchor: start; font-style: italic; }
+.noeud-titre { font-family: var(--f-titre); font-size: 20px; font-weight: 600; fill: var(--encre); text-anchor: middle; }
+.noeud-sous { font-size: 14.5px; fill: var(--encre-douce); text-anchor: middle; font-style: italic; }
 #carte .machine text { font-size: 15px; }
 #carte .machine .petit { font-size: 12.5px; }
 #carte .zone-etiquette { font-size: 14px; }
