@@ -1187,9 +1187,6 @@ const Conceptor = (() => {
   }
   function majProgression() {
     for (const [id, n] of etat.noeuds) n.g.classList.toggle('visite', etat.visites.has(id));
-    const total = etat.noeuds.size;
-    const vus = [...etat.visites].filter(id => etat.noeuds.has(id)).length;
-    $('#progression-texte').textContent = `${vus} / ${total}`;
   }
 
   /* ---------- Pause ---------- */

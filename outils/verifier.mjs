@@ -56,7 +56,8 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
       else if (![1, 2, 3].includes(e.importance)) E(`${ou}: importance ${JSON.stringify(e.importance)} invalide, attendu 1, 2 ou 3`);
     }
     if (e.plongee && simulations && !sim(e.plongee)) E(`${ou}: plongée «${e.plongee}» introuvable dans simulations.js`);
-    if (e.anglais && [].concat(e.definition || []).join(' ').toLowerCase().includes(e.anglais.toLowerCase())) A(`${ou}: le terme anglais est répété dans la définition`);
+    // mot entier: «RAM» ne doit pas être repéré dans «programme»
+    if (e.anglais && new RegExp(`(^|[^\\p{L}\\p{N}])${e.anglais.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'u').test([].concat(e.definition || []).join(' ').toLowerCase())) A(`${ou}: le terme anglais est répété dans la définition`);
     if (e.qcm) {
       const q = e.qcm;
       if (!Array.isArray(q.choix) || q.choix.length !== 3) A(`${ou}: la question doit proposer 3 choix`);
@@ -65,6 +66,7 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
       if (!q.explication) A(`${ou}: question sans explication`);
     }
   }
+  if (!simulations && (C.centre?.scene || (C.noeuds || []).some(n => n.plongee))) E('simulations.js absent ou vide: la scène centrale et les plongées ne peuvent pas être vérifiées');
   if (C.centre?.scene && simulations && !sim(C.centre.scene)) E(`scène «${C.centre.scene}» introuvable dans simulations.js`);
 
   // Placement: cadrans (angles calculés) ou angles écrits à la main
@@ -196,6 +198,7 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
       if (!d.correction && !d.code) E(`${q}: pas de proposition de correction`);
       if (!d.criteres?.length) A(`${q}: pas de points clefs pour l’auto-évaluation`);
       for (const c of d.criteres || []) if (!c.cles?.length) A(`${q}: point clef sans mots-clefs de repérage («${c.texte}»)`);
+      for (const c of d.criteres || []) for (const k of c.cles || []) if (String(k).trim().length <= 3 && !/\d/.test(k) && /[aeiouy]/i.test(k)) A(`${q}: mot-clef «${k}» trop court, il sera repéré dans d’autres mots (ex.: «ram» dans «programme»)`);
       if (d.format && !['texte', 'code'].includes(d.format)) E(`${q}: format inconnu «${d.format}»`);
     });
   });

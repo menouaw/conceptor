@@ -74,7 +74,22 @@ const ICONES = {
   immeuble: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01M10 21v-3h4v3"/>',
   croissance: '<path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-7"/><path d="M15 7h5v5"/>',
   outil: '<path d="M15 4a5 5 0 0 0-4.6 6.9L4 17.3V20h2.7l6.4-6.4A5 5 0 0 0 20 9l-3 1-2-2 1-3z"/>',
-  utilisateurs: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>'
+  utilisateurs: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  /* Matériel informatique */
+  boitier: '<rect x="2" y="4" width="13" height="10" rx="1.5"/><path d="M6 19h5M8.5 14v5"/><rect x="17" y="3" width="5" height="18" rx="1"/><path d="M19.5 6.5h.01M18.5 10h2"/>',
+  processeur: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M12 8v8M8 12h8"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  barrette: '<rect x="2" y="7" width="20" height="9" rx="1"/><rect x="4.5" y="9.5" width="3.5" height="4"/><rect x="10.25" y="9.5" width="3.5" height="4"/><rect x="16" y="9.5" width="3.5" height="4"/><path d="M4 16v2.5M7 16v2.5M10 16v2.5M14 16v2.5M17 16v2.5M20 16v2.5"/>',
+  disque: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="11" r="4.5"/><circle cx="12" cy="11" r="1"/><path d="M14.5 17h3.5"/>',
+  'carte-graphique': '<rect x="3" y="6" width="19" height="11" rx="1.5"/><circle cx="8.5" cy="11.5" r="3"/><circle cx="16.5" cy="11.5" r="3"/><path d="M3 4v16M6 17v3h8v-3"/>',
+  circuit: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6.5" y="6.5" width="5" height="5"/><path d="M11.5 9h5.5v5M9 11.5V17h4"/><circle cx="17" cy="16" r="1.5"/><circle cx="14.5" cy="17" r="1"/>',
+  interrupteur: '<path d="M12 3v8"/><path d="M7 6.5a7 7 0 1 0 10 0"/>',
+  instruction: '<path d="M3 9l3 3-3 3"/><path d="M9 6h12M9 12h12M9 18h8"/>',
+  signal: '<path d="M2 16h4V8h5v8h5V8h4v8h2"/>',
+  binaire: '<rect x="3" y="5" width="7" height="14" rx="3.5"/><path d="M15 7.5l3.5-2.5v14M15 19h7"/>',
+  systeme: '<rect x="3" y="3" width="18" height="15" rx="2"/><path d="M3 7.5h18M6 5.3h.01M8.5 5.3h.01M8 21h8"/><rect x="7" y="10.5" width="6" height="4.5"/><path d="M15.5 10.5h2.5M15.5 13.5h2.5"/>',
+  parallele: '<path d="M3 6h16M3 12h16M3 18h16"/><path d="M16 3l3 3-3 3M16 9l3 3-3 3M16 15l3 3-3 3"/>',
+  alignement: '<rect x="2" y="10" width="20" height="6" rx="1"/><path d="M7 10v6M12 10v6M17 10v6"/><path d="M4 6h14M15.5 3.5L18 6l-2.5 2.5"/>',
+  entonnoir: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>'
 };
 
 const THEMES = [
@@ -82,7 +97,7 @@ const THEMES = [
   { cle: 'ia', nom: 'Intelligence artificielle', motifs: ['intelligence', 'ia', 'apprentissage', 'neurone'], couleur: '#7b4fb0', fonce: '#58357f', clair: '#ece3f6', icone: 'neurones' },
   { cle: 'donnees', nom: 'Données', motifs: ['donnée', 'donnee', 'base de', 'stockage'], couleur: '#2e7a4d', fonce: '#1f5735', clair: '#dcefe2', icone: 'base-donnees' },
   { cle: 'maths', nom: 'Mathématiques', motifs: ['math', 'statist', 'algèbre', 'probab', 'analyse'], couleur: '#b8720c', fonce: '#8a5509', clair: '#f6e7cc', icone: 'sigma' },
-  { cle: 'systemes', nom: 'Systèmes et architecture', motifs: ['système', 'systeme', 'architecture', 'matériel', 'ordinateur'], couleur: '#b03a2e', fonce: '#842b22', clair: '#f6dcd7', icone: 'puce' },
+  { cle: 'systemes', nom: 'Systèmes et architecture', motifs: ['système', 'systeme', 'architecture', 'matériel', 'ordinateur'], couleur: '#4b5d78', fonce: '#35435a', clair: '#e1e6ee', icone: 'puce' },
   { cle: 'securite', nom: 'Sécurité', motifs: ['sécurité', 'securite', 'crypto'], couleur: '#a3324f', fonce: '#7a253b', clair: '#f5dbe3', icone: 'bouclier' },
   { cle: 'logiciel', nom: 'Génie logiciel', motifs: ['logiciel', 'programmation', 'développement', 'code'], couleur: '#3f51a8', fonce: '#2e3c7e', clair: '#e0e4f6', icone: 'code' },
   { cle: 'autre', nom: 'Autres sujets', motifs: [], couleur: '#586072', fonce: '#3d4350', clair: '#e6ebe8', icone: 'livre' }

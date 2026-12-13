@@ -9,7 +9,7 @@
 - **L'importance règle la taille**: `importance` dit ce que l'élément pèse pour comprendre le concept principal, indépendamment de l'anneau (un élément du 3e anneau peut être utile, un du 1er seulement utile). Taille de l'étiquette: 100 % (1), 85 % (2), 72 % (3). En pratique: 3 à 5 éléments indispensables, les autres partagés entre utile et secondaire.
   1. *Rôles* (ou *Mécanismes*, *Composants*): ce que fait le concept (3 à 5 éléments).
   2. *Prérequis*: ce qu'il faut savoir avant, et au moins **un concept voisin souvent confondu** (relié par un lien `oppose`).
-  3. *le contexte choisi au cadrage, en 1 ou 2 mots* («Hébergement web»): outils, usages, et **les limites**.
+  3. *le contexte d'application choisi au cadrage, en 1 ou 2 mots* («Hébergement web», «Achat et logiciel»): les situations où l'utilisateur veut **appliquer** ses connaissances, les outils et usages qui s'y rattachent, et **les limites**. Plusieurs contextes retenus partagent un seul nom bref; le détail va dans `aide`.
 - **Interface sobre**: la page n'affiche que des icônes dans ses barres; la seule prose est le contenu (définitions, allégories, consignes de défis). Titres d'éléments brefs (26 caractères au plus, idéalement 1 à 3 mots), sous-titre en quelques mots.
 - **Relations plutôt qu'énumération**: chaque élément a au moins un lien; les liens portent un verbe court («permet», «transmet», «position opposée»).
 - **Code typographique** (balisage léger, converti par le moteur):
@@ -33,6 +33,7 @@
   "icone": "porte",
   "niveau": "découverte",
   "contexte": "Hébergement web classique",
+  "fil_rouge": "facultatif: l'exemple suivi de bout en bout",
   "date": "AAAA-MM-JJ",
   "resume": "Une ou deux phrases, affichées sur la fiche du menu.",
   "mots_cles": ["…"]
@@ -43,6 +44,7 @@ Champs obligatoires (l'assembleur refuse sinon): `slug`, `titre`, `domaine`, `ni
 - `niveau`: `découverte`, `notions` ou `pratique`; il oriente la rédaction (cadrage) mais **n'est affiché nulle part**.
 - `domaine`: texte libre; le **thème de couleur** est déduit de mots du domaine (réseau, web, intelligence, donnée, math, système, sécurité, logiciel…). Pour forcer un thème: `"theme": "reseau" | "ia" | "donnees" | "maths" | "systemes" | "securite" | "logiciel" | "autre"`. Un domaine nouveau et récurrent mérite son propre thème dans `THEMES` (`moteur/commun.js`).
 - `icone`: icône de la fiche dans le menu (par défaut celle du centre).
+- `contexte` et `fil_rouge` gardent la trace du cadrage (ce que l'utilisateur veut en faire); ils ne sont pas affichés.
 - Les statistiques (éléments, plongées, défis, ateliers, étapes) sont calculées par l'assembleur: ne les écris pas.
 
 ## 3. `contenu.js`: l'objet `CONCEPT`
@@ -195,6 +197,15 @@ Adapte la nature au concept: pour une notion théorique (mathématiques, droit�
 - `bilan`: 1 à 3 phrases, ce qu'il faut retenir du cas.
 - Un atelier ne recopie pas un défi: il demande d'**écrire** (expliquer, configurer, argumenter), là où le défi demande de **désigner**.
 
+### Fil rouge
+
+Un **exemple concret, petit et chiffré**, choisi au cadrage (la réponse libre de l'utilisateur prime), suivi de bout en bout: `[10, 2, 1] @ [5, 5, 5] = 65` dans la carte «ordinateur», une requête vers */api/meteo* dans celle du mandataire inverse.
+
+- Il **circule dans la figure centrale** et structure la **plongée du centre** (pas à pas).
+- Il revient dans au moins **un défi «enchaîner»**, dans l'exemple d'un ou deux éléments et dans **un atelier** (souvent le 3e, à plus grande échelle).
+- Il sert à rendre un **piège visible**: le même exemple à une autre échelle («3 nombres» contre «100 millions»), ou dans une autre condition («cette fois, l'image est en cache»).
+- Écris-le dans `meta.json` (`fil_rouge`) et dans le commentaire d'en-tête de `contenu.js`.
+
 ### Visite guidée
 
 10 à 12 étapes: vue d'ensemble (`noeud: null`, mentionne l'icône livre) → prérequis → le concept central (le problème qu'il résout) → le concept voisin confondu → les rôles → le contexte → les limites (`ouvrir: "defis"`). Une ou deux phrases par étape.
@@ -234,9 +245,9 @@ Adapte la nature au concept: pour une notion théorique (mathématiques, droit�
 | `api.adoucir(p)` | courbe d'accélération |
 | `api.mouvementReduit` | préférence «réduire les animations» du système |
 
-Classes CSS prêtes à l'emploi: `.sim`, `.sim-svg`, `.sim-commandes` (avec `h3`, `label`, `.rangee`, `.bouton`, `.bouton.secondaire`), `.sim-stats`, `.sim-journal` (`li.ok`, `li.alerte`), `.sim-explication`, `.flash`; en SVG: `.machine` (+ `.machine-mandataire` pour l'élément central, `.surligne`, `.en-panne`, `.petit`), `.zone` (+ `.zone-privee`, `.zone-client`), `.zone-etiquette`, `.fil`, `.paquet` (+ `.paquet-reponse`, `.paquet-erreur`, `.paquet-cache`, `.paquet-sonde`), `.paquet-etiquette`, `.bulle`. Couleurs: `var(--accent)`, `var(--ambre)`, `var(--brique)`, `var(--vert)`.
+Classes CSS prêtes à l'emploi: `.sim`, `.sim-svg`, `.sim-commandes` (avec `h3`, `label`, `.rangee`, `.bouton`, `.bouton.secondaire`), `.sim-stats`, `.sim-journal` (`li.ok`, `li.alerte`), `.sim-explication`, `.sim-compteur` (le «Étape 2 / 8» d'une plongée pas à pas; __pas `.allegorie-titre`__, réservée au panneau et positionnée en absolu), `.flash`; en SVG: `.machine` (+ `.machine-principale` pour l'élément central, `.surligne`, `.en-panne`, `.petit`), `.zone` (+ `.zone-accent`, `.zone-ambre`), `.zone-etiquette`, `.fil`, `.paquet` (+ `.paquet-reponse`, `.paquet-erreur`, `.paquet-cache`, `.paquet-sonde`), `.paquet-etiquette`, `.bulle`. Couleurs: `var(--accent)`, `var(--ambre)`, `var(--brique)`, `var(--vert)`, `var(--secteur-1)` à `var(--secteur-4)` pour distinguer plusieurs séries. `--accent` **suit le thème** du domaine (bleu canard pour le réseau, ardoise pour les systèmes…): dans les légendes, nomme les couleurs fixes (ambre, rouge, vert) mais pas l'accent («points pleins: données»). Les anciens noms `.machine-mandataire`, `.zone-privee`, `.zone-client` restent acceptés.
 
-Les petits outils `machine`, `ecran`, `zone`, `bulle`, `cadre`, `journal`, `statistiques` de `exemples/mandataire-inverse/simulations.js` peuvent être recopiés tels quels.
+Les petits outils `machine`, `ecran`, `zone`, `bulle`, `cadre`, `journal`, `statistiques` de `exemples/mandataire-inverse/simulations.js` peuvent être recopiés tels quels; `exemples/ordinateur/simulations.js` ajoute `minuteries()` (attentes en temps simulé, qui suivent la pause), `nombre()` et `duree()` (nombres et durées à la française: «1,6 µs», «32 ms»).
 
 Modèles de plongée présents dans l'exemple, à réutiliser selon le concept:
 
@@ -248,6 +259,16 @@ Modèles de plongée présents dans l'exemple, à réutiliser selon le concept:
 | `cache` | **état mémorisé** (table qui se remplit, durée, erreur volontaire) | une mémoire, un état partagé, une expiration |
 | `direct-inverse` | **comparaison côte à côte** (deux bandes, questions qui surlignent) | deux concepts souvent confondus |
 
+Modèles de l'exemple `ordinateur`:
+
+| Plongée | Modèle | Convient pour |
+|---|---|---|
+| `fil-rouge` | **pas à pas avec coût cumulé** (le message circule, des compteurs additionnent le coût de chaque étape) | montrer où passe le temps ou l'argent, un bilan chiffré |
+| `etages` | **état mémorisé à plusieurs niveaux** (ordre de lecture au choix, taille réglable, succès et échecs comptés) | un cache, une hiérarchie, une file à priorités |
+| `debordement` | **capacité qui déborde** (on ajoute des demandes, l'excédent part ailleurs, coupure qui efface) | une capacité limitée, une mémoire volatile, un budget |
+| `demarrage` | **pas à pas à pannes** (des cases tronquent la suite à l'étape qui échoue, avec son symptôme) | une procédure, un diagnostic: «où ça s'arrête dit ce qui est en cause» |
+| `parallele` | **comparaison selon l'échelle** (un curseur logarithmique, un modèle chiffré écrit en commentaire, des barres de temps) | deux méthodes dont le gagnant change avec la taille |
+
 ### Ce qu'une bonne plongée contient
 
 - Un **mécanisme visible** (des choses qui circulent, changent d'état, s'accumulent).
@@ -256,6 +277,7 @@ Modèles de plongée présents dans l'exemple, à réutiliser selon le concept:
 - Des **compteurs** ou un **journal** qui disent ce qui s'est passé, en phrases.
 - Une **explication** sous la simulation: la légende des couleurs et 1 ou 2 expériences à essayer.
 - Si le sujet est une suite d'étapes plutôt qu'un système, une plongée **pas à pas** (Précédent / Suivant) comme `trajet`.
+- Les chiffres d'une simulation viennent d'un **modèle écrit en commentaire** (ordres de grandeur, unités) et restent cohérents avec le contenu: si la plongée dit «20 µs», le texte ne dit pas «une nanoseconde».
 
 ### Pièges du moteur
 

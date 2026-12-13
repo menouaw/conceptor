@@ -1,13 +1,13 @@
 # Conceptor
 
-Compétence (*skill*) pour Claude qui transforme un concept en **carte interactive**: une page HTML autonome, hors ligne. Ce dépôt contient la compétence complète: moteur, page menu, outils de contrôle et d'assemblage, modèle de contenu et un exemple testé (le mandataire inverse).
+Compétence (*skill*) pour Claude qui transforme un concept en **carte interactive**: une page HTML autonome, hors ligne. Ce dépôt contient la compétence complète: moteur, page menu, outils de contrôle et d'assemblage, modèle de contenu et deux exemples testés (le mandataire inverse et l'ordinateur).
 
 ## Ce qu'elle fait
 
 On tape `/conceptor` suivi d'un concept (ou «aide-moi à comprendre …»). Claude:
 
-1. pose 3 ou 4 questions de cadrage (niveau, contexte d'usage, points à approfondir);
-2. affiche son analyse et un aperçu de la carte, puis attend la validation;
+1. pose 4 questions de cadrage à choix: ton point de départ, ce qui t'intéresse le plus dans le concept, où tu veux appliquer ces connaissances, et un exemple fil rouge (une réponse libre est prise telle quelle);
+2. affiche son analyse (ce que tes réponses deviennent dans la carte), puis génère sans redemander de validation;
 3. génère une page HTML autonome: figure centrale animée, 3 anneaux de contexte découpés en cadrans selon un axe propre au concept, explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte, 3 ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, définitions des termes techniques au survol;
 4. contrôle la carte, l'ajoute à la page menu `index.html`, puis la livre.
 
@@ -60,14 +60,16 @@ Prérequis: Node 18 ou plus récent, sans aucune dépendance à installer.
 conceptor/
   SKILL.md                  déroulé en 6 étapes, choix déjà tranchés
   reference/modele.md       modèle de contenu, règles pédagogiques, défis, ateliers, simulations
-  exemples/mandataire-inverse/   exemple complet (meta.json, contenu.js, simulations.js)
+  exemples/mandataire-inverse/   exemple complet: notion de réseau, niveau découverte
+  exemples/ordinateur/           exemple complet: composants physiques, niveau notions, fil rouge [10, 2, 1] @ [5, 5, 5]
   moteur/                   moteur commun des cartes, icônes et thèmes
   menu/                     page menu
   outils/                   verifier.mjs, assembler.mjs, indexer.mjs
 ```
 
-Pour voir l'exemple sans rien générer:
+Pour voir les exemples sans rien générer:
 
 ```
 node conceptor/outils/assembler.mjs conceptor/exemples/mandataire-inverse cartes/mandataire-inverse.html
+node conceptor/outils/assembler.mjs conceptor/exemples/ordinateur cartes/ordinateur.html
 ```

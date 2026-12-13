@@ -129,7 +129,7 @@
       { de: 'api', vers: 'mand', classe: 'paquet-reponse', texte: "Le serveur API calcule la réponse et la renvoie… **au mandataire**, puisque c'est lui qui l'a contacté.", msg: 'HTTP/1.1 200 OK\n{ "temps": "ensoleillé" }' },
       { de: 'mand', vers: 'nav', classe: 'paquet-reponse', texte: "Le mandataire **renvoie la réponse** au navigateur (et peut en garder une copie en cache). Le navigateur n'a jamais su que le serveur API existait.", msg: 'HTTP/1.1 200 OK\n{ "temps": "ensoleillé" }' }
     ];
-    const compteur = api.h('p', { class: 'allegorie-titre' });
+    const compteur = api.h('p', { class: 'sim-compteur' });
     const message = api.h('pre', {}, api.h('code'));
     const prec = api.h('button', { type: 'button', class: 'bouton secondaire', texte: 'Précédent' });
     const suiv = api.h('button', { type: 'button', class: 'bouton', texte: 'Suivant' });

@@ -715,7 +715,7 @@ const CONCEPT = {
             "6. Contrainte: **budget limité**, donc réutiliser les machines existantes et des logiciels libres."
           ],
           criteres: [
-            { texte: "Routage selon le nom (deux sites, une adresse)", cles: ["nom", "routage", "server_name", "deux sites"] },
+            { texte: "Routage selon le nom (deux sites, une adresse)", cles: ["par nom", "nom de domaine", "routage", "server_name", "deux sites"] },
             { texte: "Répartition de charge pour le pic de trafic", cles: ["repartition", "charge", "montee"] },
             { texte: "HTTPS centralisé sur le mandataire", cles: ["https", "tls", "certificat", "chiffr"] },
             { texte: "Mises à jour sans coupure", cles: ["coupure", "maintenance", "mise a jour"] },

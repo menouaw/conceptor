@@ -1,6 +1,6 @@
 ---
 name: conceptor
-description: Génère une carte interactive en 2D (fichier HTML autonome, hors ligne) pour comprendre un concept visuellement - figure centrale animée, anneaux de contexte découpés en cadrans, panneau d'explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte (désigner un élément, cliquer un enchaînement dans l'ordre, trouver ce qu'une hypothèse met en échec, ranger un élément dans son cadran), trois ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, et définitions des termes techniques au survol. Pose des questions de cadrage, affiche l'analyse et fait valider le plan avant de générer; indexe les cartes dans une page menu. Utilise cette compétence dès que l'utilisateur veut «comprendre un concept», «une carte du concept», «une page visuelle / interactive» sur une notion, réviser une notion de cours, ou tape /conceptor suivi d'un concept.
+description: Génère une carte interactive en 2D (fichier HTML autonome, hors ligne) pour comprendre un concept visuellement - figure centrale animée, anneaux de contexte découpés en cadrans, panneau d'explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte (désigner un élément, cliquer un enchaînement dans l'ordre, trouver ce qu'une hypothèse met en échec, ranger un élément dans son cadran), trois ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, et définitions des termes techniques au survol. Pose des questions de cadrage (ce qui intéresse l'utilisateur, où il veut appliquer ces connaissances, un exemple fil rouge), affiche l'analyse puis génère sans redemander de validation; indexe les cartes dans une page menu. Utilise cette compétence dès que l'utilisateur veut «comprendre un concept», «une carte du concept», «une page visuelle / interactive» sur une notion, réviser une notion de cours, ou tape /conceptor suivi d'un concept.
 ---
 
 # Conceptor: carte interactive d'un concept
@@ -16,10 +16,12 @@ Annonce chaque étape par une ligne courte («Étape 2/6: cadrage») et tiens la
 - Format: **carte orbitale** — figure centrale animée, 3 anneaux de contexte (en ellipse, à la forme de l'écran), déplacement et zoom, **plongée** dans les éléments.
 - **Cadrans**: un seul découpage, commun aux trois anneaux, en 2, 3 ou 4 parts égales, tiré d'un **axe propre au concept** (la distance au centre dit la proximité, l'angle dit la nature). Un élément qui relève de deux cadrans voisins se pose **sur leur frontière**. Pas d'axe honnête: pas de cadrans. Titres des cadrans sur l'arrondi extérieur. **Teintes**: une couleur par cadran et une par bande d'anneau, très légères (opacité de 10 à 16 %), mélangées là où elles se croisent; les cadres des éléments restent opaques, la lecture n'est pas gênée. Le moteur calcule les angles et agrandit les anneaux pour aérer.
 - Liens entre cartes: un élément qui a sa propre carte (même slug, ou champ `carte`) y mène; l'assembleur ajoute le lien et réassemble les cartes concernées.
-- Sur la carte, aucune pastille d'état (ni plongée possible, ni déjà vu): la progression reste dans le compteur de la barre. Le nom d'un anneau n'affiche que son icône; le nom se déplie au survol ou au clavier.
+- Sur la carte, aucune pastille d'état (ni plongée possible, ni déjà vu): la carte n'affiche pas non plus de compteur d'éléments explorés; la progression se voit seulement sur la miniature du menu. Le nom d'un anneau n'affiche que son icône; le nom se déplie au survol ou au clavier.
 - **Taille selon l'importance**: chaque élément porte une `importance` (1 indispensable, 2 utile, 3 secondaire) pour comprendre le concept principal; plus il est secondaire, plus son étiquette et son texte sont petits.
 - Libellés des liens: visibles au survol ou à la sélection d'un élément, jamais en permanence. En vue d'ensemble, les sous-titres des éléments sont masqués (trop petits); la carte entière s'affiche au départ, on zoome ou on clique pour lire.
 - Source: le **nom du concept** suffit; contenu rédigé à partir de tes connaissances, complété par les réponses de cadrage.
+- Processus: le **cadrage** porte sur la personne (ce qui l'intéresse, où elle appliquera ces connaissances, un fil rouge); une fois répondu, **l'analyse est affichée et la génération suit aussitôt**: ne demande jamais de valider le plan.
+- **Fil rouge**: un exemple concret, choisi au cadrage, suivi de bout en bout (figure centrale, plongée du centre, un défi «enchaîner», un atelier).
 - Animations: flux et transitions toujours; **simulation manipulable** (curseurs, interrupteurs) quand le concept s'y prête.
 - Au clic: panneau à 4 onglets-icônes (comprendre + allégorie, exemple, pièges, question).
 - Navigation: exploration libre, **visite guidée**, éléments explorés marqués.
@@ -41,18 +43,21 @@ Si l'utilisateur n'a pas donné de concept, demande-le. Choisis un `slug` (minus
 
 ## Étape 2/6: cadrage
 
-Pose les questions avec l'**outil de questions à choix** de ton environnement (AskUserQuestion dans Claude Code), jamais en texte libre quand cet outil existe; à défaut, une liste numérotée avec des choix. 4 questions maximum, chacune compréhensible seule:
+Une fois le concept reçu, et avant toute analyse, interroge l'utilisateur sur **ce qu'il veut en faire**. Pose les questions avec l'**outil de questions à choix** de ton environnement (AskUserQuestion dans Claude Code), jamais en texte libre quand cet outil existe; à défaut, une liste numérotée avec des choix. 4 questions, chacune compréhensible seule (elle nomme le concept), avec des choix **propres au concept** et une description d'une ligne par choix:
 
-1. **Niveau**: découverte / notions / pratique.
-2. **Contexte d'usage** (choix multiples, propres au concept): où l'utilisateur rencontre-t-il le concept? Il devient le 3e anneau.
-3. **Points à approfondir** (choix multiples): 3 ou 4 aspects candidats; ils deviennent les plongées.
-4. Si utile, une question propre au concept (confusion classique à traiter, exemple fil rouge…).
+1. **Point de départ** (choix unique): découverte / notions / pratique, décrits avec les mots du concept («je connais le nom des pièces, pas comment elles travaillent ensemble»). Devient `niveau`.
+2. **Ce qui t'intéresse le plus** (choix multiples): 4 aspects du concept, formulés comme des questions qu'on se pose («du bouton au bureau: que se passe-t-il?»). Les aspects retenus deviennent les **plongées** et reçoivent l'importance 1; les autres restent sur la carte, plus discrets.
+3. **Où veux-tu appliquer ces connaissances?** (choix multiples): 4 situations concrètes (choisir, dépanner, programmer, enseigner, réussir un examen…). Elles deviennent le **3e anneau** (un nom bref pour l'ensemble) et la matière des **ateliers**.
+4. **Fil rouge** (choix unique): 4 exemples concrets, petits et chiffrés, qu'on pourra suivre de bout en bout. Il anime la figure centrale et sa plongée, un défi «enchaîner» et un atelier.
 
-## Étape 3/6: analyse affichée et validation du plan
+Une réponse «Autre» écrite par l'utilisateur **prime sur tes choix**, même si elle change le plan: exploite-la telle quelle (exemple: le fil rouge `[10, 2, 1] @ [5, 5, 5]` de la carte «ordinateur», qui a fait naître la plongée processeur / carte graphique). Si une réponse est ambiguë, choisis l'interprétation la plus utile et dis-la dans l'analyse, sans poser de question supplémentaire.
 
-Écris l'analyse **en clair** dans ta réponse:
+## Étape 3/6: analyse affichée
+
+Écris l'analyse **en clair** dans ta réponse, puis passe **directement** à la génération: l'utilisateur te fait confiance après le cadrage, **ne demande pas de valider le plan** (s'il veut corriger, il t'interrompra). Contenu:
+- **ce que ses réponses deviennent** dans la carte (niveau, intérêts → plongées, contextes → 3e anneau et ateliers, fil rouge → où il apparaît);
 - le **concept clef** en deux phrases;
-- la **figure centrale**: le mécanisme lui-même, animé (jamais une décoration);
+- la **figure centrale**: le mécanisme lui-même, animé (jamais une décoration), où circule le fil rouge;
 - les **3 anneaux** (noms brefs) et leurs éléments, 12 à 16 au total, chacun avec son icône et son **importance** (1 indispensable, 2 utile, 3 secondaire; répartis-les, une carte où tout vaut 1 ne guide pas la lecture);
 - les **cadrans**: l'axe en une phrase, 2 à 4 parts (noms de 1 à 3 mots), le cadran de chaque élément et ceux posés sur une frontière (un quart au plus), ou la raison de ne pas en mettre; un tableau anneaux × cadrans avec les effectifs montre l'équilibre. Essaie d'abord l'axe que montre la figure centrale; si un découpage en 4 laisse un cadran presque vide, passe à 3 ou 2;
 - les **plongées** et ce qu'on peut y manipuler;
@@ -63,8 +68,6 @@ Pose les questions avec l'**outil de questions à choix** de ton environnement (
 - les termes du **glossaire** (une liste de mots suffit);
 - ce que tu **écartes** et pourquoi (une ligne).
 
-Puis demande la validation (même outil): «Valider et générer», avec un aperçu ASCII de la carte, ou «Simplifier d'abord». Ne génère rien avant le feu vert.
-
 ## Étape 4/6: génération
 
 Crée `<projet>/sources/<slug>/` avec trois fichiers:
@@ -73,7 +76,9 @@ Crée `<projet>/sources/<slug>/` avec trois fichiers:
 - `simulations.js` — la scène centrale et les plongées.
 
 **Lis [reference/modele.md](reference/modele.md) avant d'écrire**: champs, règles de rédaction, défis, glossaire, ateliers, icônes, API des simulations, pièges du moteur.
-**Exemple complet et testé**: [exemples/mandataire-inverse/](exemples/mandataire-inverse/) (niveau découverte, 15 éléments en deux cadrans «côté visiteurs / côté serveurs», 5 plongées, 9 défis, 3 ateliers, 18 termes de glossaire). Inspire-toi de sa structure et de ses petits outils de simulation, pas de son contenu.
+**Exemples complets et testés** (inspire-toi de leur structure et de leurs petits outils de simulation, pas de leur contenu):
+- [exemples/mandataire-inverse/](exemples/mandataire-inverse/): niveau découverte, notion de réseau; 15 éléments en deux cadrans «côté visiteurs / côté serveurs»; plongées pas à pas, règles activables, système en régime, état mémorisé, comparaison côte à côte.
+- [exemples/ordinateur/](exemples/ordinateur/): niveau notions, objet matériel; cadrage centré sur les intérêts (mémoire, démarrage), deux contextes d'application (choisir un ordinateur, comprendre le logiciel) et un fil rouge proposé par l'utilisateur (un produit scalaire suivi du disque à l'unité de calcul); 16 éléments en trois cadrans «Calcul / Mémoire / Échanges»; plongées étages de mémoire, mémoire qui déborde, démarrage avec pannes, processeur ou carte graphique selon la taille.
 
 Rédige les ateliers en dernier, une fois le glossaire posé: ils en réutilisent les termes.
 Écris `simulations.js` une plongée à la fois et vérifie la syntaxe au fur et à mesure (`node --check`).
@@ -93,14 +98,14 @@ node <compétence>/outils/assembler.mjs <projet>/sources/<slug> <projet>/cartes/
 
 Si un **navigateur intégré** est disponible (volet du navigateur dans Claude Code), vérifie aussi:
 1. Ouvre `file:///…/cartes/<slug>.html`; aucune erreur dans la console.
-2. Lisibilité, mesurée par script à 1280 × 800: les `getBoundingClientRect()` des éléments (`.noeud`), des noms d'anneaux (`.anneau-etiquette`) et des titres de cadrans (`.titre-secteur`) ne se recouvrent pas deux à deux et restent dans l'écran; la vue de départ montre donc toute la carte sans élément coupé; titres lisibles, pas de chevauchement; titres des cadrans à l'endroit, près du haut; libellés des liens absents au repos, visibles au survol d'un élément (`pointerenter`).
+2. Lisibilité, mesurée par script à 1280 × 800: les `getBoundingClientRect()` des éléments (`.noeud`), des icônes d'anneaux (`.anneau-etiquette .etq-rond`: le nom, masqué au repos, ne se déplie qu'au survol) et des titres de cadrans (`.titre-secteur`) ne se recouvrent pas deux à deux et restent dans l'écran; la vue de départ montre donc toute la carte sans élément coupé; titres lisibles, pas de chevauchement; titres des cadrans à l'endroit, près du haut; libellés des liens absents au repos, visibles au survol d'un élément (`pointerenter`).
 3. Clique chaque élément (au besoin `dispatchEvent(new MouseEvent('click', {bubbles: true}))` sur `[data-id=…]`): panneau rempli, aucun onglet vide.
 4. Chaque plongée (`#btn-plonger`): actionne les commandes par script et vérifie **l'état** (journal, compteurs), pas seulement l'image.
 5. Visite guidée jusqu'au bout; elle enchaîne sur les défis.
 6. Défis: pour chacun, une mauvaise réponse puis la bonne (clics sur `[data-id]`, `#defi-valider` pour les hypothèses, clic sur `.zone-secteur[data-zone=…]` ou `.zone-frontiere` pour «classer», l'élément à classer étant masqué jusqu'à la réponse); le bilan s'affiche.
 7. Ateliers (`#btn-ateliers`): ouvre chacun, remplis une demande (`textarea` + évènement `input`), affiche un indice, puis «Correction»: chaque demande montre sa proposition, les points clefs repérés sont pré-cochés, le bilan s'affiche; aucun débordement horizontal dans un volet étroit.
 8. Définitions: un `pointerover` sur un `dfn.terme` visible affiche `#definition` avec le bon texte.
-9. Alignement des barres, mesuré par script (pas à l'œil), à 1280 et 768 de large: dans `#barre`, les bandeaux (`.bandeau-actions`), les en-têtes d'atelier et de plongée et la barre d'outils du menu, les éléments visibles ont la même hauteur (`getBoundingClientRect().height`) et le même centre vertical à 1px près; `#barre` tient sur une rangée.
+9. Alignement des barres, mesuré par script (pas à l'œil), à 1280 et 768 de large: dans `#barre`, les bandeaux (`.bandeau-actions`), les en-têtes d'atelier et de plongée et la barre d'outils du menu, les éléments visibles ont la même hauteur (`getBoundingClientRect().height`) et le même centre vertical à 1px près; `#barre` tient sur une rangée (panneau fermé: à 768 de large, le panneau ouvert la fait passer sur deux rangées).
 10. `index.html`: la carte y figure avec sa miniature (éléments à leur place) et sa couleur; le lien l'ouvre.
 
 Normal dans un volet intégré: le stockage local peut y être refusé; la page continue sans erreur, mais la conservation de la progression n'est vérifiable que dans un vrai navigateur.

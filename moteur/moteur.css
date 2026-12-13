@@ -113,15 +113,12 @@ strong { font-weight: 650; }
 /* ----- Barre d'icônes (grammaire commune: socle.css) ----- */
 #barre { position: absolute; top: var(--marge-barre); left: var(--marge-barre); right: var(--marge-barre); z-index: 3; pointer-events: none; }
 #barre > * { pointer-events: auto; }
-#progression { color: var(--vert); }
-#progression .ic { color: var(--vert); }
 .icone.principal, #btn-visite { color: var(--accent); }
 #btn-defis { color: var(--vert); }
 #btn-ateliers { color: var(--indigo); }
 #btn-aide { color: var(--ambre); }
 #btn-aide[aria-expanded="true"] { color: #fff; }
 @media (max-width: 520px) { #btn-zoom-moins, #btn-zoom-plus { display: none; } }
-@media (max-width: 400px) { #progression > [data-icone] { display: none; } #progression { padding: 0 12px; } }
 
 /* Bouton à texte (correction, plonger…): même hauteur qu'une case */
 .bouton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: var(--ctl); padding: 0 18px; text-decoration: none;
@@ -250,6 +247,7 @@ pre { background: #1f2633; color: #e8ecf2; padding: 12px 14px; border-radius: 10
 .sim-journal li.ok { color: var(--vert); }
 .sim-explication { margin-top: 12px; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; }
 .sim-explication p { margin: 0 0 6px; }
+.sim-compteur { font-family: var(--f-titre); font-weight: 600; color: var(--ambre); margin: 0 0 6px; }
 .flash { animation: flash 1s ease-out; }
 @keyframes flash { from { background: var(--ambre-clair); } }
 
@@ -257,15 +255,15 @@ pre { background: #1f2633; color: #e8ecf2; padding: 12px 14px; border-radius: 10
 .machine rect, .machine path.corps { fill: #fff; stroke: var(--encre-douce); stroke-width: 1.5; }
 .machine text { font-family: var(--f-titre); font-size: 13px; fill: var(--encre); text-anchor: middle; }
 .machine .petit { font-size: 11px; fill: var(--encre-douce); }
-.machine-mandataire rect { fill: var(--accent); stroke: var(--accent-fonce); }
-.machine-mandataire text { fill: #fff; font-weight: 650; }
-.machine-mandataire .petit { fill: #d6eef3; }
+.machine-mandataire rect, .machine-principale rect { fill: var(--accent); stroke: var(--accent-fonce); }
+.machine-mandataire text, .machine-principale text { fill: #fff; font-weight: 650; }
+.machine-mandataire .petit, .machine-principale .petit { fill: #d6eef3; }
 .machine.surligne rect, .machine.surligne path.corps { stroke: var(--ambre); stroke-width: 4; }
 .machine.en-panne { opacity: .45; }
 .machine.en-panne rect { stroke: var(--brique); stroke-dasharray: 4 3; }
 .zone { fill: none; stroke: var(--encre-douce); stroke-dasharray: 6 5; stroke-width: 1.3; }
-.zone-privee { fill: var(--accent-clair); fill-opacity: .35; stroke: var(--accent); }
-.zone-client { fill: var(--ambre-clair); fill-opacity: .45; stroke: var(--ambre); }
+.zone-privee, .zone-accent { fill: var(--accent-clair); fill-opacity: .35; stroke: var(--accent); }
+.zone-client, .zone-ambre { fill: var(--ambre-clair); fill-opacity: .45; stroke: var(--ambre); }
 .zone-etiquette { font-family: var(--f-titre); font-size: 14px; font-weight: 600; fill: var(--encre-douce); }
 .paquet circle { fill: var(--accent); stroke: #fff; stroke-width: 1.5; }
 .paquet-reponse circle { fill: var(--ambre); }
