@@ -110,7 +110,7 @@ Si un **navigateur intégré** est disponible (volet du navigateur dans Claude C
 
 Normal dans un volet intégré: le stockage local peut y être refusé; la page continue sans erreur, mais la conservation de la progression n'est vérifiable que dans un vrai navigateur.
 
-Les corrections du **moteur** (`<compétence>/moteur/`) profitent à toutes les cartes: réassemble aussi les cartes existantes.
+Les corrections du **moteur** (`<compétence>/moteur/`) profitent à toutes les cartes: réassemble aussi les cartes existantes. Après toute modification du moteur, refais au moins les contrôles 1 et 3 à 7 sur une carte (console vide, visite, défis, ateliers): une fonction renommée ou retirée casse les boutons sans rien afficher.
 
 ## Étape 6/6: livraison
 

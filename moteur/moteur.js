@@ -686,7 +686,7 @@ const Conceptor = (() => {
   }
   function demarrerDefis() {
     if (!listeDefis().length) return;
-    quitterVisite(); sortirPlongee(false); deselectionner(); basculerAide(false);
+    quitterVisite(); sortirPlongee(false); deselectionner(); fermerModale(false);
     etat.defi = { i: 0, resultats: [] };
     svg.classList.add('en-defi');
     $('#defi').hidden = false;
@@ -1007,7 +1007,7 @@ const Conceptor = (() => {
   }
   function ouvrirAteliers() {
     if (!listeAteliers().length) return;
-    quitterVisite(); quitterDefis(); sortirPlongee(false); deselectionner(); basculerAide(false);
+    quitterVisite(); quitterDefis(); sortirPlongee(false); deselectionner(); fermerModale(false);
     $('#app').classList.add('en-plongee');
     $('#ateliers').hidden = false;
     afficherListeAteliers();
@@ -1212,7 +1212,7 @@ const Conceptor = (() => {
     if (!etat.concept.visite?.length) return;
     sortirPlongee(false);
     quitterDefis();
-    basculerAide(false);
+    fermerModale(false);
     etat.visite = 0;
     $('#visite').hidden = false;
     etapeVisite();
