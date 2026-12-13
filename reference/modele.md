@@ -60,12 +60,19 @@ const CONCEPT = {
     pieges: ["…", "…"],
     qcm: { question, choix: [A, B, C], bonnes: [indices], explication }
   },
-  anneaux: [                        // rayons conseillés: 430, 660, 890
-    { id: "role", nom: "Rôles", aide: "ce qu'il fait", rayon: 430, icone: "engrenage" }, …
+  anneaux: [                        // rayon: facultatif (le moteur l'agrandit si besoin; minimum 430, 660, 890)
+    { id: "role", nom: "Rôles", aide: "ce qu'il fait", icone: "engrenage" }, …
     // nom bref; aide: précision montrée dans l'aide «livre»; icônes conseillées: engrenage, couches, lieu
   ],
+  axe: "…",                         // selon quoi les cadrans rangent les éléments (une phrase, aide «livre»)
+  secteurs: [                       // cadrans (voir «Cadrans»): 2 à 4, ou aucun
+    { id: "serveurs", nom: "Côté serveurs", aide: "ce qu'il regroupe" }, …
+  ],
   noeuds: [
-    { id, anneau, angle,            // angle en degrés: 0 = droite, 90 = bas, -90 = haut
+    { id, anneau,
+      secteur: "id" | ["id", "id"],  // son cadran, ou deux cadrans voisins: posé sur leur frontière
+      angle,                        // seulement sans cadrans: degrés, 0 = droite, 90 = bas, -90 = haut
+      carte,                        // facultatif: slug d'une autre carte (par défaut l'identifiant lui-même)
       titre, sous,                  // sous: sous-titre court en italique (facultatif)
       icone,                        // icône dédiée, conseillée pour chaque élément
       anglais, plongee, plongeeConsigne,   // facultatifs
@@ -74,7 +81,8 @@ const CONCEPT = {
   liens: [ { de, vers, type: "simple" | "flux" | "oppose", texte, courbe } ],
   visite: [ { noeud: null | id, texte, ouvrir: "defis" /* dernière étape: enchaîne sur les défis */ } ],
   entrainement: [                   // défis joués sur la carte (voir «Défis»)
-    { type: "designer" | "enchainer" | "hypothese", consigne, reponse: id | [ids], indices: [3], explication }
+    { type: "designer" | "enchainer" | "hypothese", consigne, reponse: id | [ids], indices: [3], explication },
+    { type: "classer", element: id, consigne /* facultative */, indices: [3], explication }
   ],
   glossaire: {                      // définitions au survol des termes [[…]] (voir «Glossaire»)
     "cle-sans-accent": { terme, definition, voir /* id d'élément, facultatif */ }
@@ -95,14 +103,30 @@ const CONCEPT = {
 Chaque élément reçoit une icône **qui évoque son rôle** (pas une décoration): `aiguillage` pour le routage, `balance` pour la répartition, `cadenas` pour le chiffrement… Liste à jour: clefs de `ICONES` dans `moteur/commun.js` (l'assembleur avertit si une clef n'existe pas).
 Si aucune ne convient, **ajoute-la** dans `ICONES`: pictogramme au trait, grille 24 × 24, uniquement des `path`, `circle`, `rect`, `ellipse` sans remplissage (le trait suit `currentColor`). Réassemble alors toutes les cartes.
 Évite qu'une même icône serve à deux éléments d'une même carte (sauf `alerte` pour les limites).
-Réservées à l'interface (ne pas les donner à un élément): `livre` (aide), `boussole` (visite), `cible` (défis), `atelier` (ateliers), `anneaux` (vue d'ensemble), `carte` (toutes les cartes), `centre` (figure centrale), `tableau` (pièce d'atelier), `rejouer`, `oeil`, `presse`, `question` (onglets). Une icône garde **un seul sens** dans toute l'interface: n'en réutilise pas une pour autre chose.
+Réservées à l'interface (ne pas les donner à un élément): `livre` (aide), `boussole` (visite), `cible` (défis), `secteur` (cadrans, défi «classer»), `atelier` (ateliers), `anneaux` (vue d'ensemble), `carte` (toutes les cartes), `centre` (figure centrale), `tableau` (pièce d'atelier), `rejouer`, `oeil`, `presse`, `question` (onglets). Une icône garde **un seul sens** dans toute l'interface: n'en réutilise pas une pour autre chose.
 
-### Placement (éviter les chevauchements)
+### Cadrans (découpage de la carte)
+
+Les cadrans donnent un sens à l'angle: la **distance au centre** dit à quel point l'élément est proche du concept (anneau), l'**angle** dit de quelle nature il est (cadran). Ils viennent d'un **axe nommé** («de quel côté du mandataire se joue l'élément»), jamais de tiroirs remplis après coup: c'est ce qui fait la force du cadran de test de l'ISTQB (deux axes croisés).
+
+- **Un seul découpage pour les trois anneaux**: chaque cadran est une part qui va du centre au bord. Une case presque vide (un anneau sans élément dans un cadran) est une information, pas une erreur.
+- **2, 3 ou 4 parts égales**. Ordre des aiguilles d'une montre à partir du haut: avec deux cadrans, le premier est à droite et le second à gauche; avec quatre, haut-droite, bas-droite, bas-gauche, haut-gauche. Choisis l'ordre pour que la carte prolonge la figure centrale (Internet à gauche, réseau privé à droite…).
+- Essaie d'abord 4 parts; si l'une a un seul élément ou que plusieurs éléments n'ont pas de place, passe à 3 puis à 2. Sans axe honnête, **pas de cadrans** (et des angles écrits à la main).
+- **La frontière est une place**: un élément qui relève autant de deux cadrans voisins reçoit `secteur: ["a", "b"]` et se pose sur leur trait. Au plus un quart des éléments, deux au plus par frontière et par anneau. La frontière du haut porte les noms d'anneaux: aucun élément ne s'y pose.
+- Noms de cadrans: 1 à 3 mots (18 caractères au plus), ils suivent l'arrondi extérieur; `aide` précise ce que le cadran regroupe.
+- Couleurs: le moteur teinte chaque cadran (dans l'ordre: ambre, bleu, corail, vert, variables `--secteur-1` à `--secteur-4` de `socle.css`) et chaque bande d'anneau, en transparence; n'en ajoute pas dans le contenu.
+- Les **angles sont calculés** (éléments répartis dans leur cadran, dans l'ordre de `noeuds`) et les anneaux s'agrandissent jusqu'à ce que rien ne se chevauche: n'écris pas d'`angle`. Pour rapprocher deux éléments liés, mets-les dans le même cadran et l'un à la suite de l'autre dans `noeuds`.
+
+### Placement sans cadrans (angles écrits à la main)
 
 - Laisse **±25°** libres autour de -90° (le haut): les étiquettes d'anneaux y sont posées.
 - Sur un même anneau, espace les éléments d'au moins **35°** (anneau 1), **40°** (anneau 2), **30°** (anneau 3).
 - La figure centrale occupe environ ±300 × ±180: sur l'anneau 1, évite 0° et 180° (préférer ±38°, ±142°).
-- Mets les éléments liés du même côté (le concept voisin du côté des clients, etc.).
+- Mets les éléments liés du même côté.
+
+### Liens entre cartes
+
+Un élément mène à la carte d'un autre concept quand celle-ci existe dans `cartes/`: son identifiant est le slug de cette carte (`dns`), ou le champ `carte` le donne. Une pastille «carte» apparaît sur l'élément et le panneau propose «Ouvrir sa carte». Quand tu assembles une nouvelle carte, l'assembleur réassemble les cartes de `sources/` qui y mènent. Choisis donc pour les éléments des identifiants qui seraient les slugs de leurs propres cartes.
 
 ### Rédaction de chaque élément
 
@@ -127,9 +151,10 @@ L'entraînement se fait **en cliquant la carte**: un bandeau pose le défi, la c
 |---|---|---|---|
 | `designer` | lit une **description** («Je… Qui suis-je?») et clique l'élément | un identifiant | décrire le **rôle** ou une conséquence, jamais le titre ni un synonyme évident |
 | `enchainer` | clique **dans l'ordre** les éléments d'un enchaînement; une erreur est signalée sans effacer la suite | liste ordonnée (3 à 6) | un trajet, une cause → conséquence, une démarche; varier un trajet connu («cette fois, l'image est en cache») |
+| `classer` | l'élément est **masqué**; l'apprenant clique le **cadran** où il se range, ou la **frontière** | aucune: c'est le cadran de `element` | choisir un élément dont la place se raisonne (piège possible, élément de frontière); la consigne par défaut suffit souvent |
 | `hypothese` | lit une **hypothèse** («on supprime…», «X tombe en panne…», «on laisse … ouvert») et **sélectionne** les éléments mis en échec, contournés ou devenus inutiles, puis valide | liste (1 à 4) | ne pas annoncer le nombre de réponses; au moins une hypothèse à une seule réponse et une à 3 ou 4 |
 
-- 6 à 8 défis, **les trois types**, dans un ordre qui alterne; les premiers sont plus simples.
+- 6 à 9 défis, **les trois types** (plus 1 ou 2 «classer» quand la carte a des cadrans), dans un ordre qui alterne; les premiers sont plus simples.
 - Le **centre** est cliquable: son `id` peut figurer dans une réponse (souvent dans un enchaînement).
 - Exiger un **raisonnement**: implication, cas limite, piège classique. Les défis remplacent les anciennes questions transversales et les questions à indices.
 - `consigne`: 1 ou 2 phrases, balisage léger permis; termine par l'action attendue («Clique dans l'ordre…», «Quels éléments…?»).

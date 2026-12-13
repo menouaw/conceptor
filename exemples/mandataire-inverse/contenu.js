@@ -43,15 +43,24 @@ const CONCEPT = {
   },
 
   anneaux: [
-    { id: "role", nom: "Rôles", aide: "ce qu'il fait", rayon: 430, icone: "engrenage" },
-    { id: "avant", nom: "Prérequis", aide: "à savoir avant, concepts voisins", rayon: 660, icone: "couches" },
-    { id: "contexte", nom: "Hébergement web", aide: "où on le rencontre, ses limites", rayon: 890, icone: "lieu" }
+    { id: "role", nom: "Rôles", aide: "ce qu'il fait", icone: "engrenage" },
+    { id: "avant", nom: "Prérequis", aide: "à savoir avant, concepts voisins", icone: "couches" },
+    { id: "contexte", nom: "Hébergement web", aide: "où on le rencontre, ses limites", icone: "lieu" }
+  ],
+
+  /* Cadrans: un même découpage pour les trois anneaux. Le mandataire est la frontière entre Internet
+     et le réseau privé, comme dans la figure centrale. Ordre des aiguilles d'une montre depuis le haut:
+     le premier cadran est à droite, le second à gauche. */
+  axe: "De quel côté du mandataire se joue l'élément: vers les **visiteurs** (Internet) ou vers les **serveurs** (réseau privé)",
+  secteurs: [
+    { id: "serveurs", nom: "Côté serveurs", aide: "le réseau privé, derrière le mandataire" },
+    { id: "visiteurs", nom: "Côté visiteurs", aide: "Internet, devant le mandataire" }
   ],
 
   noeuds: [
     /* ---------- Anneau 1: ce qu'il fait ---------- */
     {
-      id: "routage", anneau: "role", angle: -142, icone: "aiguillage",
+      id: "routage", anneau: "role", secteur: ["serveurs", "visiteurs"], icone: "aiguillage",
       titre: "Routage", sous: "aiguiller selon l'adresse demandée",
       plongee: "routage",
       plongeeConsigne: "Envoie des requêtes et regarde **quelle règle** les aiguille. Désactive une règle pour voir ce qui se passe __quand plus rien ne correspond__.",
@@ -77,7 +86,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "repartition", anneau: "role", angle: -38, icone: "balance",
+      id: "repartition", anneau: "role", secteur: "serveurs", icone: "balance",
       titre: "Répartition de charge", sous: "partager le travail entre serveurs",
       anglais: "load balancing",
       plongee: "repartition",
@@ -109,7 +118,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "cache", anneau: "role", angle: 38, icone: "eclair",
+      id: "cache", anneau: "role", secteur: "serveurs", icone: "eclair",
       titre: "Mise en cache", sous: "répondre sans déranger le serveur",
       plongee: "cache",
       plongeeConsigne: "Demande plusieurs fois les mêmes pages, puis **modifie l'article** sur le serveur. Essaie enfin de mettre en cache **le panier**: __qui reçoit quoi?__",
@@ -139,7 +148,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "chiffrement", anneau: "role", angle: 142, icone: "cadenas",
+      id: "chiffrement", anneau: "role", secteur: "visiteurs", icone: "cadenas",
       titre: "Chiffrement", sous: "la terminaison TLS",
       definition: [
         "Le mandataire peut **gérer le chiffrement HTTPS** à la place des serveurs: c'est la **terminaison TLS**. Il détient le **certificat**, déchiffre les requêtes, puis les transmet aux serveurs internes, souvent en clair sur le réseau privé.",
@@ -168,7 +177,7 @@ const CONCEPT = {
 
     /* ---------- Anneau 2: ce qu'il faut savoir avant · concepts voisins ---------- */
     {
-      id: "client-serveur", anneau: "avant", angle: 180, icone: "utilisateurs",
+      id: "client-serveur", anneau: "avant", secteur: "visiteurs", icone: "utilisateurs",
       titre: "Modèle client-serveur", sous: "qui demande, qui répond",
       definition: [
         "Sur le web, un **client** (le navigateur) **envoie une demande** et un **serveur** (un programme qui attend les demandes) **renvoie une réponse**. Chaque machine est joignable par une **adresse IP**, et chaque programme par un **port**.",
@@ -188,7 +197,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "requete-http", anneau: "avant", angle: -122, icone: "enveloppe",
+      id: "requete-http", anneau: "avant", secteur: "visiteurs", icone: "enveloppe",
       titre: "Requête HTTP", sous: "la demande et sa réponse",
       definition: [
         "Une **requête HTTP** est un message texte: une **méthode** (`GET` pour lire, `POST` pour envoyer), un **chemin** (`/api/meteo`) et des **en-têtes** (*headers*), dont `Host`, le nom du site demandé.",
@@ -215,7 +224,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "dns", anneau: "avant", angle: -58, icone: "panneau",
+      id: "dns", anneau: "avant", secteur: "visiteurs", icone: "panneau",
       titre: "DNS", sous: "du nom à l'adresse",
       anglais: "Domain Name System",
       definition: [
@@ -243,7 +252,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "serveurs-internes", anneau: "avant", angle: 0, icone: "serveur",
+      id: "serveurs-internes", anneau: "avant", secteur: "serveurs", icone: "serveur",
       titre: "Serveurs internes", sous: "ceux qui fabriquent la réponse",
       definition: [
         "Les **serveurs internes** (ou **serveurs amont**, *upstream*) exécutent l'application: ils calculent la page, interrogent la base de données, produisent la réponse.",
@@ -267,7 +276,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "mandataire-direct", anneau: "avant", angle: 112, icone: "echange",
+      id: "mandataire-direct", anneau: "avant", secteur: "visiteurs", icone: "echange",
       titre: "Mandataire direct", sous: "l'opposé: côté clients",
       anglais: "forward proxy",
       plongee: "direct-inverse",
@@ -297,7 +306,7 @@ const CONCEPT = {
 
     /* ---------- Anneau 3: où on le rencontre ---------- */
     {
-      id: "logiciels", anneau: "contexte", angle: -124, icone: "boite",
+      id: "logiciels", anneau: "contexte", secteur: ["serveurs", "visiteurs"], icone: "boite",
       titre: "Nginx, Apache, HAProxy", sous: "les logiciels courants",
       definition: [
         "Dans l'**hébergement web classique**, le mandataire inverse est un **logiciel** installé sur une machine placée en frontal. **Nginx** et **Apache** (avec son module `mod_proxy`) sont les plus répandus; **HAProxy** est spécialisé dans la répartition de charge.",
@@ -320,7 +329,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "plusieurs-sites", anneau: "contexte", angle: -56, icone: "immeuble",
+      id: "plusieurs-sites", anneau: "contexte", secteur: "visiteurs", icone: "immeuble",
       titre: "Plusieurs sites", sous: "une seule adresse",
       definition: [
         "Une seule adresse IP publique, un seul port 443: le mandataire permet d'y **héberger plusieurs sites ou applications**, distingués par le **nom de domaine** ou le **chemin**.",
@@ -344,7 +353,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "montee-en-charge", anneau: "contexte", angle: 18, icone: "croissance",
+      id: "montee-en-charge", anneau: "contexte", secteur: "serveurs", icone: "croissance",
       titre: "Montée en charge", sous: "ajouter des serveurs",
       definition: [
         "Quand le trafic augmente, on **ajoute des copies** de l'application derrière le mandataire: c'est la **montée en charge horizontale**. La répartition de charge les utilise aussitôt, **sans changer l'adresse du site**."
@@ -370,7 +379,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "maintenance", anneau: "contexte", angle: 78, icone: "outil",
+      id: "maintenance", anneau: "contexte", secteur: "serveurs", icone: "outil",
       titre: "Maintenance sans coupure", sous: "retirer un serveur à chaud",
       definition: [
         "Grâce au mandataire, on peut **retirer un serveur** de la liste, le mettre à jour, puis le **réintégrer**, pendant que les autres continuent de répondre: les visiteurs ne voient **aucune interruption**.",
@@ -397,7 +406,7 @@ const CONCEPT = {
       }
     },
     {
-      id: "limites", anneau: "contexte", angle: 152, icone: "alerte",
+      id: "limites", anneau: "contexte", secteur: ["serveurs", "visiteurs"], icone: "alerte",
       titre: "Limites", sous: "le revers de la médaille",
       definition: [
         "Le mandataire est un **point unique de défaillance** (*single point of failure*): s'il tombe, plus rien ne passe. On le **double** souvent (deux mandataires qui se partagent une adresse).",
@@ -441,7 +450,7 @@ const CONCEPT = {
   ],
 
   visite: [
-    { noeud: null, texte: "Voici la carte. Au centre, la **figure principale**: des requêtes partent d'Internet (à gauche), passent par le **mandataire inverse** et atteignent les serveurs du **réseau privé** (à droite). Autour, trois anneaux: ses **rôles**, les **prérequis**, et l'**hébergement web** où on le rencontre. L'icône livre explique tout ce que tu vois." },
+    { noeud: null, texte: "Voici la carte. Au centre, la **figure principale**: des requêtes partent d'Internet (à gauche), passent par le **mandataire inverse** et atteignent les serveurs du **réseau privé** (à droite). Autour, trois anneaux: ses **rôles**, les **prérequis**, et l'**hébergement web** où on le rencontre. Deux **cadrans** prolongent la figure: à gauche ce qui se joue côté visiteurs, à droite côté serveurs, et sur la frontière ce qui touche le mandataire lui-même. L'icône livre explique tout ce que tu vois." },
     { noeud: "client-serveur", texte: "Point de départ: sur le web, un **client** demande et un **serveur** répond. Garde en tête que le mandataire va jouer **les deux rôles**." },
     { noeud: "requete-http", texte: "La demande est une **requête HTTP**: une méthode, un chemin, des [[en-têtes|en-tete]]. Le mandataire va **lire** ces informations pour décider où envoyer la requête." },
     { noeud: "dns", texte: "Le **DNS** traduit le nom du site en adresse. Ici, il donne **l'adresse du mandataire**, jamais celle des serveurs internes." },
@@ -463,6 +472,12 @@ const CONCEPT = {
       reponse: "cache",
       indices: ["Je fais partie des rôles du mandataire.", "Je rends le site plus rapide pour les demandes répétées.", "Je peux servir une version périmée si ma durée de conservation est trop longue."],
       explication: "La **mise en cache** répond à la place des serveurs tant que la copie est valide."
+    },
+    {
+      type: "classer",
+      element: "dns",
+      indices: ["Demande-toi qui interroge le DNS: le navigateur du visiteur, ou le mandataire?", "Le DNS intervient avant même que la requête atteigne le mandataire.", "Il donne l'adresse publique du mandataire, jamais celle des serveurs internes."],
+      explication: "Le **DNS** sert les **visiteurs**: il leur donne l'adresse du mandataire. Les serveurs internes n'y figurent pas."
     },
     {
       type: "enchainer",
@@ -491,6 +506,12 @@ const CONCEPT = {
       reponse: ["routage", "repartition", "cache", "chiffrement"],
       indices: ["Ces visiteurs ne passent plus par le centre de la carte.", "Tout ce que le mandataire fait n'a lieu que si la requête le traverse.", "Regarde l'anneau des rôles en entier."],
       explication: "Un accès direct court-circuite **tous** les rôles: ni routage, ni répartition, ni cache, ni chiffrement."
+    },
+    {
+      type: "classer",
+      element: "routage",
+      indices: ["Le routage lit ce qui arrive d'Internet: le nom et le chemin demandés.", "Il choisit ensuite un serveur du réseau privé.", "Il ne se range ni d'un côté ni de l'autre."],
+      explication: "Le **routage** relie les deux mondes: il lit la demande du visiteur et choisit le serveur interne. C'est le cœur du mandataire, sur la **frontière**."
     },
     {
       type: "enchainer",

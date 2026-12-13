@@ -22,6 +22,8 @@
   --brique: #b03a2e;
   --brique-clair: #f6dcd7;
   --vert: #2e7a4d;
+  /* Teintes des cadrans (carte et miniature du menu) */
+  --secteur-1: #c9850f; --secteur-2: #3f6fb0; --secteur-3: #c8553d; --secteur-4: #4f8f3a;
   --vert-clair: #dcefe2;
 
   /* Typographie: lettrage de carte (DIN) pour titres, étiquettes et nombres; police système pour lire */

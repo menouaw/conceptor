@@ -62,20 +62,33 @@
     }
   }
 
-  /* Miniature de la carte: les trois anneaux et chaque élément à sa place réelle;
-     un élément déjà exploré est plein, les autres sont creux. */
-  const RAYONS = [0, 38, 62, 86];
+  /* Miniature de la carte: les trois anneaux (en ellipse, comme la carte), les frontières des cadrans
+     et chaque élément à sa place réelle; un élément déjà exploré est plein, les autres sont creux. */
+  const RAYONS = [0, 36, 60, 84];
+  const pt = (r, angle) => pointEllipse(r, angle).map(v => v.toFixed(1));
   function orbiteSVG(f) {
     const pts = f.orbite || [];
-    const anneaux = [1, 2, 3].map(a => `<circle class="mo-anneau mo-${a}" r="${RAYONS[a]}"/>`).join('');
+    const anneaux = [1, 2, 3].map(a => `<ellipse class="mo-anneau mo-${a}" rx="${(RAYONS[a] * ELLIPSE).toFixed(1)}" ry="${RAYONS[a]}"/>`).join('');
+    const ell = r => `M${(-r * ELLIPSE).toFixed(1)},0 A${(r * ELLIPSE).toFixed(1)},${r} 0 1 0 ${(r * ELLIPSE).toFixed(1)},0 A${(r * ELLIPSE).toFixed(1)},${r} 0 1 0 ${(-r * ELLIPSE).toFixed(1)},0 Z`;
+    const BANDES = [[24, 48], [48, 72], [72, 94]];
+    const teintes = BANDES.map(([a, b], i) => `<path class="mo-teinte mo-${i + 1}" fill-rule="evenodd" d="${ell(b)} ${ell(a)}"/>`).join('') +
+      (f.secteurs >= 2 ? bornesSecteurs(f.secteurs).map(([d, fin], i) => {
+        const [x1, y1] = pt(94, d), [x2, y2] = pt(94, fin);
+        return `<path class="mo-teinte-secteur secteur-${i + 1}" d="M0,0 L${x1},${y1} A${(94 * ELLIPSE).toFixed(1)},94 0 ${fin - d > 180 ? 1 : 0} 1 ${x2},${y2} Z"/>`;
+      }).join('') : '');
+    const frontieres = f.secteurs >= 2 ? bornesSecteurs(f.secteurs).map(([d]) => {
+      const [ux, uy] = pointEllipse(1, d), u = Math.hypot(ux, uy), t = Math.min(26 / Math.abs(ux / u || 1e-6), 20 / Math.abs(uy / u || 1e-6));
+      const [x2, y2] = pt(94, d);
+      return `<line class="mo-frontiere" x1="${(ux / u * t).toFixed(1)}" y1="${(uy / u * t).toFixed(1)}" x2="${x2}" y2="${y2}"/>`;
+    }).join('') : '';
     const points = pts.map(([id, a, angle]) => {
-      const r = RAYONS[a] || 86, t = angle * Math.PI / 180;
+      const [x, y] = pt(RAYONS[a] || 84, angle);
       const vu = f.prog.visites.has(id) ? ' vu' : '';
-      return `<circle class="mo-point mo-${a}${vu}" cx="${(r * Math.cos(t)).toFixed(1)}" cy="${(r * Math.sin(t)).toFixed(1)}" r="5"/>`;
+      return `<circle class="mo-point mo-${a}${vu}" cx="${x}" cy="${y}" r="5"/>`;
     }).join('');
     const icone = ICONES[f.icone || f.theme.icone] || '';
     return `<svg class="mini-orbite" viewBox="-160 -96 320 192" aria-hidden="true" focusable="false">
-      ${anneaux}${points}
+      <g class="mo-teintes">${teintes}</g>${anneaux}${frontieres}${points}
       <rect class="mo-centre" x="-23" y="-17" width="46" height="34" rx="9"/>
       <svg x="-11" y="-11" width="22" height="22" viewBox="0 0 24 24" class="mo-icone">${icone}</svg>
     </svg>`;

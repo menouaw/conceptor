@@ -26,6 +26,10 @@ const Conceptor = (() => {
     indicesAtelier: true,
     glisse: false,
     etiquettesAnneaux: [],
+    titresSecteurs: [],
+    rayons: [],
+    voisines: {},
+    interagi: false,
     echelle: 0
   };
   let svg, monde;
@@ -177,16 +181,18 @@ const Conceptor = (() => {
     monde.setAttribute('transform', `translate(${w / 2 - x * k} ${hh / 2 - y * k}) scale(${k})`);
     majEchelle();
   }
-  /* Lisibilité quand on dézoome: les éléments et les étiquettes d'anneaux grossissent
-     pour que leurs titres restent lisibles (≈ 12,5 px à l'écran); les étiquettes de liens s'effacent. */
-  function majEchelle() {
-    const k = etat.cam.k;
+  /* Lisibilité quand on dézoome: les éléments, les étiquettes d'anneaux et les titres de cadrans grossissent
+     pour que leurs titres restent lisibles (≈ 12,5 px à l'écran). */
+  const ECHELLE_MAX = 1.8;
+  const echellePour = k => Math.min(ECHELLE_MAX, Math.max(1, 12.5 / (19 * k)));
+  function majEchelle(k = etat.cam.k) {
     svg.classList.toggle('loin', k < 0.55);
-    const s = Math.min(1.8, Math.max(1, 12.5 / (19 * k)));
+    const s = echellePour(k);
     if (Math.abs(s - etat.echelle) < 0.01) return;
     etat.echelle = s;
     for (const n of etat.noeuds.values()) if (!n.centre) n.g.setAttribute('transform', `translate(${n.x} ${n.y}) scale(${s})`);
     for (const e of etat.etiquettesAnneaux) e.g.setAttribute('transform', `translate(0 ${-e.r}) scale(${s})`);
+    for (const t of etat.titresSecteurs) t.setAttribute('font-size', (26 * s).toFixed(1));
   }
   let volEnCours = 0;
   function volerVers(x, y, k, duree = 750) {
@@ -199,19 +205,30 @@ const Conceptor = (() => {
       appliquerCamera();
     });
   }
-  const rayonMonde = () => Math.max(...etat.concept.anneaux.map(a => a.rayon)) + 120;
-  /* bas: hauteur (px) masquée en bas de l'écran par un bandeau; la carte remonte d'autant */
+  /* Emprise de la carte (anneaux, titres de cadrans, centre, éléments) en coordonnées du monde */
+  function emprise() {
+    const B = ['#couche-anneaux', '#couche-centre', '#couche-noeuds'].map(s => $(s).getBBox()).filter(b => b.width);
+    const x1 = Math.min(...B.map(b => b.x)), y1 = Math.min(...B.map(b => b.y));
+    const x2 = Math.max(...B.map(b => b.x + b.width)), y2 = Math.max(...B.map(b => b.y + b.height));
+    return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
+  /* Vue d'ensemble: toute la carte, sous la barre d'outils.
+     bas: hauteur (px) masquée en bas de l'écran par un bandeau; la carte remonte d'autant. */
   function vueEnsemble(duree, bas = 0) {
     const { w, h: hh } = taille();
-    const k = Math.min(w, hh - bas) / (2 * rayonMonde());
-    return volerVers(0, bas / (2 * k), k, duree);
+    const haut = 76, utile = Math.max(120, hh - bas - haut - 12);
+    const cadrer = () => { const b = emprise(); return { b, k: Math.min((w - 48) / b.w, utile / b.h) }; };
+    let { k } = cadrer();
+    majEchelle(k);            // les éléments grossissent en vue d'ensemble: on recadre avec leur taille finale
+    const r = cadrer();
+    k = r.k;
+    majEchelle();
+    const cx = r.b.x + r.b.w / 2, cy = r.b.y + r.b.h / 2;
+    const yEcran = haut + utile / 2;
+    return volerVers(cx, cy - (yEcran - hh / 2) / k, k, duree);
   }
-  /* Vue de départ: le centre et le premier anneau, pour que les textes restent lisibles */
-  function vueDepart(duree) {
-    const { w, h: hh } = taille();
-    const k = Math.min(1, Math.min(w, hh) / (2 * (etat.concept.anneaux[0].rayon + 60)));
-    return volerVers(0, 0, k, duree);
-  }
+  /* Vue de départ: la carte entière, aucun élément coupé au bord de l'écran */
+  function vueDepart(duree) { return vueEnsemble(duree); }
   function zoomer(facteur, mx, my) {
     const { w, h: hh } = taille();
     if (mx === undefined) { mx = w / 2; my = hh / 2; }
@@ -226,6 +243,14 @@ const Conceptor = (() => {
     const { w, h: hh } = taille();
     if (n.centre) return Math.min(1.4, Math.min(w / (n.demiL * 2 + 140), hh / (n.demiH * 2 + 160)));
     return Math.min(1.35, Math.max(0.7, Math.min(w, hh) / 620));
+  }
+  function installerZones() {
+    $('#couche-zones').addEventListener('click', e => {
+      const z = e.target.closest('[data-zone]');
+      if (!z) return;
+      e.stopPropagation();
+      cliquerZone(z);
+    });
   }
   function installerDeplacement() {
     let appui = null;
@@ -296,20 +321,61 @@ const Conceptor = (() => {
     el('circle', { r }, bp);
     iconeSVG('plongee', -r * 0.68, -r * 0.68, r * 1.36, bp);
   }
-  function dessiner() {
-    const C = etat.concept;
-    const cAnneaux = $('#couche-anneaux'), cLiens = $('#couche-liens'), cCentre = $('#couche-centre'), cNoeuds = $('#couche-noeuds');
-
+  /* Rayons des anneaux (demi-hauteur de l'ellipse): au moins celui conseillé, puis agrandis jusqu'à ce
+     qu'aucun élément ne chevauche un voisin, le centre, un élément d'un anneau intérieur ou un nom d'anneau.
+     F: place prévue pour le grossissement maximal des titres en vue d'ensemble (aucun chevauchement à aucun zoom). */
+  const RAYONS_MIN = [430, 660, 890], MARGE = 14;
+  const F = ECHELLE_MAX;
+  const chevauche = (a, b) => Math.abs(a.x - b.x) < a.l + b.l + MARGE && Math.abs(a.y - b.y) < a.h + b.h + MARGE;
+  function calculerRayons(C, items, centre) {
+    const R = [], fixes = [{ x: 0, y: 0, l: centre.l, h: centre.h }];
     C.anneaux.forEach((a, i) => {
-      el('circle', { r: a.rayon, class: `anneau anneau-${i + 1}` }, cAnneaux);
-      const g = el('g', { class: `anneau-etiquette anneau-${i + 1}`, transform: `translate(0 ${-a.rayon})` }, cAnneaux);
+      const ici = items.filter(it => it.anneau === i);
+      const poser = r => ici.map(it => { const [x, y] = pointEllipse(r, it.angle); return { x, y, l: it.l * F, h: it.h * F }; });
+      let r = Math.max(a.rayon || 0, RAYONS_MIN[i] || 0, i ? R[i - 1] + 190 : 0), P = poser(r);
+      const conflit = () => P.some((p, j) => fixes.some(q => chevauche(p, q)) || P.some((q, m) => m > j && chevauche(p, q)));
+      while (conflit() && r < 4000) { r += 15; P = poser(r); }
+      R[i] = r;
+      fixes.push(...P);
+    });
+    return R;
+  }
+  /* Arc d'ellipse pour un texte qui suit l'arrondi, toujours lisible (jamais à l'envers) */
+  function arcTitre(R, c, delta) {
+    const haut = Math.sin(c * Math.PI / 180) < 0;
+    const [a, b] = haut ? [c - delta, c + delta] : [c + delta, c - delta];
+    const p1 = pointEllipse(R, a), p2 = pointEllipse(R, b);
+    return `M${p1[0].toFixed(1)},${p1[1].toFixed(1)} A${(R * ELLIPSE).toFixed(1)},${R.toFixed(1)} 0 0 ${haut ? 1 : 0} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  /* Angle du titre d'un cadran: au plus près du haut ou du bas (là où l'arc est presque horizontal), sans toucher les frontières */
+  function angleTitre([d, f], marge) {
+    if (f - d <= 2 * marge) return (d + f) / 2;
+    let meilleur = null;
+    for (const cible of [-90, 270, 90, 450]) {   // le haut d'abord: à égalité, le titre monte
+      const c = Math.min(f - marge, Math.max(d + marge, cible));
+      if (!meilleur || Math.abs(c - cible) < meilleur.ecart) meilleur = { c, ecart: Math.abs(c - cible) };
+    }
+    return meilleur.c;
+  }
+  function dessiner() {
+    const C = etat.concept, S = C.secteurs || [];
+    const cAnneaux = $('#couche-anneaux'), cLiens = $('#couche-liens'), cCentre = $('#couche-centre'), cNoeuds = $('#couche-noeuds'), cZones = $('#couche-zones');
+    const gTeintes = el('g', { class: 'teintes' }, cAnneaux), gEllipses = el('g', {}, cAnneaux), gFrontieres = el('g', { class: 'frontieres' }, cAnneaux), gTitres = el('g', { class: 'titres-secteurs' }, cAnneaux);
+    const place = placerElements(C);
+    const items = [];
+
+    // Noms d'anneaux (mesurés avant le placement)
+    const etiquettes = C.anneaux.map((a, i) => {
+      const g = el('g', { class: `anneau-etiquette anneau-${i + 1}` }, cAnneaux);
       const t = el('text', { y: 6, texte: a.nom }, g);
       const b = t.getBBox();
       const decal = a.icone ? 15 : 0;
       t.setAttribute('x', decal);
-      g.insertBefore(el('rect', { x: b.x - 16 - decal, y: b.y - 7, width: b.width + 32 + 2 * decal, height: b.height + 14, rx: (b.height + 14) / 2 }), t);
+      const larg = b.width + 32 + 2 * decal, haut = b.height + 14;
+      g.insertBefore(el('rect', { x: b.x - 16 - decal, y: b.y - 7, width: larg, height: haut, rx: haut / 2 }), t);
       if (a.icone) iconeSVG(a.icone, b.x - decal - 6, -11, 22, g);
-      etat.etiquettesAnneaux.push({ g, r: a.rayon });
+      items.push({ anneau: i, angle: -90, l: larg / 2, h: haut / 2 });
+      return g;
     });
 
     // Centre: la figure principale, dessinée par une scène
@@ -318,19 +384,19 @@ const Conceptor = (() => {
     const gc = el('g', { class: 'noeud noeud-centre', 'data-id': ce.id }, cCentre);
     el('rect', { class: 'centre-fond', x: -L / 2, y: -H / 2, width: L, height: H, rx: 28 }, gc);
     rendreActivable(gc, ce.id, ce.titre);
-    etat.noeuds.set(ce.id, { donnees: ce, g: gc, x: 0, y: 0, demiL: L / 2 + 6, demiH: H / 2 + 6, centre: true, rang: 0 });
+    const centre = { donnees: ce, g: gc, x: 0, y: 0, demiL: L / 2 + 6, demiH: H / 2 + 6, centre: true, rang: 0, place: {} };
+    etat.noeuds.set(ce.id, centre);
     if (ce.scene && scenes[ce.scene]) {
       try { scenes[ce.scene](el('g', { class: 'scene' }, gc), api); } catch (e) { console.error(e); }
     }
     if (ce.plongee) badgePlongee(gc, L / 2 - 6, -H / 2 + 6, 14);
 
+    // Éléments: dessinés, mesurés, puis placés sur leur anneau
+    const aPlacer = [];
     for (const n of C.noeuds) {
       const ia = C.anneaux.findIndex(a => a.id === n.anneau);
       if (ia < 0) { console.warn('Anneau inconnu pour', n.id); continue; }
-      const a = C.anneaux[ia];
-      const ang = n.angle * Math.PI / 180;
-      const x = a.rayon * Math.cos(ang), y = a.rayon * Math.sin(ang);
-      const g = el('g', { class: `noeud anneau-${ia + 1}`, transform: `translate(${x} ${y})`, 'data-id': n.id }, cNoeuds);
+      const g = el('g', { class: `noeud anneau-${ia + 1}`, 'data-id': n.id }, cNoeuds);
       const fond = el('rect', { class: 'noeud-fond' }, g);
       const t1 = el('text', { class: 'noeud-titre', y: n.sous ? -3 : 6, texte: n.titre }, g);
       const t2 = n.sous ? el('text', { class: 'noeud-sous', y: 17, texte: n.sous }, g) : null;
@@ -349,9 +415,73 @@ const Conceptor = (() => {
         iconeSVG(n.icone, cx - 11, -11, 22, g);
       }
       if (n.plongee) badgePlongee(g, larg / 2 - 6, -haut / 2 + 2, 12);
+      if (etat.voisines[n.id]) {
+        const bc = el('g', { class: 'badge-carte', transform: `translate(${larg / 2 - 6} ${haut / 2 - 2})` }, g);
+        el('circle', { r: 12 }, bc);
+        iconeSVG('carte', -8, -8, 16, bc);
+      }
       rendreActivable(g, n.id, n.titre);
-      etat.noeuds.set(n.id, { donnees: n, g, x, y, demiL: larg / 2 + 4, demiH: haut / 2 + 4, rang: ia + 1 });
+      const p = place[n.id];
+      items.push({ anneau: ia, angle: p.angle, l: larg / 2 + 4, h: haut / 2 + 4 });
+      aPlacer.push({ n, g, ia, p, larg, haut });
     }
+
+    const R = calculerRayons(C, items, { l: L / 2 + 6, h: H / 2 + 6 });
+    const Rext = R[R.length - 1] || 900;
+    etat.rayons = R;
+    C.anneaux.forEach((a, i) => {
+      el('ellipse', { rx: R[i] * ELLIPSE, ry: R[i], class: `anneau anneau-${i + 1}` }, gEllipses);
+      etiquettes[i].setAttribute('transform', `translate(0 ${-R[i]})`);
+      etat.etiquettesAnneaux.push({ g: etiquettes[i], r: R[i] });
+    });
+    // Teintes très légères: une bande par anneau (centrée sur lui), une part par cadran; elles se mélangent où elles se croisent
+    // Bord extérieur serré (110) pour ne pas agrandir la carte au-delà de ses éléments
+    const bords = R.map((r, i) => [i ? (R[i - 1] + r) / 2 : r - Math.min(110, ((R[1] ?? r + 200) - r) / 2), i < R.length - 1 ? (r + R[i + 1]) / 2 : r + Math.min(110, (r - (R[i - 1] ?? r - 200)) / 2)]);
+    const ellipseD = r => `M${-r * ELLIPSE},0 A${r * ELLIPSE},${r} 0 1 0 ${r * ELLIPSE},0 A${r * ELLIPSE},${r} 0 1 0 ${-r * ELLIPSE},0 Z`;
+    bords.forEach(([dedans, dehors], i) => el('path', { class: `teinte-anneau anneau-${i + 1}`, d: ellipseD(dehors) + ' ' + ellipseD(Math.max(1, dedans)), 'fill-rule': 'evenodd' }, gTeintes));
+    etat.rayonTeinte = bords.length ? bords[bords.length - 1][1] : Rext;
+    for (const { n, g, ia, p, larg, haut } of aPlacer) {
+      const [x, y] = pointEllipse(R[ia], p.angle);
+      g.setAttribute('transform', `translate(${x} ${y})`);
+      etat.noeuds.set(n.id, { donnees: n, g, x, y, demiL: larg / 2 + 4, demiH: haut / 2 + 4, rang: ia + 1, place: p });
+    }
+
+    // Cadrans: frontières, titres sur l'arrondi extérieur, zones cliquables (défi «classer»)
+    if (S.length >= 2) {
+      const B = bornesSecteurs(S.length);
+      const Rzone = etat.rayonTeinte + 30;
+      B.forEach(([d], i) => {
+        const [ux, uy] = pointEllipse(1, d), u = Math.hypot(ux, uy);
+        const p1 = bord(centre, ux / u, uy / u), p2 = pointEllipse(Rext + 120, d);
+        el('line', { class: 'frontiere', x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] }, gFrontieres);
+        const avant = S[(i - 1 + S.length) % S.length].id, apres = S[i].id;
+        const z = el('line', { class: 'zone-clic zone-frontiere', 'data-zone': 'f:' + [avant, apres].sort().join('|'), x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] }, cZones);
+        z.dataset.nom = S.length === 2 ? 'la frontière' : `la frontière entre «${S[(i - 1 + S.length) % S.length].nom}» et «${S[i].nom}»`;
+      });
+      const zones = el('g', {}, cZones);
+      cZones.insertBefore(zones, cZones.firstChild);
+      etat.titresSecteurs = [];
+      S.forEach((s, i) => {
+        const [d, f] = B[i];
+        const p1 = pointEllipse(Rzone, d), p2 = pointEllipse(Rzone, f);
+        const Rt0 = etat.rayonTeinte, q1 = pointEllipse(Rt0, d), q2 = pointEllipse(Rt0, f);
+        el('path', { class: `teinte-secteur secteur-${i + 1}`, d: `M0,0 L${q1[0]},${q1[1]} A${Rt0 * ELLIPSE},${Rt0} 0 ${f - d > 180 ? 1 : 0} 1 ${q2[0]},${q2[1]} Z` }, gTeintes);
+        const z = el('path', { class: 'zone-clic zone-secteur', 'data-zone': s.id, d: `M0,0 L${p1[0]},${p1[1]} A${Rzone * ELLIPSE},${Rzone} 0 ${f - d > 180 ? 1 : 0} 1 ${p2[0]},${p2[1]} Z` }, zones);
+        z.dataset.nom = '«' + s.nom + '»';
+        const Rt = Rext + 92;
+        const longueur = s.nom.length * 26 * 0.56 * 1.8;
+        const marge = (longueur / 2 + 60) / (Rt * ELLIPSE) * 180 / Math.PI;
+        const c = angleTitre([d, f], marge);
+        const bas = Math.sin(c * Math.PI / 180) > 0;
+        const delta = Math.min(85, (longueur / 2 + 80) / (Rt * ELLIPSE) * 180 / Math.PI);
+        const chemin = el('path', { id: 'arc-secteur-' + i, d: arcTitre(bas ? Rt + 50 : Rt, c, delta), fill: 'none' }, gTitres);
+        const t = el('text', { class: `titre-secteur secteur-${i + 1}`, 'font-size': 26 }, gTitres);
+        const tp = el('textPath', { href: '#' + chemin.id, startOffset: '50%' }, t);
+        tp.textContent = s.nom;
+        etat.titresSecteurs.push(t);
+      });
+    }
+
     // Pastille «déjà visité» pour tous les éléments
     for (const n of etat.noeuds.values()) {
       const bv = el('g', { class: 'badge-visite', transform: `translate(${-n.demiL + 8} ${-n.demiH + 8})` }, n.g);
@@ -382,6 +512,12 @@ const Conceptor = (() => {
         ge.insertBefore(el('rect', { x: bb.x - 5, y: bb.y - 2, width: bb.width + 10, height: bb.height + 4, rx: 6 }), t);
       }
     }
+    // Libellés des liens: seulement au survol ou à la sélection d'un élément
+    for (const [id, n] of etat.noeuds) {
+      const liens = () => svg.querySelectorAll(`.lien[data-de="${id}"], .lien[data-vers="${id}"]`);
+      n.g.addEventListener('pointerenter', () => liens().forEach(l => l.classList.add('survole')));
+      n.g.addEventListener('pointerleave', () => liens().forEach(l => l.classList.remove('survole')));
+    }
   }
 
   /* ---------- Sélection et panneau ---------- */
@@ -390,6 +526,7 @@ const Conceptor = (() => {
   function selectionner(id, { voler = true, onglet = 'comprendre' } = {}) {
     const n = etat.noeuds.get(id);
     if (!n) return;
+    etat.interagi = true;
     etat.selection = id;
     svg.classList.add('focus-actif');
     for (const [nid, m] of etat.noeuds) { m.g.classList.toggle('choisi', nid === id); m.g.classList.remove('relie'); }
@@ -410,6 +547,14 @@ const Conceptor = (() => {
     for (const l of svg.querySelectorAll('.lien')) l.classList.remove('relie');
     fermerPanneau();
   }
+  /* «côté serveurs», «sur la frontière»: le cadran d'un élément, en minuscule sauf sigle */
+  function lieuSecteur(p) {
+    const S = etat.concept.secteurs || [];
+    if (!p || S.length < 2) return '';
+    if (p.frontiere) return 'sur la frontière';
+    const nom = S[p.secteur]?.nom || '';
+    return /^.\p{Ll}/u.test(nom) ? nom.charAt(0).toLowerCase() + nom.slice(1) : nom;
+  }
   function remplirPanneau(n, onglet) {
     const d = n.donnees;
     const anneau = etat.concept.anneaux.find(a => a.id === d.anneau);
@@ -417,7 +562,7 @@ const Conceptor = (() => {
     p.style.setProperty('--c', n.rang ? `var(--anneau-${n.rang})` : 'var(--accent)');
     p.style.setProperty('--c-clair', n.rang ? `var(--anneau-${n.rang}-clair)` : 'var(--accent-clair)');
     $('#panneau-icone').innerHTML = iconeHTML(d.icone || (anneau && anneau.icone) || 'livre');
-    $('#panneau-surtitre').textContent = n.centre ? 'Au centre' : (anneau ? anneau.nom : '');
+    $('#panneau-surtitre').textContent = n.centre ? 'Au centre' : [anneau ? anneau.nom : '', lieuSecteur(n.place)].filter(Boolean).join(', ');
     $('#panneau-titre').textContent = d.titre;
     $('#panneau-anglais').innerHTML = d.anglais ? `(<em>${echapper(d.anglais)}</em>)` : '';
     remplir($('#onglet-comprendre'),
@@ -434,7 +579,10 @@ const Conceptor = (() => {
     $('#onglet-pieges').replaceChildren(h('ul', { class: 'pieges' }, ...(d.pieges || []).map(t => h('li', { html: iconeHTML('alerte', 'piege-ic') + balisage(t) }))));
     $('#onglet-tester').replaceChildren(d.qcm ? rendreQCM(d.qcm) : h('p', { texte: 'Pas de question pour cet élément.' }));
     $('#btn-plonger').hidden = !d.plongee;
-    $('#panneau > footer').hidden = !d.plongee;
+    const voisine = etat.voisines[d.id];
+    $('#lien-voisine').hidden = !voisine;
+    if (voisine) $('#lien-voisine').href = encodeURIComponent(voisine) + '.html';
+    $('#panneau > footer').hidden = !d.plongee && !voisine;
     choisirOnglet(onglet);
     $('.onglets-corps').scrollTop = 0;
   }
@@ -496,10 +644,41 @@ const Conceptor = (() => {
   const TYPES_DEFI = {
     designer: { icone: 'doigt', nom: 'Désigne l’élément' },
     enchainer: { icone: 'etapes', nom: 'Clique les étapes dans l’ordre' },
-    hypothese: { icone: 'fiole', nom: 'Hypothèse: sélectionne puis valide' }
+    hypothese: { icone: 'fiole', nom: 'Hypothèse: sélectionne puis valide' },
+    classer: { icone: 'secteur', nom: 'Range l’élément dans son cadran' }
   };
   const listeDefis = () => { const E = etat.concept.entrainement; return Array.isArray(E) ? E : (E?.defis || []); };
   const attendus = q => [].concat(q.reponse);
+  /* Défi «classer»: zone attendue (identifiant du cadran, ou «f:a|b» pour une frontière) */
+  function zoneAttendue(q) {
+    const sec = [].concat(etat.noeuds.get(q.element)?.donnees.secteur || []);
+    return sec.length === 2 ? 'f:' + sec.slice().sort().join('|') : sec[0];
+  }
+  function liensDe(id) { return svg.querySelectorAll(`.lien[data-de="${id}"], .lien[data-vers="${id}"]`); }
+  /* Défi «classer»: l'élément, les autres éléments de son anneau et tous les liens sont masqués
+     (sinon la place laissée vide trahirait le cadran); on les révèle à la réponse. */
+  function cacherElement(id, cacher) {
+    if (!cacher) { for (const e of svg.querySelectorAll('.cache-classer')) e.classList.remove('cache-classer'); return; }
+    const rang = etat.noeuds.get(id)?.rang;
+    for (const n of etat.noeuds.values()) if (rang && n.rang === rang) n.g.classList.add('cache-classer');
+    svg.querySelectorAll('.lien').forEach(l => l.classList.add('cache-classer'));
+  }
+  function cliquerZone(z) {
+    const D = etat.defi;
+    if (!D || D.fini || etat.glisse) return;
+    const q = listeDefis()[D.i];
+    if (q.type !== 'classer') return;
+    if (z.dataset.zone === zoneAttendue(q)) {
+      z.classList.add('zone-juste');
+      cacherElement(q.element, false);
+      etat.noeuds.get(q.element)?.g.classList.add('defi-juste');
+      conclure(true);
+    } else {
+      D.erreurs++;
+      z.classList.remove('zone-faux'); void z.getBBox(); z.classList.add('zone-faux');
+      direDefi('Ce n’est pas ' + echapper(z.dataset.nom || '') + '.', 'faux');
+    }
+  }
   const titreDe = id => etat.noeuds.get(id)?.donnees.titre || id;
   function poserIcone(e, nom, libelle) {
     e.innerHTML = iconeHTML(nom);
@@ -522,7 +701,10 @@ const Conceptor = (() => {
     poserIcone($('#defi-type'), t.icone, t.nom);
     $('#defi-compteur').textContent = (D.i + 1) + ' / ' + L.length;
     majScore();
-    $('#defi-consigne').innerHTML = balisage(q.consigne);
+    const classer = q.type === 'classer';
+    svg.classList.toggle('en-classer', classer);
+    if (classer) cacherElement(q.element, true);
+    $('#defi-consigne').innerHTML = balisage(q.consigne || ('Où se range «' + titreDe(q.element) + '»? Clique son cadran, ou la frontière s’il relève des deux côtés.'));
     $('#defi-indices').replaceChildren();
     $('#defi-retour').replaceChildren();
     $('#defi-suite').replaceChildren();
@@ -578,6 +760,7 @@ const Conceptor = (() => {
   function conclure(reussi, revele = false) {
     const D = etat.defi, L = listeDefis(), q = L[D.i];
     D.fini = true;
+    if (q.type === 'classer') cacherElement(q.element, false);
     const premier = reussi && !D.erreurs && !D.indices;
     D.resultats[D.i] = premier;
     let verdict;
@@ -598,6 +781,14 @@ const Conceptor = (() => {
   function revelerDefi() {
     const D = etat.defi, q = listeDefis()[D.i];
     nettoyerMarques();
+    if (q.type === 'classer') {
+      cacherElement(q.element, false);
+      etat.noeuds.get(q.element)?.g.classList.add('defi-juste');
+      svg.querySelector(`.zone-clic[data-zone="${zoneAttendue(q)}"]`)?.classList.add('zone-juste');
+      D.erreurs++;
+      conclure(false, true);
+      return;
+    }
     attendus(q).forEach((id, i) => {
       const n = etat.noeuds.get(id);
       if (!n) return;
@@ -655,6 +846,9 @@ const Conceptor = (() => {
     $('#defi').hidden = true;
   }
   function nettoyerMarques() {
+    svg.classList.remove('en-classer');
+    for (const z of svg.querySelectorAll('.zone-clic')) z.classList.remove('zone-juste', 'zone-faux');
+    for (const e of svg.querySelectorAll('.cache-classer')) e.classList.remove('cache-classer');
     for (const n of etat.noeuds.values()) {
       n.g.classList.remove('defi-choisi', 'defi-juste', 'defi-faux', 'defi-faux-fixe', 'defi-oublie');
       n.g.querySelector('.defi-rang')?.remove();
@@ -1077,10 +1271,20 @@ const Conceptor = (() => {
       r.setProperty('--accent-fonce', t.fonce);
       r.setProperty('--accent-clair', t.clair);
     }
+    etat.voisines = meta.cartes_voisines || {};
+    $('#aide-voisine').hidden = !Object.keys(etat.voisines).length;
     for (const e of document.querySelectorAll('[data-icone]')) e.insertAdjacentHTML('afterbegin', iconeHTML(e.dataset.icone));
     $('#aide-anneaux').replaceChildren(
       h('li', { class: 'aide-centre', html: '<span class="aide-ic">' + iconeHTML(C.centre.icone || 'centre') + '</span>Au centre: le mécanisme, animé' }),
       ...C.anneaux.map((a, i) => h('li', { class: `anneau-${i + 1}`, html: '<span class="aide-ic">' + iconeHTML(a.icone || 'anneaux') + '</span>' + echapper(a.nom) + (a.aide ? ': ' + echapper(a.aide) : '') })));
+    const S = C.secteurs || [];
+    if (S.length >= 2) {
+      $('#aide-secteurs').hidden = false;
+      $('#aide-secteurs').replaceChildren(
+        h('li', { class: 'aide-axe', html: '<span class="aide-ic">' + iconeHTML('secteur') + '</span>' + (C.axe ? balisage(C.axe) : 'Cadrans: un même découpage pour tous les anneaux') }),
+        ...S.map((s, i) => h('li', { html: `<i class="aide-teinte secteur-${i + 1}" aria-hidden="true"></i><strong>` + echapper(s.nom) + '</strong>' + (s.aide ? ': ' + balisage(s.aide) : '') })),
+        h('li', { html: '<i class="aide-trait trait-frontiere" aria-hidden="true"></i>Sur une frontière: ce qui relève des deux côtés' }));
+    }
     if (!listeDefis().length) $('#btn-defis').hidden = true;
     if (!listeAteliers().length) $('#btn-ateliers').hidden = true;
   }
@@ -1092,13 +1296,16 @@ const Conceptor = (() => {
     chargerVisites();
     dessiner();
     installerDeplacement();
+    installerZones();
     installerInterface();
     installerDefinitions();
     majBoutonsPause();
     majProgression();
     vueDepart(0);
     appliquerCamera();
-    new ResizeObserver(() => appliquerCamera()).observe(svg);
+    // Tant que la personne n'a pas bougé la carte, elle reste cadrée en entier quand la fenêtre change
+    for (const t of ['pointerdown', 'wheel', 'keydown']) document.addEventListener(t, () => { etat.interagi = true; }, { once: true, passive: true, capture: true });
+    new ResizeObserver(() => { if (etat.interagi) appliquerCamera(); else { vueDepart(0); appliquerCamera(); } }).observe(svg);
     prochaineImage(tic);
   }
 

@@ -51,6 +51,7 @@ const ICONES = {
   atelier: '<path d="M4 20h7"/><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/>',
   crayon: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
   rejouer: '<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/>',
+  secteur: '<circle cx="12" cy="12" r="9"/><path d="M12 12V3M12 12l7.8 4.5"/>',
   /* Domaines */
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>',
   neurones: '<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M6.7 7.1l3.6 3.8M6.7 16.9l3.6-3.8M13.7 10.9l3.6-3.8M13.7 13.1l3.6 3.8"/>',
@@ -94,6 +95,63 @@ function themePour(meta) {
   }
   const d = String((meta && meta.domaine) || '').toLowerCase();
   return THEMES.find(t => t.motifs.some(m => d.includes(m))) || THEMES[THEMES.length - 1];
+}
+
+/* ===== Géométrie de la carte, partagée par le moteur, l'assembleur et le menu =====
+   Anneaux en ellipse (plus larges que hauts, comme l'écran). Cadrans: un seul découpage pour tous
+   les anneaux, parts égales; le premier commence en haut et tourne dans le sens des aiguilles d'une
+   montre (avec deux cadrans, le premier est à droite). Angles en degrés: 0 = droite, 90 = bas, -90 = haut.
+   Un élément dont `secteur` liste deux cadrans voisins se pose sur leur frontière. */
+const ELLIPSE = 1.6;
+const ECART_FRONTIERE = 9;
+function bornesSecteurs(n) {
+  const pas = 360 / n;
+  return Array.from({ length: n }, (_, i) => [-90 + i * pas, -90 + (i + 1) * pas]);
+}
+/* Angle de la frontière entre deux cadrans voisins (jamais celle du haut, réservée aux noms d'anneaux, si une autre existe) */
+function angleFrontiere(secteurs, a, b) {
+  const n = secteurs.length, ia = secteurs.findIndex(s => s.id === a), ib = secteurs.findIndex(s => s.id === b);
+  if (ia < 0 || ib < 0) return null;
+  const B = bornesSecteurs(n), cand = [];
+  if ((ia + 1) % n === ib) cand.push(B[ia][1]);
+  if ((ib + 1) % n === ia) cand.push(B[ib][1]);
+  const bas = cand.filter(x => ((x % 360) + 360) % 360 !== 270);
+  return (bas.length ? bas : cand)[0] ?? null;
+}
+/* Angle de chaque élément: celui écrit par l'auteur s'il existe, sinon réparti dans son cadran
+   (ou sur sa frontière). Retourne { id: { angle, secteur: index | null, frontiere: [a, b] | null } }. */
+function placerElements(C) {
+  const S = C.secteurs || [], B = bornesSecteurs(S.length || 1), res = {}, groupes = {};
+  for (const n of C.noeuds || []) {
+    const sec = [].concat(n.secteur || []);
+    let cle, info;
+    if (S.length && sec.length === 2) {
+      const f = angleFrontiere(S, sec[0], sec[1]);
+      info = { secteur: null, frontiere: sec, base: f };
+      cle = n.anneau + '|f|' + f;
+    } else if (S.length && sec.length === 1) {
+      const i = S.findIndex(s => s.id === sec[0]);
+      info = { secteur: i, frontiere: null };
+      cle = n.anneau + '|s|' + i;
+    } else info = { secteur: null, frontiere: null };
+    res[n.id] = { ...info, angle: Number.isFinite(n.angle) ? n.angle : null };
+    if (cle && !Number.isFinite(n.angle)) (groupes[cle] ||= []).push(n.id);
+  }
+  for (const [cle, ids] of Object.entries(groupes)) {
+    const [, genre] = cle.split('|');
+    ids.forEach((id, j) => {
+      const r = res[id];
+      if (genre === 'f') r.angle = r.base + (j - (ids.length - 1) / 2) * ECART_FRONTIERE * 2;
+      else { const [d, f] = B[r.secteur]; r.angle = d + (j + 0.5) * (f - d) / ids.length; }
+    });
+  }
+  for (const r of Object.values(res)) { delete r.base; if (r.angle === null) r.angle = 0; }
+  return res;
+}
+/* Point d'une ellipse de «rayon» R (demi-hauteur) à l'angle a (degrés) */
+function pointEllipse(R, a, e = ELLIPSE) {
+  const t = a * Math.PI / 180;
+  return [R * e * Math.cos(t), R * Math.sin(t)];
 }
 
 /* Icône en HTML (chaîne): <svg class="ic"> au trait, couleur = currentColor */

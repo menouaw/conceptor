@@ -1,6 +1,6 @@
 ---
 name: conceptor
-description: Génère une carte interactive en 2D (fichier HTML autonome, hors ligne) pour comprendre un concept visuellement - figure centrale animée, anneaux de contexte, panneau d'explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte (désigner un élément, cliquer un enchaînement dans l'ordre, trouver ce qu'une hypothèse met en échec), trois ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, et définitions des termes techniques au survol. Pose des questions de cadrage, affiche l'analyse et fait valider le plan avant de générer; indexe les cartes dans une page menu. Utilise cette compétence dès que l'utilisateur veut «comprendre un concept», «une carte du concept», «une page visuelle / interactive» sur une notion, réviser une notion de cours, ou tape /conceptor suivi d'un concept.
+description: Génère une carte interactive en 2D (fichier HTML autonome, hors ligne) pour comprendre un concept visuellement - figure centrale animée, anneaux de contexte découpés en cadrans, panneau d'explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte (désigner un élément, cliquer un enchaînement dans l'ordre, trouver ce qu'une hypothèse met en échec, ranger un élément dans son cadran), trois ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, et définitions des termes techniques au survol. Pose des questions de cadrage, affiche l'analyse et fait valider le plan avant de générer; indexe les cartes dans une page menu. Utilise cette compétence dès que l'utilisateur veut «comprendre un concept», «une carte du concept», «une page visuelle / interactive» sur une notion, réviser une notion de cours, ou tape /conceptor suivi d'un concept.
 ---
 
 # Conceptor: carte interactive d'un concept
@@ -13,7 +13,10 @@ Annonce chaque étape par une ligne courte («Étape 2/6: cadrage») et tiens la
 
 ## Choix déjà tranchés (ne pas les redemander)
 
-- Format: **carte orbitale** — figure centrale animée, 3 anneaux de contexte, déplacement et zoom, **plongée** dans les éléments.
+- Format: **carte orbitale** — figure centrale animée, 3 anneaux de contexte (en ellipse, à la forme de l'écran), déplacement et zoom, **plongée** dans les éléments.
+- **Cadrans**: un seul découpage, commun aux trois anneaux, en 2, 3 ou 4 parts égales, tiré d'un **axe propre au concept** (la distance au centre dit la proximité, l'angle dit la nature). Un élément qui relève de deux cadrans voisins se pose **sur leur frontière**. Pas d'axe honnête: pas de cadrans. Titres des cadrans sur l'arrondi extérieur. **Teintes**: une couleur par cadran et une par bande d'anneau, très légères (opacité de 10 à 16 %), mélangées là où elles se croisent; les cadres des éléments restent opaques, la lecture n'est pas gênée. Le moteur calcule les angles et agrandit les anneaux pour aérer.
+- Liens entre cartes: un élément qui a sa propre carte (même slug, ou champ `carte`) y mène; l'assembleur ajoute le lien et réassemble les cartes concernées.
+- Libellés des liens: visibles au survol ou à la sélection d'un élément, jamais en permanence. En vue d'ensemble, les sous-titres des éléments sont masqués (trop petits); la carte entière s'affiche au départ, on zoome ou on clique pour lire.
 - Source: le **nom du concept** suffit; contenu rédigé à partir de tes connaissances, complété par les réponses de cadrage.
 - Animations: flux et transitions toujours; **simulation manipulable** (curseurs, interrupteurs) quand le concept s'y prête.
 - Au clic: panneau à 4 onglets-icônes (comprendre + allégorie, exemple, pièges, question).
@@ -49,10 +52,11 @@ Pose les questions avec l'**outil de questions à choix** de ton environnement (
 - le **concept clef** en deux phrases;
 - la **figure centrale**: le mécanisme lui-même, animé (jamais une décoration);
 - les **3 anneaux** (noms brefs) et leurs éléments, 12 à 16 au total, chacun avec son icône;
+- les **cadrans**: l'axe en une phrase, 2 à 4 parts (noms de 1 à 3 mots), le cadran de chaque élément et ceux posés sur une frontière (un quart au plus), ou la raison de ne pas en mettre; un tableau anneaux × cadrans avec les effectifs montre l'équilibre. Essaie d'abord l'axe que montre la figure centrale; si un découpage en 4 laisse un cadran presque vide, passe à 3 ou 2;
 - les **plongées** et ce qu'on peut y manipuler;
 - l'**allégorie** principale;
 - le **parcours de la visite guidée**;
-- les **défis** prévus (6 à 8, des trois types);
+- les **défis** prévus (6 à 9, des trois types, plus 1 ou 2 «classer» si la carte a des cadrans);
 - les **3 ateliers**: titre bref, situation en une phrase, demandes prévues;
 - les termes du **glossaire** (une liste de mots suffit);
 - ce que tu **écartes** et pourquoi (une ligne).
@@ -67,7 +71,7 @@ Crée `<projet>/sources/<slug>/` avec trois fichiers:
 - `simulations.js` — la scène centrale et les plongées.
 
 **Lis [reference/modele.md](reference/modele.md) avant d'écrire**: champs, règles de rédaction, défis, glossaire, ateliers, icônes, API des simulations, pièges du moteur.
-**Exemple complet et testé**: [exemples/mandataire-inverse/](exemples/mandataire-inverse/) (niveau découverte, 15 éléments, 5 plongées, 7 défis, 3 ateliers, 18 termes de glossaire). Inspire-toi de sa structure et de ses petits outils de simulation, pas de son contenu.
+**Exemple complet et testé**: [exemples/mandataire-inverse/](exemples/mandataire-inverse/) (niveau découverte, 15 éléments en deux cadrans «côté visiteurs / côté serveurs», 5 plongées, 9 défis, 3 ateliers, 18 termes de glossaire). Inspire-toi de sa structure et de ses petits outils de simulation, pas de son contenu.
 
 Rédige les ateliers en dernier, une fois le glossaire posé: ils en réutilisent les termes.
 Écris `simulations.js` une plongée à la fois et vérifie la syntaxe au fur et à mesure (`node --check`).
@@ -87,11 +91,11 @@ node <compétence>/outils/assembler.mjs <projet>/sources/<slug> <projet>/cartes/
 
 Si un **navigateur intégré** est disponible (volet du navigateur dans Claude Code), vérifie aussi:
 1. Ouvre `file:///…/cartes/<slug>.html`; aucune erreur dans la console.
-2. Lisibilité: vue d'ensemble (bouton ou `Conceptor.etat.cam.k`), titres lisibles, pas de chevauchement.
+2. Lisibilité, mesurée par script à 1280 × 800: les `getBoundingClientRect()` des éléments (`.noeud`), des noms d'anneaux (`.anneau-etiquette`) et des titres de cadrans (`.titre-secteur`) ne se recouvrent pas deux à deux et restent dans l'écran; la vue de départ montre donc toute la carte sans élément coupé; titres lisibles, pas de chevauchement; titres des cadrans à l'endroit, près du haut; libellés des liens absents au repos, visibles au survol d'un élément (`pointerenter`).
 3. Clique chaque élément (au besoin `dispatchEvent(new MouseEvent('click', {bubbles: true}))` sur `[data-id=…]`): panneau rempli, aucun onglet vide.
 4. Chaque plongée (`#btn-plonger`): actionne les commandes par script et vérifie **l'état** (journal, compteurs), pas seulement l'image.
 5. Visite guidée jusqu'au bout; elle enchaîne sur les défis.
-6. Défis: pour chacun, une mauvaise réponse puis la bonne (clics sur `[data-id]`, `#defi-valider` pour les hypothèses); le bilan s'affiche.
+6. Défis: pour chacun, une mauvaise réponse puis la bonne (clics sur `[data-id]`, `#defi-valider` pour les hypothèses, clic sur `.zone-secteur[data-zone=…]` ou `.zone-frontiere` pour «classer», l'élément à classer étant masqué jusqu'à la réponse); le bilan s'affiche.
 7. Ateliers (`#btn-ateliers`): ouvre chacun, remplis une demande (`textarea` + évènement `input`), affiche un indice, puis «Correction»: chaque demande montre sa proposition, les points clefs repérés sont pré-cochés, le bilan s'affiche; aucun débordement horizontal dans un volet étroit.
 8. Définitions: un `pointerover` sur un `dfn.terme` visible affiche `#definition` avec le bon texte.
 9. Alignement des barres, mesuré par script (pas à l'œil), à 1280 et 768 de large: dans `#barre`, les bandeaux (`.bandeau-actions`), les en-têtes d'atelier et de plongée et la barre d'outils du menu, les éléments visibles ont la même hauteur (`getBoundingClientRect().height`) et le même centre vertical à 1px près; `#barre` tient sur une rangée.

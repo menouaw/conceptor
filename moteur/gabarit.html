@@ -22,6 +22,7 @@
         <g id="couche-liens"></g>
         <g id="couche-centre"></g>
         <g id="couche-noeuds"></g>
+        <g id="couche-zones" class="zones"></g>
       </g>
     </svg>
 
@@ -53,12 +54,15 @@
         <div>
           <h3 data-icone="oeil">Ce que tu vois</h3>
           <ul class="aide-liste" id="aide-anneaux"></ul>
+          <ul class="aide-liste" id="aide-secteurs" hidden></ul>
           <ul class="aide-liste">
             <li><i class="aide-trait trait-flux" aria-hidden="true"></i>Flux, dans le sens de la flèche</li>
             <li><i class="aide-trait trait-oppose" aria-hidden="true"></i>Opposition, contrepartie</li>
             <li><i class="aide-trait trait-simple" aria-hidden="true"></i>Relation simple</li>
             <li><i class="pastille pastille-plongee" data-icone="plongee" aria-hidden="true"></i>Plongée: simulation à manipuler</li>
             <li><i class="pastille pastille-visite" data-icone="coche" aria-hidden="true"></i>Élément déjà exploré</li>
+            <li id="aide-voisine" hidden><i class="pastille pastille-carte" data-icone="carte" aria-hidden="true"></i>Concept qui a sa propre carte</li>
+            <li>Libellé d’un lien: au survol d’un élément</li>
           </ul>
           <p class="aide-typo"><strong>gras</strong> notion clef · <em>italique</em> exemple, terme anglais · <u>souligné</u> piège · <dfn class="terme-exemple">pointillés</dfn> définition au survol</p>
         </div>
@@ -153,6 +157,7 @@
     </div>
     <footer>
       <button type="button" id="btn-plonger" class="bouton plonger" data-icone="plongee">Plonger</button>
+      <a id="lien-voisine" class="bouton secondaire voisine" data-icone="carte" hidden>Ouvrir sa carte</a>
     </footer>
   </aside>
 </div>

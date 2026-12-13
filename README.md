@@ -8,7 +8,7 @@ On tape `/conceptor` suivi d'un concept (ou «aide-moi à comprendre …»). Cla
 
 1. pose 3 ou 4 questions de cadrage (niveau, contexte d'usage, points à approfondir);
 2. affiche son analyse et un aperçu de la carte, puis attend la validation;
-3. génère une page HTML autonome: figure centrale animée, 3 anneaux de contexte, explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte, 3 ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, définitions des termes techniques au survol;
+3. génère une page HTML autonome: figure centrale animée, 3 anneaux de contexte découpés en cadrans selon un axe propre au concept, explications au clic, plongées avec simulations, visite guidée, défis joués sur la carte, 3 ateliers de cas concrets (facile, intermédiaire, difficile) à réponses rédigées avec indices et correction, définitions des termes techniques au survol;
 4. contrôle la carte, l'ajoute à la page menu `index.html`, puis la livre.
 
 Les pages fonctionnent hors ligne, d'un double-clic, dans n'importe quel navigateur récent.

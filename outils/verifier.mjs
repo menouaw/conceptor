@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const lire = f => readFileSync(f, 'utf8');
-export const TYPES_DEFI = ['designer', 'enchainer', 'hypothese'];
+export const TYPES_DEFI = ['designer', 'enchainer', 'hypothese', 'classer'];
+const TYPES_OBLIGATOIRES = ['designer', 'enchainer', 'hypothese'];
 
 export function chargerConcept(source) {
   const contenu = lire(join(source, 'contenu.js'));
@@ -60,25 +61,65 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
   }
   if (C.centre?.scene && simulations && !sim(C.centre.scene)) E(`scène «${C.centre.scene}» introuvable dans simulations.js`);
 
-  // Placement
+  // Placement: cadrans (angles calculés) ou angles écrits à la main
+  const S = C.secteurs || [];
   const parAnneau = {};
   for (const n of C.noeuds || []) {
     if (!anneaux.some(a => a.id === n.anneau)) E(`${n.id}: anneau inconnu «${n.anneau}»`);
-    if (typeof n.angle !== 'number') { E(`${n.id}: angle manquant`); continue; }
-    const d = ((n.angle + 90 + 540) % 360) - 180;
-    if (Math.abs(d) < 25) A(`${n.id}: angle ${n.angle}° trop près du haut (-90°), où se posent les étiquettes d’anneaux`);
     (parAnneau[n.anneau] ||= []).push(n);
   }
-  const ecartMin = [35, 40, 30];
-  anneaux.forEach((a, i) => {
-    const L = (parAnneau[a.id] || []).slice().sort((x, y) => x.angle - y.angle);
-    for (let j = 0; j < L.length; j++) {
-      const x = L[j], y = L[(j + 1) % L.length];
-      if (x === y) continue;
-      const ecart = ((y.angle - x.angle) + 360) % 360 || 360;
-      if (ecart < (ecartMin[i] ?? 30)) A(`anneau ${a.id}: ${x.id} et ${y.id} trop proches (${ecart}°)`);
+  if (S.length) {
+    if (S.length < 2 || S.length > 4) E(`${S.length} cadran(s): 2, 3 ou 4 sont prévus (sinon, pas de cadrans du tout)`);
+    const idsS = new Set();
+    for (const sc of S) {
+      if (!sc.id) E('un cadran n’a pas d’identifiant');
+      else if (idsS.has(sc.id)) E(`cadran en double: ${sc.id}`);
+      idsS.add(sc.id);
+      if (!sc.nom) E(`cadran ${sc.id}: pas de nom`);
+      else if (sc.nom.length > 18) A(`cadran «${sc.nom}»: nom trop long (18 caractères au plus, il suit l’arrondi de la carte)`);
+      if (!sc.aide) A(`cadran ${sc.id}: pas d’«aide» (ce qu’il regroupe, montré dans l’aide «livre»)`);
     }
-  });
+    if (!C.axe) A('cadrans sans «axe»: une phrase qui dit selon quoi les éléments sont rangés');
+    const idx = id => S.findIndex(x => x.id === id);
+    let frontieres = 0;
+    const surFrontiere = {};
+    for (const n of C.noeuds || []) {
+      const sec = [].concat(n.secteur || []);
+      if (!sec.length) { E(`${n.id}: pas de «secteur» (la carte a des cadrans)`); continue; }
+      if (sec.length > 2) { E(`${n.id}: «secteur» liste plus de deux cadrans`); continue; }
+      if (sec.some(x => idx(x) < 0)) { E(`${n.id}: cadran inconnu «${sec.join(', ')}»`); continue; }
+      if (sec.length === 2) {
+        frontieres++;
+        const [i, j] = sec.map(idx), n2 = S.length;
+        if (!((i + 1) % n2 === j || (j + 1) % n2 === i) || i === j) E(`${n.id}: «${sec.join('» et «')}» ne sont pas voisins, pas de frontière commune`);
+        else if (n2 > 2 && ((i === n2 - 1 && j === 0) || (j === n2 - 1 && i === 0))) A(`${n.id}: frontière du haut, réservée aux noms d’anneaux; range les cadrans autrement`);
+        const k = n.anneau + '|' + sec.slice().sort().join('|');
+        surFrontiere[k] = (surFrontiere[k] || 0) + 1;
+        if (surFrontiere[k] === 3) A(`anneau ${n.anneau}: plus de deux éléments sur la même frontière`);
+      }
+      if (Number.isFinite(n.angle)) A(`${n.id}: «angle» inutile avec des cadrans (calculé par le moteur)`);
+    }
+    const nb = (C.noeuds || []).length;
+    if (nb && frontieres / nb > 0.25) A(`${frontieres} éléments sur ${nb} posés sur une frontière: au-delà d’un quart, le découpage est sans doute mal choisi`);
+    for (const sc of S) if (!(C.noeuds || []).some(n => [].concat(n.secteur || []).length === 1 && [].concat(n.secteur)[0] === sc.id)) A(`cadran «${sc.nom}» vide: un cadran sans élément n’apporte rien`);
+  } else {
+    for (const n of C.noeuds || []) {
+      if (typeof n.angle !== 'number') { E(`${n.id}: angle manquant (ou ajoute des cadrans)`); continue; }
+      const d = ((n.angle + 90 + 540) % 360) - 180;
+      if (Math.abs(d) < 25) A(`${n.id}: angle ${n.angle}° trop près du haut (-90°), où se posent les étiquettes d’anneaux`);
+    }
+    const ecartMin = [35, 40, 30];
+    anneaux.forEach((a, i) => {
+      const L = (parAnneau[a.id] || []).filter(n => typeof n.angle === 'number').sort((x, y) => x.angle - y.angle);
+      for (let j = 0; j < L.length; j++) {
+        const x = L[j], y = L[(j + 1) % L.length];
+        if (x === y) continue;
+        const ecart = ((y.angle - x.angle) + 360) % 360 || 360;
+        if (ecart < (ecartMin[i] ?? 30)) A(`anneau ${a.id}: ${x.id} et ${y.id} trop proches (${ecart}°)`);
+      }
+    });
+  }
+  for (const n of C.noeuds || []) if (n.carte && (typeof n.carte !== 'string' || !/^[a-z0-9-]+$/.test(n.carte))) E(`${n.id}: «carte» doit être le slug d’une carte (minuscules, chiffres, tirets)`);
 
   for (const l of C.liens || []) {
     if (!existe(l.de)) E(`lien: élément inconnu «${l.de}»`);
@@ -93,11 +134,21 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
   else {
     if (defis.length < 5) A(`${defis.length} défis: 6 à 8 sont conseillés`);
     const types = new Set(defis.map(d => d.type));
-    for (const t of TYPES_DEFI) if (!types.has(t)) A(`aucun défi de type «${t}»`);
+    for (const t of TYPES_OBLIGATOIRES) if (!types.has(t)) A(`aucun défi de type «${t}»`);
+    if (S.length >= 2 && !types.has('classer')) A('la carte a des cadrans: ajoute 1 ou 2 défis «classer»');
   }
   defis.forEach((d, i) => {
     const ou = `défi ${i + 1}`;
     if (!TYPES_DEFI.includes(d.type)) E(`${ou}: type inconnu «${d.type}» (${TYPES_DEFI.join(', ')})`);
+    if (d.type === 'classer') {
+      if (S.length < 2) E(`${ou}: «classer» demande des cadrans`);
+      const cible = (C.noeuds || []).find(n => n.id === d.element);
+      if (!cible) E(`${ou}: élément à classer «${d.element}» inconnu (champ «element»)`);
+      else if (!cible.secteur) E(`${ou}: «${d.element}» n’a pas de cadran`);
+      if (!Array.isArray(d.indices) || d.indices.length !== 3) A(`${ou}: 3 indices progressifs sont attendus`);
+      if (!d.explication) A(`${ou}: pas d’explication`);
+      return;
+    }
     if (!d.consigne) E(`${ou}: pas de consigne`);
     const rep = [].concat(d.reponse || []);
     if (!rep.length) E(`${ou}: pas de réponse`);
