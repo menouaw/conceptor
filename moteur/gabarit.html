@@ -153,9 +153,12 @@
       <p id="panneau-surtitre"></p>
       <h2 id="panneau-titre"></h2>
       <p id="panneau-anglais"></p>
-      <a id="panneau-retour" class="icone u-trame" href="#" hidden data-icone="trame" aria-label="Retour à la trame" data-bulle="Retour à la trame"></a>
-      <button type="button" id="panneau-pleine" class="icone" data-icone="plein-ecran" aria-label="Pleine page" data-bulle="Pleine page" aria-pressed="false"></button>
-      <button type="button" id="panneau-fermer" class="icone" data-icone="fermer" aria-label="Fermer le panneau"></button>
+      <div class="panneau-actions">
+        <a id="panneau-retour" class="icone u-trame" href="#" hidden data-icone="trame" aria-label="Retour à la trame" data-bulle="Retour à la trame"></a>
+        <button type="button" id="btn-plonger" class="icone plonger" data-icone="plongee" aria-label="Plonger dans la simulation" data-bulle="Plonger"></button>
+        <button type="button" id="panneau-pleine" class="icone" data-icone="plein-ecran" aria-label="Pleine page" data-bulle="Pleine page" aria-pressed="false"></button>
+        <button type="button" id="panneau-fermer" class="icone" data-icone="fermer" aria-label="Fermer le panneau"></button>
+      </div>
     </header>
     <div role="tablist" aria-label="Contenu de l'élément" id="onglets">
       <button type="button" role="tab" id="tab-comprendre" data-onglet="comprendre" aria-controls="onglet-comprendre" data-icone="oeil" aria-label="Comprendre" data-bulle="Comprendre"></button>
@@ -170,7 +173,6 @@
       <div role="tabpanel" id="onglet-tester" aria-labelledby="tab-tester" tabindex="0" hidden></div>
     </div>
     <footer>
-      <button type="button" id="btn-plonger" class="icone plonger" data-icone="plongee" aria-label="Plonger dans la simulation" data-bulle="Plonger"></button>
       <a id="lien-voisine" class="icone voisine" data-icone="carte" aria-label="Ouvrir sa carte" data-bulle="Ouvrir sa carte" hidden></a>
     </footer>
   </aside>

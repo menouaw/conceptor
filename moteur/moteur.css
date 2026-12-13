@@ -187,13 +187,11 @@ strong { font-weight: 650; }
 #panneau-titre { margin: 0; font-size: 25px; line-height: 1.15; }
 #panneau-anglais { margin: 2px 0 0; color: var(--encre-douce); font-size: 14px; }
 #panneau-anglais:empty { display: none; }
-#panneau-fermer { position: absolute; top: 14px; right: 12px; }
-#panneau-pleine { position: absolute; top: 14px; right: 56px; }
-/* Retour vers la trame: dans l'en-tête, seulement en pleine page (ailleurs, celui de la barre suffit) */
-#panneau-retour { position: absolute; top: 14px; right: 100px; }
-#panneau-retour[data-bulle]::after { left: auto; right: 0; translate: 0 0; }
+/* Actions du panneau, en haut à droite: (retour à la trame, en pleine page), plonger, pleine page, fermer */
+.panneau-actions { position: absolute; top: 14px; right: 12px; display: flex; gap: 4px; align-items: center; }
+.panneau-actions [data-bulle]::after { left: auto; right: 0; translate: 0 0; }
 #app:not(.panneau-plein) #panneau-retour { display: none; }
-#panneau > header { padding-right: 100px; }
+#panneau > header { padding-right: 150px; }
 
 /* Pleine page: le panneau prend tout l'écran, texte agrandi et centré (lecture de loin, projection) */
 #app.panneau-plein { grid-template-columns: 0 1fr; }
@@ -243,9 +241,9 @@ pre { background: #1f2633; color: #e8ecf2; padding: 12px 14px; border-radius: 10
 .qcm { border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; margin: 0 0 16px; }
 .qcm legend { float: left; width: 100%; font-weight: 600; padding: 0; margin-bottom: 6px; }
 .qcm legend + * { clear: both; }
-.qcm-choix { display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; margin-top: 4px; }
+.qcm-choix { display: flex; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; margin-top: 4px; }
 .qcm-choix:hover { background: var(--fond); }
-.qcm-choix input { margin-top: 5px; }
+.qcm-choix input { flex: none; margin: 0; }
 .lettre { font-weight: 700; color: var(--accent); min-width: 1.1em; }
 .qcm-choix.est-bonne { background: var(--vert-clair); border-color: var(--vert); }
 .qcm-choix.est-fausse { background: var(--brique-clair); border-color: var(--brique); }
