@@ -517,6 +517,36 @@ const Conceptor = (() => {
   }
 
   /* ---------- Sélection et panneau ---------- */
+  /* Largeur du panneau: réglable en tirant son bord gauche (ou au clavier), gardée d'une carte à l'autre */
+  const CLE_LARGEUR = 'conceptor:largeur-panneau';
+  const bornerLargeur = l => Math.round(Math.min(Math.max(l, 340), Math.max(340, Math.min(1000, innerWidth * 0.7))));
+  function largeurPanneau(l, garder = true) {
+    const app = $('#app'), p = $('#panneau-poignee');
+    if (l == null) { app.style.removeProperty('--l-panneau'); p.removeAttribute('aria-valuenow'); if (garder) try { localStorage.removeItem(CLE_LARGEUR); } catch { /* stockage indisponible */ } return; }
+    l = bornerLargeur(l);
+    app.style.setProperty('--l-panneau', l + 'px');
+    p.setAttribute('aria-valuenow', l);
+    if (garder) try { localStorage.setItem(CLE_LARGEUR, String(l)); } catch { /* stockage indisponible */ }
+  }
+  function poigneePanneau() {
+    const p = $('#panneau-poignee');
+    try { const l = Number(localStorage.getItem(CLE_LARGEUR)); if (l) largeurPanneau(l, false); } catch { /* stockage indisponible */ }
+    p.addEventListener('pointerdown', ev => {
+      ev.preventDefault(); p.setPointerCapture(ev.pointerId); document.body.classList.add('redimension');
+      const bouger = e => largeurPanneau(innerWidth - e.clientX, false);
+      const finir = e => { p.removeEventListener('pointermove', bouger); p.removeEventListener('pointerup', finir); document.body.classList.remove('redimension'); largeurPanneau(innerWidth - e.clientX); };
+      p.addEventListener('pointermove', bouger); p.addEventListener('pointerup', finir);
+    });
+    p.addEventListener('dblclick', () => largeurPanneau(null));
+    p.addEventListener('keydown', e => {
+      const actuelle = $('#panneau').getBoundingClientRect().width, pas = e.shiftKey ? 80 : 20;
+      if (e.key === 'ArrowLeft') largeurPanneau(actuelle + pas);
+      else if (e.key === 'ArrowRight') largeurPanneau(actuelle - pas);
+      else if (e.key === 'Home') largeurPanneau(null);
+      else return;
+      e.preventDefault();
+    });
+  }
   function ouvrirPanneau() { $('#panneau').hidden = false; $('#app').classList.add('panneau-ouvert'); }
   function fermerPanneau() { pleinePage(false); $('#panneau').hidden = true; $('#app').classList.remove('panneau-ouvert'); }
   /* Pleine page: le panneau de l'élément occupe tout l'écran, en grand, pour le lire de loin (projection) */
@@ -962,7 +992,8 @@ const Conceptor = (() => {
     if (!d) return;
     cacherDefinition(true);
     termeActif = t;
-    const voir = d.voir && etat.noeuds.get(d.voir) ? etat.noeuds.get(d.voir).donnees.titre : '';
+    // Pas de renvoi «Sur la carte» vers l'élément dont le panneau est déjà ouvert
+    const voir = d.voir && d.voir !== etat.selection && etat.noeuds.get(d.voir) ? etat.noeuds.get(d.voir).donnees.titre : '';
     bulleDef.innerHTML = '<p class="def-terme">' + echapper(d.terme) + '</p><p>' + balisage(sansTermes(d.def)) + '</p>' +
       (voir ? '<p class="def-voir">' + iconeHTML('anneaux') + ' Sur la carte: ' + echapper(voir) + '</p>' : '');
     bulleDef.hidden = false;
@@ -1320,6 +1351,7 @@ const Conceptor = (() => {
     $('#panneau-fermer').addEventListener('click', () => { quitterVisite(); deselectionner(); });
     $('#panneau-pleine').addEventListener('click', () => pleinePage());
     $('#btn-plonger').addEventListener('click', () => etat.selection && plonger(etat.selection));
+    poigneePanneau();
     $('#plongee-retour').addEventListener('click', () => sortirPlongee());
     $('#visite-prec').addEventListener('click', () => { if (etat.visite > 0) { etat.visite--; etapeVisite(); } });
     $('#visite-suiv').addEventListener('click', () => {

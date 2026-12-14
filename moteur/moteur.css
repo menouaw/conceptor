@@ -177,7 +177,15 @@ strong { font-weight: 650; }
 .gl-voir:hover, .gl-voir:focus-visible { background: var(--accent); color: #fff; outline: none; }
 
 /* ----- Panneau latéral ----- */
-#panneau { background: var(--surface); border-left: 1px solid var(--trait); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+#panneau { position: relative; background: var(--surface); border-left: 1px solid var(--trait); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+/* Poignée de largeur: le bord gauche du panneau */
+#panneau-poignee { position: absolute; top: 0; bottom: 0; left: 0; width: 8px; z-index: 4; cursor: col-resize; touch-action: none; }
+#panneau-poignee::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: transparent; transition: background .15s; }
+#panneau-poignee:hover::after, #panneau-poignee:focus-visible::after, body.redimension #panneau-poignee::after { background: var(--accent); }
+#panneau-poignee:focus-visible { outline: none; }
+body.redimension { cursor: col-resize; user-select: none; }
+body.redimension #app { transition: none; }
+#app.panneau-plein #panneau-poignee { display: none; }
 #panneau > header { position: relative; padding: 16px 54px 12px 84px; min-height: 84px; border-bottom: 1px solid var(--trait); border-top: 5px solid var(--c, var(--accent)); background: linear-gradient(90deg, var(--c-clair, var(--accent-clair)), transparent 70%); }
 #panneau-icone { position: absolute; left: 20px; top: 17px; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--c, var(--accent)); border: 2px solid var(--c, var(--accent)); }
 #panneau-icone .ic { width: 26px; height: 26px; vertical-align: 0; }
