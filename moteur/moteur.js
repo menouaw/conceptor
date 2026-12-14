@@ -1258,6 +1258,21 @@ const Conceptor = (() => {
     if (!sim || !expl || !sim.querySelector(':scope > .sim-commandes')) return;
     sim.classList.add('sim-agencee');
     sim.append(expl);
+    // Remplir sans trou: si les commandes (contenu réel, pas la boîte étirée) tiennent à côté du dessin,
+    // l'explication occupe toute la largeur dessous; sinon elle reste sous le dessin et les boîtes s'étirent.
+    const dessin = sim.querySelector(':scope > .sim-svg'), cmd = sim.querySelector(':scope > .sim-commandes');
+    if (!dessin) return;
+    let attente = 0;
+    const choisir = () => {
+      attente = 0;
+      const haut = cmd.getBoundingClientRect().top, dernier = cmd.lastElementChild;
+      const contenu = dernier ? dernier.getBoundingClientRect().bottom - haut + parseFloat(getComputedStyle(cmd).paddingBottom || 0) : 0;
+      sim.classList.toggle('expl-large', contenu <= dessin.getBoundingClientRect().height + 24);
+    };
+    const plusTard = () => { if (!attente) attente = requestAnimationFrame(choisir); };
+    new ResizeObserver(plusTard).observe(dessin);
+    new MutationObserver(plusTard).observe(cmd, { childList: true, subtree: true, characterData: true });
+    choisir();
   }
   function sortirPlongee(revenir = true) {
     if (!etat.plongee) return;

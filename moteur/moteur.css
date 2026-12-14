@@ -277,9 +277,13 @@ pre { background: #1f2633; color: #e8ecf2; padding: 12px 14px; border-radius: 10
 /* Dessin et explication à gauche, commandes à droite sur toute la hauteur */
 .sim-agencee { grid-template-rows: auto 1fr; }
 .sim-agencee > .sim-svg { grid-column: 1; grid-row: 1; }
-.sim-agencee > .sim-commandes { grid-column: 2; grid-row: 1 / span 2; }
-.sim-agencee > .sim-explication { grid-column: 1; grid-row: 2; margin-top: 0; align-self: start; }
-@container (max-width: 720px) { .sim.sim-agencee > * { grid-column: 1; grid-row: auto; } }
+.sim-agencee > .sim-commandes { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
+.sim-agencee > .sim-explication { grid-column: 1; grid-row: 2; margin-top: 0; align-self: stretch; }
+/* Pas de trou: commandes plus courtes que le dessin → l'explication passe sous les deux colonnes,
+   et les commandes s'étirent à la hauteur du dessin (choix fait par le moteur, voir agencerPlongee) */
+.sim-agencee.expl-large > .sim-commandes { grid-row: 1; }
+.sim-agencee.expl-large > .sim-explication { grid-column: 1 / -1; grid-row: 2; }
+@container (max-width: 720px) { .sim.sim-agencee > *, .sim.sim-agencee.expl-large > * { grid-column: 1; grid-row: auto; } }
 .sim-svg { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); display: block; }
 .sim-commandes { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 14px 16px; font-size: 15px; line-height: 1.45; }
 .sim-commandes h3 { font-size: 15px; color: var(--encre-douce); margin: 4px 0 8px; }
