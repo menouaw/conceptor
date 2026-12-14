@@ -66,7 +66,7 @@ Prérequis: Node 18 ou plus récent, sans aucune dépendance à installer.
 
 ```
 conceptor/
-  SKILL.md                  déroulé en 6 étapes, choix déjà tranchés
+  SKILL.md                  déroulé en 7 étapes, choix déjà tranchés
   reference/modele.md       modèle de contenu, règles pédagogiques, défis, ateliers, simulations
   reference/precisions.md   précisions entre crochets, mise à jour d'une carte
   exemples/mandataire-inverse/   exemple complet: notion de réseau, niveau découverte

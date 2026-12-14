@@ -2,8 +2,8 @@
 /* Contrôle un concept sans navigateur: node verifier.mjs <dossier-source>
    Erreurs: la carte ne fonctionnerait pas (identifiant inconnu, réponse impossible…).
    Avertissements: la carte fonctionne, mais une règle de conception n'est pas respectée. */
-import { readFileSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ici = dirname(fileURLToPath(import.meta.url));
@@ -19,7 +19,7 @@ export function chargerIcones() {
   return new Function(`${lire(join(ici, '..', 'moteur', 'commun.js'))}\nreturn ICONES;`)();
 }
 
-export function verifier(C, { simulations = '', icones = chargerIcones(), meta = null } = {}) {
+export function verifier(C, { simulations = '', icones = chargerIcones(), meta = null, projet = null } = {}) {
   const erreurs = [], avert = [];
   const E = (m) => erreurs.push(m), A = (m) => avert.push(m);
   if (!C || typeof C !== 'object') { E('CONCEPT absent'); return { erreurs, avertissements: avert }; }
@@ -239,7 +239,51 @@ export function verifier(C, { simulations = '', icones = chargerIcones(), meta =
   };
   parcourir(C, '');
   if (ecarts.length) A(`typographie (${ecarts.length} écart(s): pas d’espace avant : ; ! ? », «clef», «évènement»): ${ecarts.slice(0, 4).join(' | ')}`);
+  if (projet) for (const m of liensEntreCartes(C, projet, meta)) A(m);
   return { erreurs, avertissements: avert };
+}
+
+/* Liens entre cartes: un élément dont le concept a déjà sa propre carte doit y mener, et réciproquement.
+   Cartes connues: les pages de <projet>/cartes (bloc concept-meta) et les meta.json de <projet>/sources. */
+const normal = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export function cartesConnues(projet) {
+  const cartes = new Map();
+  const ajouter = (m, ou) => { if (m?.slug && !cartes.has(m.slug)) cartes.set(m.slug, { slug: m.slug, titre: m.titre, anglais: m.terme_anglais, ou }); };
+  const dc = join(projet, 'cartes');
+  if (existsSync(dc)) for (const f of readdirSync(dc).filter(n => n.endsWith('.html'))) {
+    const b = lire(join(dc, f)).match(/<script type="application\/json" id="concept-meta">([\s\S]*?)<\/script>/);
+    try { if (b) ajouter(JSON.parse(b[1]), `cartes/${f}`); } catch { /* bloc illisible: ignoré */ }
+  }
+  const ds = join(projet, 'sources');
+  if (existsSync(ds)) for (const d of readdirSync(ds, { withFileTypes: true }).filter(x => x.isDirectory())) {
+    const f = join(ds, d.name, 'meta.json');
+    try { if (existsSync(f)) ajouter(JSON.parse(lire(f)), `sources/${d.name}`); } catch { /* ignoré */ }
+  }
+  return cartes;
+}
+export function liensEntreCartes(C, projet, meta = null) {
+  const msgs = [], slug = meta?.slug || C.slug;
+  const memeConcept = (n, k) => n.id === k.slug || (normal(n.titre) && (normal(n.titre) === normal(k.titre) || normal(n.titre) === normal(k.anglais)));
+  const cartes = cartesConnues(projet);
+  // Sens 1: un élément de cette carte a sa propre carte
+  for (const n of C.noeuds || []) for (const k of cartes.values()) {
+    if (k.slug === slug || !memeConcept(n, k) || (n.carte || n.id) === k.slug) continue;
+    msgs.push(`${n.id}: le concept «${k.titre}» a déjà sa carte (${k.ou}); ajoute à l’élément carte: "${k.slug}" pour y mener`);
+  }
+  // Sens 2: une autre carte a un élément pour ce concept, sans y mener
+  const ds = join(projet, 'sources'), moi = { slug, titre: meta?.titre || C.titre, anglais: meta?.terme_anglais || C.terme_anglais };
+  if (existsSync(ds)) for (const d of readdirSync(ds, { withFileTypes: true }).filter(x => x.isDirectory() && x.name !== slug)) {
+    const f = join(ds, d.name, 'contenu.js');
+    if (!existsSync(f)) continue;
+    let A2; try { A2 = new Function(`${lire(f)}\nreturn CONCEPT;`)(); } catch { continue; }
+    for (const n of A2?.noeuds || []) if (memeConcept(n, moi) && (n.carte || n.id) !== slug)
+      msgs.push(`sources/${d.name}/contenu.js: l’élément «${n.titre}» (${n.id}) parle de ce concept sans y mener; ajoute-lui carte: "${slug}"`);
+  }
+  return msgs;
+}
+export function projetDe(source) {
+  const s = resolve(source);
+  return basename(dirname(s)) === 'sources' ? dirname(dirname(s)) : null;
 }
 
 export function rapport({ erreurs, avertissements }, nom = '') {
@@ -256,5 +300,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const simulations = existsSync(join(source, 'simulations.js')) ? lire(join(source, 'simulations.js')) : '';
   let C;
   try { C = chargerConcept(source); } catch (e) { console.error('contenu.js illisible:', e.message); process.exit(1); }
-  process.exit(rapport(verifier(C, { simulations, meta }), source) ? 0 : 1);
+  process.exit(rapport(verifier(C, { simulations, meta, projet: projetDe(source) }), source) ? 0 : 1);
 }

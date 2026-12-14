@@ -34,7 +34,7 @@ export function assembler(source, sortie, { silencieux = false } = {}) {
   const elements = [C.centre, ...(C.noeuds || [])];
   const simulations = lireSource('simulations.js');
   const icones = chargerIcones();
-  const bilan = verifier(C, { simulations, icones, meta });
+  const bilan = verifier(C, { simulations, icones, meta, projet: dirname(dirname(resolve(sortie))) });
   if (!rapport(bilan, source)) {
     console.error(`Assemblage arrêté. Icônes disponibles: ${Object.keys(icones).join(', ')}`);
     return null;

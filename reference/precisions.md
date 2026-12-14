@@ -43,6 +43,7 @@ Un crochet sans clef reconnue (`[insister sur le cache]`, `[pas de code]`) est u
   2. affiche ce que tu vas changer (ajouts, retraits, déplacements), en une courte liste;
   3. applique seulement ces changements, en gardant identifiants, textes et réglages existants (et la `date` d'origine);
   4. remets en cohérence ce qui en dépend: liens, visite, défis, glossaire, ateliers (conceptor); étapes, objectifs, évaluation finale, `interdits` (formator);
+     un élément ajouté dont le concept a déjà sa carte y mène (`carte: "<slug>"`, voir l'étape 3 de conceptor);
   5. vérifie, réassemble et dis ce qui a changé.
 - **La carte n'existe que dans les exemples de la compétence** (pas de dossier dans `<projet>/sources/`): copie d'abord l'exemple dans `<projet>/sources/<slug>/`, puis mets à jour cette copie; ne modifie jamais les exemples de la compétence.
 - Une précision ambiguë: choisis l'interprétation la plus utile et dis-la dans l'analyse, sans poser de question supplémentaire.

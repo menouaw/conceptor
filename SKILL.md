@@ -8,13 +8,14 @@ argument-hint: <concept> [précisions]
 
 Tu produis une **page HTML autonome** (un seul fichier, hors ligne, sans dépendance) qui fait comprendre **un concept** et **le contexte qui gravite autour**. Un moteur commun est déjà écrit; ton travail porte sur le **contenu**, les **défis**, les **ateliers**, le **glossaire** et les **simulations** propres au concept.
 
-Annonce chaque étape par une ligne courte («Étape 2/6: cadrage») et tiens la liste des tâches à jour: l'utilisateur veut **voir le déroulement** du processus.
+Annonce chaque étape par une ligne courte («Étape 2/7: cadrage») et tiens la liste des tâches à jour: l'utilisateur veut **voir le déroulement** du processus.
 
 **Chemins.** `<compétence>` désigne le dossier qui contient ce fichier SKILL.md (là où la compétence est installée). `<projet>` désigne le dossier de travail de l'utilisateur: les cartes y sont écrites dans `cartes/`, leurs sources dans `sources/`, et la page menu `index.html` à sa racine.
 
 ## Choix déjà tranchés (ne pas les redemander)
 
 - Format: **carte orbitale** — figure centrale animée, 3 anneaux de contexte (en ellipse, à la forme de l'écran), déplacement et zoom, **plongée** dans les éléments.
+- **Cartes reliées**: un élément dont le concept a déjà sa propre carte y mène («Ouvrir sa carte», dans l'en-tête du panneau), et les cartes existantes qui parlent du nouveau concept mènent à lui (étape 3).
 - **Cadrans**: un seul découpage, commun aux trois anneaux, en 2, 3 ou 4 parts égales, tiré d'un **axe propre au concept** (la distance au centre dit la proximité, l'angle dit la nature). Un élément qui relève de deux cadrans voisins se pose **sur leur frontière**. Pas d'axe honnête: pas de cadrans. Titres des cadrans sur l'arrondi extérieur. **Teintes**: une couleur par cadran et une par bande d'anneau, très légères (opacité de 10 à 16 %), mélangées là où elles se croisent; les cadres des éléments restent opaques, la lecture n'est pas gênée. Le moteur calcule les angles et agrandit les anneaux pour aérer.
 - Liens entre cartes: un élément qui a sa propre carte (même slug, ou champ `carte`) y mène; l'assembleur ajoute le lien et réassemble les cartes concernées.
 - Sur la carte, aucune pastille d'état (ni plongée possible, ni déjà vu): la carte n'affiche pas non plus de compteur d'éléments explorés; la progression se voit seulement sur la miniature du menu. Le nom d'un anneau n'affiche que son icône; le nom se déplie au survol ou au clavier.
@@ -36,15 +37,15 @@ Annonce chaque étape par une ligne courte («Étape 2/6: cadrage») et tiens la
 - Cible d'affichage: **écran d'ordinateur**; pas de travail ni de contrôle propre aux téléphones.
 - Sortie: `<projet>/cartes/<slug>.html`, indexée dans `<projet>/index.html`, régénéré à chaque assemblage.
 - Langue: **français sans anglicisme**. Un terme anglais utile apparaît **une seule fois**, entre parenthèses et en italique: «répartition de charge (*load balancing*)». Noms propres et sigles (HTTP, DNS, Nginx) autorisés.
-- Typographie: **jamais d'espace avant une ponctuation** (`:` `;` `!` `?` `»`) ni après `«`: «Étape 2/6: cadrage», «Que fais-tu?», «permet». Orthographe: **clef** (pas `clé`), **évènement** (pas `événement`). Cela vaut pour tout ce que tu écris: contenu, interface, messages et réponses à l'utilisateur.
+- Typographie: **jamais d'espace avant une ponctuation** (`:` `;` `!` `?` `»`) ni après `«`: «Étape 2/7: cadrage», «Que fais-tu?», «permet». Orthographe: **clef** (pas `clé`), **évènement** (pas `événement`). Cela vaut pour tout ce que tu écris: contenu, interface, messages et réponses à l'utilisateur.
 
-## Étape 1/6: recevoir le concept et ses précisions
+## Étape 1/7: recevoir le concept et ses précisions
 
 La commande prend la forme `/conceptor <concept> [précision] [précision]…`. Si l'utilisateur n'a pas donné de concept, demande-le. Choisis un `slug` (minuscules, tirets, sans accents: `mandataire-inverse`).
 
-**Lis [reference/precisions.md](reference/precisions.md)** dès qu'un crochet apparaît: chaque précision reconnue répond à une question de cadrage (qu'on ne pose donc pas) ou demande un ajout, un retrait, une orientation; un crochet libre vaut une réponse «Autre». Si `<projet>/sources/<slug>/` existe déjà et que la commande porte des précisions, c'est une **mise à jour**: suis la marche décrite dans ce fichier (pas de cadrage, changements annoncés puis appliqués), puis reprends à l'étape 5/6.
+**Lis [reference/precisions.md](reference/precisions.md)** dès qu'un crochet apparaît: chaque précision reconnue répond à une question de cadrage (qu'on ne pose donc pas) ou demande un ajout, un retrait, une orientation; un crochet libre vaut une réponse «Autre». Si `<projet>/sources/<slug>/` existe déjà et que la commande porte des précisions, c'est une **mise à jour**: suis la marche décrite dans ce fichier (pas de cadrage, changements annoncés puis appliqués), puis reprends à l'étape 6/7.
 
-## Étape 2/6: cadrage
+## Étape 2/7: cadrage
 
 Une fois le concept reçu, et avant toute analyse, interroge l'utilisateur sur **ce qu'il veut en faire**. Ne pose pas une question à laquelle une précision entre crochets a déjà répondu; si toutes ont une réponse, passe directement à l'analyse. Pose les questions avec l'**outil de questions à choix** de ton environnement (AskUserQuestion dans Claude Code), jamais en texte libre quand cet outil existe; à défaut, une liste numérotée avec des choix. 4 questions, chacune compréhensible seule (elle nomme le concept), avec des choix **propres au concept** et une description d'une ligne par choix:
 
@@ -55,10 +56,20 @@ Une fois le concept reçu, et avant toute analyse, interroge l'utilisateur sur *
 
 Une réponse «Autre» écrite par l'utilisateur **prime sur tes choix**, même si elle change le plan: exploite-la telle quelle (exemple: le fil rouge `[10, 2, 1] @ [5, 5, 5]` de la carte «ordinateur», qui a fait naître la plongée processeur / carte graphique). Si une réponse est ambiguë, choisis l'interprétation la plus utile et dis-la dans l'analyse, sans poser de question supplémentaire.
 
-## Étape 3/6: analyse affichée
+## Étape 3/7: liens avec les cartes existantes
+
+Avant l'analyse, regarde quelles cartes existent déjà: les pages de `<projet>/cartes/` (leur bloc `concept-meta` donne `slug`, `titre`, `terme_anglais`) et les dossiers de `<projet>/sources/`. Une carte ne reste pas isolée: le lecteur doit pouvoir passer d'un concept au concept complet.
+- **De la nouvelle carte vers les autres**: pour chaque élément prévu dont le concept a déjà sa carte (même titre, même terme anglais ou même slug), donne à l'élément pour identifiant le slug de cette carte, ou le champ `carte: "<slug>"`. Le panneau de l'élément proposera alors «Ouvrir sa carte».
+- **Des autres cartes vers la nouvelle**: cherche dans les `contenu.js` de `<projet>/sources/` les éléments qui parlent du nouveau concept. S'ils ont déjà pour identifiant le futur slug, l'assembleur les reliera seul; sinon, ajoute-leur `carte: "<slug>"` (c'est la seule retouche permise sur une autre carte, et tu la signales à la livraison).
+- Pense-y aussi en choisissant les éléments: un concept voisin qui a sa carte mérite souvent sa place sur la nouvelle.
+
+Aucune carte existante, ou aucun recoupement: dis-le en une ligne dans l'analyse et continue.
+
+## Étape 4/7: analyse affichée
 
 Écris l'analyse **en clair** dans ta réponse, puis passe **directement** à la génération: l'utilisateur te fait confiance après le cadrage, **ne demande pas de valider le plan** (s'il veut corriger, il t'interrompra). Contenu:
 - **ce que ses réponses et ses précisions deviennent** dans la carte (niveau, intérêts et orientation → plongées, contextes → 3e anneau et ateliers, fil rouge → où il apparaît, concepts, ateliers et questions ajoutés);
+- les **liens avec les cartes existantes** (étape 3): éléments qui mèneront à une autre carte, cartes existantes qui mèneront à celle-ci, ou «aucune carte voisine»;
 - le **concept clef** en deux phrases;
 - la **figure centrale**: le mécanisme lui-même, animé (jamais une décoration), où circule le fil rouge;
 - les **3 anneaux** (noms brefs) et leurs éléments, 12 à 16 au total, chacun avec son icône et son **importance** (1 indispensable, 2 utile, 3 secondaire; répartis-les, une carte où tout vaut 1 ne guide pas la lecture);
@@ -71,7 +82,7 @@ Une réponse «Autre» écrite par l'utilisateur **prime sur tes choix**, même 
 - les termes du **glossaire** (une liste de mots suffit);
 - ce que tu **écartes** et pourquoi (une ligne).
 
-## Étape 4/6: génération
+## Étape 5/7: génération
 
 Crée `<projet>/sources/<slug>/` avec trois fichiers:
 - `meta.json` — fiche d'indexation pour le menu (`date` au format `AAAA-MM-JJTHH:MM`, l'heure actuelle);
@@ -86,7 +97,7 @@ Crée `<projet>/sources/<slug>/` avec trois fichiers:
 Rédige les ateliers en dernier, une fois le glossaire posé: ils en réutilisent les termes.
 Écris `simulations.js` une plongée à la fois et vérifie la syntaxe au fur et à mesure (`node --check`).
 
-## Étape 5/6: contrôle, assemblage et vérification
+## Étape 6/7: contrôle, assemblage et vérification
 
 ```
 node --check <projet>/sources/<slug>/contenu.js
@@ -96,7 +107,8 @@ node <compétence>/outils/assembler.mjs <projet>/sources/<slug> <projet>/cartes/
 ```
 
 - `verifier.mjs` contrôle sans navigateur: identifiants, liens, réponses des défis, niveaux et corrections des ateliers, clefs des termes `[[…]]`, icônes, plongées présentes dans `simulations.js`, espacement des angles, longueur des titres. **Corrige toutes les erreurs**; traite les avertissements sauf raison précise.
-- `assembler.mjs` refait ce contrôle, écrit la carte, puis régénère `<projet>/index.html`. Menu seul: `node <compétence>/outils/indexer.mjs <projet>`.
+- Quand la source est dans `<projet>/sources/`, `verifier.mjs` contrôle aussi les **liens entre cartes**, dans les deux sens: il avertit si un élément parle d'un concept qui a déjà sa carte sans y mener, ou si un élément d'une autre carte parle du nouveau concept sans y mener. Ajoute le champ `carte` demandé.
+- `assembler.mjs` refait ce contrôle, écrit la carte, réassemble les cartes de `sources/` qui mènent à elle (elles gagnent le lien), puis régénère `<projet>/index.html`. Menu seul: `node <compétence>/outils/indexer.mjs <projet>`.
 - Une carte s'ouvre aussi **à un endroit précis** par son ancre (c'est ainsi que les trames de formator l'ouvrent): `#element=<id>[&onglet=exemple][&pleine]` (`pleine`: le panneau de l'élément en pleine page), `#plongee=<id>`, `#visite`, `#defis` ou `#defis=<id>,<id>` (seulement les défis qui touchent ces éléments), `#ateliers` ou `#ateliers=<id>`; `&retour=<chemin relatif>` ajoute un bouton de retour vers la trame.
 - Pour voir le résultat de référence: `node <compétence>/outils/assembler.mjs <compétence>/exemples/mandataire-inverse <projet>/cartes/mandataire-inverse.html`.
 
@@ -116,10 +128,10 @@ Normal dans un volet intégré: le stockage local peut y être refusé; la page 
 
 Les corrections du **moteur** (`<compétence>/moteur/`) profitent à toutes les cartes: réassemble aussi les cartes existantes. Après toute modification du moteur, refais au moins les contrôles 1 et 3 à 7 sur une carte (console vide, visite, défis, ateliers): une fonction renommée ou retirée casse les boutons sans rien afficher.
 
-## Étape 6/6: livraison
+## Étape 7/7: livraison
 
 - Envoie la carte, puis la page menu (dans Claude Code: SendUserFile, `display: "render"`; ailleurs, le moyen de partage de fichiers de l'environnement).
-- Résume en quelques lignes: contenu, plongées, défis, ateliers, comment l'ouvrir (double-clic sur le fichier).
+- Résume en quelques lignes: contenu, plongées, défis, ateliers, liens vers d'autres cartes (et cartes existantes retouchées pour mener à celle-ci), comment l'ouvrir (double-clic sur le fichier).
 - Signale ce que tu n'as pas pu vérifier.
 
 ## Fichiers de la compétence
