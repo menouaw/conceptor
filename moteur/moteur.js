@@ -421,11 +421,6 @@ const Conceptor = (() => {
         el('circle', { class: 'noeud-pastille', cx, cy: 0, r: pastille / 2 }, g);
         iconeSVG(n.icone, cx - 11, -11, 22, g);
       }
-      if (etat.voisines[n.id]) {
-        const bc = el('g', { class: 'badge-carte', transform: `translate(${larg / 2 - 6} ${haut / 2 - 2})` }, g);
-        el('circle', { r: 12 }, bc);
-        iconeSVG('carte', -8, -8, 16, bc);
-      }
       rendreActivable(g, n.id, n.titre);
       const p = place[n.id], t = TAILLE_IMPORTANCE[importanceDe(n, ia)];
       g.classList.add('importance-' + importanceDe(n, ia));
@@ -591,7 +586,6 @@ const Conceptor = (() => {
     const voisine = etat.voisines[d.id];
     $('#lien-voisine').hidden = !voisine;
     if (voisine) $('#lien-voisine').href = encodeURIComponent(voisine) + '.html';
-    $('#panneau > footer').hidden = !d.plongee && !voisine;
     choisirOnglet(onglet);
     $('.onglets-corps').scrollTop = 0;
   }
@@ -1411,7 +1405,6 @@ const Conceptor = (() => {
       r.setProperty('--accent-clair', t.clair);
     }
     etat.voisines = meta.cartes_voisines || {};
-    $('#aide-voisine').hidden = !Object.keys(etat.voisines).length;
     for (const e of document.querySelectorAll('[data-icone]')) e.insertAdjacentHTML('afterbegin', iconeHTML(e.dataset.icone));
     $('#aide-anneaux').replaceChildren(
       h('li', { class: 'aide-centre', html: '<span class="aide-ic">' + iconeHTML(C.centre.icone || 'centre') + '</span><span class="aide-texte">Au centre: le mécanisme, animé</span>' }),

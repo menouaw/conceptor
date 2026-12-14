@@ -131,7 +131,7 @@ Les cadrans donnent un sens à l'angle: la **distance au centre** dit à quel po
 
 ### Liens entre cartes
 
-Un élément mène à la carte d'un autre concept quand celle-ci existe dans `cartes/`: son identifiant est le slug de cette carte (`dns`), ou le champ `carte` le donne. Une pastille «carte» apparaît sur l'élément et le panneau propose «Ouvrir sa carte». Quand tu assembles une nouvelle carte, l'assembleur réassemble les cartes de `sources/` qui y mènent. Choisis donc pour les éléments des identifiants qui seraient les slugs de leurs propres cartes.
+Un élément mène à la carte d'un autre concept quand celle-ci existe dans `cartes/`: son identifiant est le slug de cette carte (`dns`), ou le champ `carte` le donne. Le panneau de l'élément propose alors, dans son en-tête, le bouton «Ouvrir sa carte» (aucune pastille sur la carte elle-même). Quand tu assembles une nouvelle carte, l'assembleur réassemble les cartes de `sources/` qui y mènent. Choisis donc pour les éléments des identifiants qui seraient les slugs de leurs propres cartes.
 
 ### Rédaction de chaque élément
 

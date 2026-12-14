@@ -59,8 +59,6 @@ strong { font-weight: 650; }
 .noeud.choisi .noeud-fond { fill: var(--c); }
 .noeud.choisi .noeud-pastille { fill: #fff; }
 .noeud.choisi .noeud-titre, .noeud.choisi .noeud-sous { fill: #fff; }
-.badge-carte circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
-.badge-carte .ic-svg { color: var(--accent); stroke-width: 2.2; }
 
 /* ----- Cadrans: frontières, titres sur l'arrondi, zones du défi «classer» ----- */
 .frontiere { stroke: var(--encre-douce); stroke-opacity: .4; stroke-width: 2; stroke-dasharray: 10 9; }
@@ -192,6 +190,7 @@ strong { font-weight: 650; }
 .panneau-actions [data-bulle]::after { left: auto; right: 0; translate: 0 0; }
 #app:not(.panneau-plein) #panneau-retour { display: none; }
 #panneau > header { padding-right: 150px; }
+#panneau > header:has(#btn-plonger:not([hidden])):has(#lien-voisine:not([hidden])) { padding-right: 196px; }
 
 /* Pleine page: le panneau prend tout l'écran, texte agrandi et centré (lecture de loin, projection) */
 #app.panneau-plein { grid-template-columns: 0 1fr; }
@@ -200,8 +199,7 @@ strong { font-weight: 650; }
 #app.panneau-plein #panneau { border-left: 0; }
 #app.panneau-plein #panneau > header,
 #app.panneau-plein #onglets,
-#app.panneau-plein .onglets-corps,
-#app.panneau-plein #panneau > footer { padding-left: max(32px, calc((100% - 980px) / 2)); padding-right: max(32px, calc((100% - 980px) / 2)); }
+#app.panneau-plein .onglets-corps { padding-left: max(32px, calc((100% - 980px) / 2)); padding-right: max(32px, calc((100% - 980px) / 2)); }
 #app.panneau-plein #panneau > header { min-height: 110px; padding-top: 22px; padding-left: calc(max(32px, calc((100% - 980px) / 2)) + 78px); }
 #app.panneau-plein #panneau-icone { left: max(32px, calc((100% - 980px) / 2)); top: 24px; width: 62px; height: 62px; }
 #app.panneau-plein #panneau-icone .ic { width: 32px; height: 32px; }
@@ -231,8 +229,6 @@ pre { background: #1f2633; color: #e8ecf2; padding: 12px 14px; border-radius: 10
 .pieges { list-style: none; padding: 0; margin: 0; }
 .pieges li { position: relative; padding: 10px 12px 10px 42px; background: var(--brique-clair); border-left: 4px solid var(--brique); border-radius: 0 10px 10px 0; margin-bottom: 10px; }
 .piege-ic { position: absolute; left: 12px; top: 12px; color: var(--brique); width: 20px; height: 20px; }
-#panneau > footer { border-top: 1px solid var(--trait); padding: 12px 22px; display: flex; gap: 10px; align-items: center; }
-#panneau > footer:not(:has(> :not([hidden]))) { display: none; }
 .plonger { background: var(--ambre); color: #fff; }
 .plonger:hover { background: #95590a; color: #fff; }
 .voisine { color: var(--accent); }
