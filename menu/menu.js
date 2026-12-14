@@ -101,7 +101,6 @@
         <div class="cc-orbite">${orbiteSVG(f)}<span class="cc-domaine" data-bulle="${echapper(t.nom)}">${iconeHTML(t.icone)}<span class="visuellement-cache">${echapper(t.nom)}</span></span></div>
         <div class="cc-corps">
           <h3>${echapper(f.titre)}</h3>
-          ${f.terme_anglais ? `<p class="cc-anglais">(<em>${echapper(f.terme_anglais)}</em>)</p>` : ''}
           ${f.contexte ? `<p class="cc-contexte">${iconeHTML('lieu')}${echapper(f.contexte)}</p>` : ''}
           <p class="cc-resume">${echapper(f.resume)}</p>
         </div>
